@@ -51,14 +51,34 @@ four51.app.factory('Error', ['$log', function($log) {
 			obj.Code.text = "EmailNotFoundException";
 		}
 
+		// Ordering more than Four51 has in stock, e.g. "Order Quantity for BSW-DT6104-CHL -
+		// BSW-DT6104-CHL-XS cannot exceed the Quantity Available of 0. - Error Code: 33452289".
+		// The product page now stops this before it's sent, but a cart edit or a stock change in
+		// between can still reach it, so say it plainly; the original stays underneath in small
+		// type (technicalError) for whoever it's reported to.
+		var stock = obj.Message.match(/cannot exceed the Quantity Available of (-?\d+)/i);
+		if (stock) {
+			var available = Math.max(0, parseInt(stock[1], 10));
+			var plain = available === 0
+				? 'Sorry, that item is out of stock in the option you chose. Please choose another option, or check back later.'
+				: 'Sorry, only ' + available + ' of that item ' + (available === 1 ? 'is' : 'are') + ' in stock in the option you chose. Please lower the quantity.';
+			technical[plain] = obj.Message;
+			obj.RawMessage = obj.Message;
+			obj.RawDetail = obj.Detail;
+			obj.Message = plain;
+			obj.Detail = plain;
+		}
+
 		obj.Code.is = function(code) {
 			return obj.Code.text.indexOf(code) > -1;
 		}
 
 		// Only the text shoppers read is replaced; Code (which callers branch on, e.g.
 		// ObjectExistsException) is left alone, and the originals are kept for debugging.
-		obj.RawMessage = obj.Message;
-		obj.RawDetail = obj.Detail;
+		if (!stock) {
+			obj.RawMessage = obj.Message;
+			obj.RawDetail = obj.Detail;
+		}
 		if (isTechnical(obj.Message)) {
 			var raw = [obj.RawMessage, isTechnical(obj.RawDetail) && obj.RawDetail !== obj.RawMessage ? obj.RawDetail : '']
 				.filter(function(part) { return angular.isString(part) && part.trim() && !/<html|<!doctype/i.test(part); })

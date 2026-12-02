@@ -413,6 +413,10 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	$scope.productOutOfInventory = function(product) {
 		if (!product || !product.StandardPriceSchedule) return false;
 		if (product.Variants && product.Variants.length > 0) return false;
+		// Stock kept per size or colour (IsVariantLevelInventory): the product itself has no
+		// quantity (it comes back null), so the card can't tell - Add to cart opens the options,
+		// which check the chosen size. Read as 0, every such product showed Out of Stock.
+		if (product.IsVariantLevelInventory) return false;
 		if (product.AllowExceedInventory) return false;
 		if (product.StandardPriceSchedule.OrderType == 'Replenishment') return false;
 		if (!product.InventoryEnabled) return false;

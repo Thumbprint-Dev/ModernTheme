@@ -36,8 +36,9 @@
     <a ng-if="!modalLoading && needsFullPdpFallback" href="{{(LineItem.Product.Type == 'Kit' ? 'kit' : 'product') + '/' + LineItem.Product.InteropID}}" class="mt-btn-accent">
         {{'Select Options' | r | xlat}}
     </a>
-    <button ng-if="!modalLoading && !needsFullPdpFallback" type="button" class="mt-btn-accent" ng-click="confirmAdd()" ng-disabled="addToOrderIndicator">
+    <button ng-if="!modalLoading && !needsFullPdpFallback" type="button" class="mt-btn-accent" ng-click="confirmAdd()" ng-disabled="addToOrderIndicator || outOfInventory()">
         <i ng-show="addToOrderIndicator" class="fa fa-spinner fa-spin"></i>
-        {{'Add to cart' | r | xlat}}
+        <span ng-if="outOfInventory()">{{'Out of Stock' | r | xlat}}</span>
+        <span ng-if="!outOfInventory()">{{'Add to cart' | r | xlat}}</span>
     </button>
 </div>

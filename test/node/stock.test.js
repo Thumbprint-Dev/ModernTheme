@@ -1,0 +1,68 @@
+// Stock per size or colour (IsVariantLevelInventory, e.g. BSWH apparel) and Four51's "cannot exceed
+// the Quantity Available" error. Run with `make test` (or `node --test test/node/`).
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const APP = path.join(__dirname, '../../app');
+const read = (file) => fs.readFileSync(path.join(APP, file), 'utf8');
+
+function errorService() {
+	let factory;
+	const four51 = { app: { factory: (n, deps) => { if (n === 'Error') factory = deps[deps.length - 1]; }, filter: () => {} } };
+	const angular = { isString: (v) => typeof v === 'string' };
+	new Function('four51', 'angular', read('js/services/errorService.js'))(four51, angular);
+	return factory({ warn() {} });
+}
+
+const RAW = 'Order Quantity for BSW-DT6104-CHL - BSW-DT6104-CHL-XS cannot exceed the Quantity Available of 0. - Error Code: 33452289';
+
+test('a size with none in stock reads plainly, with the original kept for support', () => {
+	const Error = errorService();
+	const e = Error.format({ data: { Message: RAW } });
+	assert.match(e.Message, /^Sorry, that item is out of stock in the option you chose\./);
+	assert.equal(e.Detail, e.Message);
+	assert.equal(e.RawMessage, RAW);
+	assert.equal(Error.technicalFor(e.Message), RAW);
+});
+
+test('some in stock: says how many', () => {
+	const e = errorService().format({ data: { Message: RAW.replace('of 0.', 'of 3.') } });
+	assert.match(e.Message, /only 3 of that item are in stock/);
+	assert.match(errorService().format({ data: { Message: RAW.replace('of 0.', 'of 1.') } }).Message, /only 1 of that item is in stock/);
+});
+
+test('other messages are unchanged', () => {
+	const e = errorService().format({ data: { Message: 'An address with that name already exists' } });
+	assert.equal(e.Message, 'An address with that name already exists');
+});
+
+test('a variant from a size choice follows the product\'s stock tracking', () => {
+	const pds = read('js/services/productDisplayService.js');
+	assert.match(pds, /if \(qa === variant && qa\.InventoryEnabled === undefined\) return !!product\.InventoryEnabled;/);
+	// Run the function itself against BSWH's shapes.
+	const body = pds.match(/scope\.isInventoryTracked = function\(product, variant\)\{([\s\S]*?)\n\t\t\}/)[1];
+	const tracked = new Function('product', 'variant', body);
+	const shirt = { IsVariantLevelInventory: true, InventoryEnabled: true };
+	assert.equal(tracked(shirt, { QuantityAvailable: 0 }), true, 'XS: tracked, so 0 means out of stock');
+	assert.equal(tracked(shirt, undefined), false, 'no size chosen yet');
+	assert.equal(tracked({ IsVariantLevelInventory: true, InventoryEnabled: false }, { QuantityAvailable: 0 }), false);
+	assert.equal(tracked(shirt, { InventoryEnabled: false }), false, 'a variant that says so itself wins');
+});
+
+test('category cards leave per-size stock to the options; quick add shows Out of Stock', () => {
+	assert.match(read('js/controllers/categoryCtrl.js'), /if \(product\.IsVariantLevelInventory\) return false;/);
+	assert.match(read('js/controllers/quickAddModalCtrl.js'), /\$scope\.outOfInventory = function \(\)/);
+	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\)"/);
+});
+
+test('sizes with none in stock are labelled in the dropdown', () => {
+	const pds = read('js/services/productDisplayService.js');
+	assert.match(pds, /function markOutOfStockOptions\(scope\)/);
+	assert.match(pds, /if \(defining\.length !== 1 \|\| defining\[0\]\.stockChecked\) return;/);
+	assert.match(pds, /option\.outOfStock = !variant\.IsDefaultVariant && tracked && !\(variant\.QuantityAvailable > 0\);/);
+	assert.match(read('partials/controls/customSelectionField.html'), /option\.outOfStock \? ' \(out of stock\)' : ''/);
+});

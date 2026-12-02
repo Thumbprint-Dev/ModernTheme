@@ -1732,6 +1732,29 @@ one that isn't inside a scrolling row.
 `navCtrl.js` `toggleSearch()` opens the search (the icon on phones, and a site's one-bar header
 on desktop, e.g. BSWH) and focuses `#mt-store-search`, so people can type straight away.
 
+## Stock kept per size or colour (IsVariantLevelInventory)
+
+Found on BSWH apparel (2026-12-02): the size is a variant-defining spec, the variants are built
+from it (`VariantCount` 0, no `Variants` list), and stock is per size.
+- **Category cards** showed every such product as Out of Stock: the product's own
+  `QuantityAvailable` is `null`, read as 0. `categoryCtrl.js` `productOutOfInventory()` now returns
+  false for `IsVariantLevelInventory`; the card's Add to cart opens the quick-add size picker.
+- **Product page** let a size with 0 in stock reach Add to Cart, and Four51 answered "Order
+  Quantity for ... cannot exceed the Quantity Available of 0. - Error Code: 33452289". The
+  variant from `Variant.get` has no `InventoryEnabled` of its own, and `isInventoryTracked()` read
+  that as "not tracked". It now follows the product's flag when the variant's is missing, so
+  `outOfInventory()` turns the button into a disabled Out of Stock.
+- **The size dropdown** labels the empty sizes: `productDisplayService.js`
+  `markOutOfStockOptions()` looks up each option's variant once (one `Variant.get` per option,
+  single variant-defining spec only) and sets `option.outOfStock`, which
+  `customSelectionField.html` appends as " (out of stock)". Angular 1.2's ng-options can't disable
+  single options, so they're labelled rather than greyed out.
+- **Quick add** (`quickAddModalCtrl.js`) has its own `outOfInventory()` and the same Out of Stock
+  button.
+- **The error itself**, if a cart edit or a stock change still reaches it, now reads "Sorry,
+  that item is out of stock in the option you chose..." (or "only N ... in stock"), with
+  Four51's original under it in small type (`errorService.js`).
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

@@ -60,8 +60,34 @@ four51.app.factory('ProductDisplayService', ['$sce', '$451', 'Variant', 'Product
 		lineItem.LineTotal = total;
 		lineItem.UnitPrice = priceBreak.Price;
 	}
+	// Stock kept per size or colour (IsVariantLevelInventory, e.g. BSWH apparel): look up each
+	// option's variant once and flag the ones with none in stock, so the dropdown can say
+	// "XS (out of stock)" before anyone picks it (customSelectionField.html). Only for a single
+	// variant-defining spec - with two (colour and size) stock depends on the pair, so the
+	// Out of Stock button after choosing is what covers it. Sizes with stock add to the cart
+	// as normal.
+	function markOutOfStockOptions(scope){
+		var li = scope.LineItem, product = li && li.Product;
+		if (!product || !product.IsVariantLevelInventory || !product.InventoryEnabled || product.AllowExceedInventory) return;
+		if (li.PriceSchedule && li.PriceSchedule.OrderType == 'Replenishment') return;
+		var defining = [];
+		angular.forEach(li.Specs, function(spec){
+			if (spec.DefinesVariant) defining.push(spec);
+		});
+		if (defining.length !== 1 || defining[0].stockChecked) return;
+		var spec = defining[0];
+		spec.stockChecked = true;
+		angular.forEach(spec.Options, function(option){
+			Variant.get({'ProductInteropID': product.InteropID, 'SpecOptionIDs': [option.ID]}, function(variant){
+				var tracked = variant.InventoryEnabled === undefined ? true : !!variant.InventoryEnabled;
+				option.outOfStock = !variant.IsDefaultVariant && tracked && !(variant.QuantityAvailable > 0);
+			});
+		});
+	}
+
 	function productViewScope(scope){
 		scope.lineItemErrors = [];
+		markOutOfStockOptions(scope);
 		scope.$watch("LineItem", function(){
 			scope.setAddToOrderErrors();
 		}, true);
@@ -179,7 +205,13 @@ four51.app.factory('ProductDisplayService', ['$sce', '$451', 'Variant', 'Product
 		// carry a dedicated InventoryEnabled flag for exactly this - use that instead.
 		scope.isInventoryTracked = function(product, variant){
 			var qa = product.IsVariantLevelInventory ? variant : product;
-			return !!qa && !!qa.InventoryEnabled;
+			if (!qa) return false;
+			// A variant built from a size or colour choice (Variant.get, e.g. BSWH apparel) comes
+			// back without its own InventoryEnabled: it follows the product's. Reading the missing
+			// flag as "not tracked" left Add to Cart on for a size with none in stock, and the
+			// shopper got Four51's raw "cannot exceed the Quantity Available of 0" instead.
+			if (qa === variant && qa.InventoryEnabled === undefined) return !!product.InventoryEnabled;
+			return !!qa.InventoryEnabled;
 		}
 		if(scope.LineItem.Variant){
 			//scope.LineItem.Variant = variant;

@@ -51,7 +51,19 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 		$modalInstance.dismiss();
 	};
 
+	// The chosen size or colour (or a simple product) has none in stock: the button turns into a
+	// disabled Out of Stock, as on the product page (productCtrl.js outOfInventory).
+	$scope.outOfInventory = function () {
+		var li = $scope.LineItem;
+		if (!li || !li.Product || !li.PriceSchedule || !$scope.isInventoryTracked) return false;
+		if (li.Product.AllowExceedInventory) return false;
+		if (li.PriceSchedule.OrderType == 'Replenishment') return false;
+		if (!$scope.isInventoryTracked(li.Product, li.Variant)) return false;
+		return $scope.inventoryDisplay(li.Product, li.Variant) <= 0;
+	};
+
 	$scope.confirmAdd = function () {
+		if ($scope.outOfInventory()) return;
 		$scope.addAttempted = true;
 		if ($scope.lineItemErrors && $scope.lineItemErrors.length) {
 			return;
