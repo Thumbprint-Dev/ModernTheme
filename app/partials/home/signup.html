@@ -11,6 +11,6 @@
             <button type="submit" class="mt-signup-btn" ng-disabled="state.status == 'sending'">{{section.buttonText | r | xlat}}</button>
         </form>
         <p id="signup-msg-{{section.id}}" class="mt-signup-msg" role="status" aria-live="polite"
-           ng-class="{'mt-signup-msg--error': state.status == 'invalid' || state.status == 'error'}">{{state.message | r | xlat}}</p>
+           ng-class="{'mt-signup-msg--error': state.status == 'invalid' || state.status == 'error', 'mt-signup-msg--fading': state.fading}">{{state.message | r | xlat}}</p>
     </div>
 </div>

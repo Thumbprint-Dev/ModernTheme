@@ -1,5 +1,5 @@
-four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig',
-function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig) {
+four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig', '$timeout',
+function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig, $timeout) {
 	$scope.isHome = !$routeParams.categoryInteropID;
 	// Most products the home page shows for a one-category user (site.json home.singleBrandProducts).
 	// Declared up here because computeHomeCategoryLists() can fetch before the code below runs.
@@ -315,8 +315,24 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	$scope.signupState = function(section) {
 		return $scope.signup[section.id] || ($scope.signup[section.id] = { email: '', status: '', message: '' });
 	};
+	// A thank-you stays 10 seconds, then fades out (.mt-signup-msg--fading) and clears.
+	var SIGNUP_MESSAGE_MS = 10000, SIGNUP_FADE_MS = 600;
+	function clearSignupMessage(state) {
+		$timeout.cancel(state.timer);
+		state.fading = false;
+		state.timer = $timeout(function() {
+			state.fading = true;
+			state.timer = $timeout(function() {
+				state.message = '';
+				state.status = '';
+				state.fading = false;
+			}, SIGNUP_FADE_MS);
+		}, SIGNUP_MESSAGE_MS);
+	}
 	$scope.submitSignup = function(section) {
 		var state = $scope.signupState(section);
+		$timeout.cancel(state.timer);
+		state.fading = false;
 		var email = (state.email || '').trim();
 		if (!EMAIL.test(email)) {
 			state.status = 'invalid';
@@ -337,6 +353,7 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 				state.status = 'done';
 				state.message = section.successText;
 				state.email = '';
+				clearSignupMessage(state);
 			});
 		}, function() {
 			$scope.$apply(function() {

@@ -191,3 +191,14 @@ test('accessibility basics in the section templates', () => {
 	assert.match(signup, /role="status" aria-live="polite"/);
 	assert.match(read('partials/home/productCard.html'), /class="mt-scard-cta" aria-hidden="true"/);
 });
+
+test('sign-up answer: white text on the band, and a thank-you fades after 10 seconds', () => {
+	const css = read('css/custom.css');
+	const msg = css.match(/\.mt-signup-msg:not\(:empty\) \{[^}]*\}/)[0];
+	assert.doesNotMatch(msg, /background/, 'no white box behind the message');
+	assert.match(css, /\.mt-signup-msg--fading \{\s*opacity: 0;/);
+	const ctrl = read('js/controllers/categoryCtrl.js');
+	assert.match(ctrl, /var SIGNUP_MESSAGE_MS = 10000/);
+	assert.match(ctrl, /state\.message = section\.successText;\s*state\.email = '';\s*clearSignupMessage\(state\);/);
+	assert.match(read('partials/home/signup.html'), /'mt-signup-msg--fading': state\.fading/);
+});

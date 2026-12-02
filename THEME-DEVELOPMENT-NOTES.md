@@ -1776,6 +1776,14 @@ mini-cart's quantities added to 4 (BSWH, 2026-12-02). It now adds up `Quantity`;
 its own quantity (its `IsKitChild` parts aren't counted again), and a kit still mid-configuration
 (`KitIsInvalid`) doesn't count yet.
 
+### The sign-up's answer: on the band, and it fades
+
+Baylor's feedback (2026-12-02): the "Thanks! You're signed up." message sat in a white box on the
+purple band. `.mt-signup-msg` is now white text (`--mt-signup-msg-color`) with a Font Awesome
+check, or a warning sign for a problem, and no box. A thank-you starts fading at 10 seconds and
+clears at 10.6 (`categoryCtrl.js` `clearSignupMessage()`, `.mt-signup-msg--fading`); a new
+attempt cancels the timer. Problems stay until the next try. Reduced motion skips the fade.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
@@ -1823,6 +1831,9 @@ From the Illustrator mockup, all in `css/brand-bswh.css` (BSWH-Punchout `app/css
 - Current nav link in Yellow; section titles Purple Semibold 24px over an SVG brush stroke; tile
   labels 25px; a taller rounded sign-up form; the hero's path frame removed so only its
   "shop now" button sits over the photo.
+- The mini-cart's View Cart is a `.mt-header-btn` inside the header, so the bar's white button
+  style made it white on the white panel. `.mt-header .mt-minicart-panel .mt-header-btn` keeps it
+  Dark Purple on white. Any button added inside a header dropdown needs the same care.
 - Contrast held to AA: titles are 24px (large text) so Purple passes on Peach, and the email
   placeholder is #6D6E71 rather than the mockup's pale gray.
 

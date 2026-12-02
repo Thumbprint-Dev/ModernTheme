@@ -7846,19 +7846,33 @@ input[datepicker-popup] {
     outline: 3px solid #fff;
     outline-offset: 2px;
 }
+/* The sign-up's answer sits on the band itself - white text with a check (or a warning sign for a
+   problem), no box - and a thank-you fades away after 10 seconds (categoryCtrl.js submitSignup). */
 .mt-signup-msg {
     min-height: 1.5em;
     margin: 14px 0 0;
+    transition: opacity 0.6s ease;
 }
 .mt-signup-msg:not(:empty) {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 4px;
-    background: #fff;
-    color: var(--mt-color-text-strong);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mt-signup-msg-color, #fff);
     font-weight: 600;
 }
-.mt-signup-msg--error:not(:empty) { color: var(--mt-color-danger); }
+.mt-signup-msg:not(:empty)::before {
+    font: normal normal normal 18px/1 FontAwesome;
+    content: "\f058";
+}
+.mt-signup-msg--error:not(:empty)::before {
+    content: "\f06a";
+}
+.mt-signup-msg--fading {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mt-signup-msg { transition: none; }
+}
 
 /* site.json footer (siteFooter.js), above the copyright bar. */
 .mt-site-footer {
