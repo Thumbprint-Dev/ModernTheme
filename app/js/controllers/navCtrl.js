@@ -167,12 +167,16 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
     $scope.$watch(function() {
         var order = $scope.currentOrder;
         if (!order || order.Status != 'Unsubmitted') return null;
-        // A kit that's still mid-configuration is a real LineItem server-side (the platform
-        // requires that to know what needs configuring), but it isn't done yet - don't count it
-        // as "added" until KitIsInvalid clears.
+        // The badge counts items, not lines: 1 crewneck + 2 tees + 1 crewneck is 4, as the mini-cart's
+        // quantities add up. A kit counts by its own quantity - its parts (IsKitChild) aren't counted
+        // again - and a kit that's still mid-configuration is a real LineItem server-side (the
+        // platform requires that to know what needs configuring) but isn't done yet, so it doesn't
+        // count until KitIsInvalid clears.
         var count = 0;
         angular.forEach(order.LineItems, function(li) {
-            if (!(li.IsKitParent && li.KitIsInvalid)) count++;
+            if (li.IsKitChild || (li.IsKitParent && li.KitIsInvalid)) return;
+            var qty = parseInt(li.Quantity, 10);
+            count += qty > 0 ? qty : 1;
         });
         return count;
     }, function(count) {

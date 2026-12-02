@@ -781,6 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: '', commit: '', text: 'The cart icon\'s number counts items, not lines: 1 + 2 + 1 in the cart now shows 4.' },
 		{ date: '2026-12-02', feature: '', commit: 'dc9e5e8a', text: 'Product page: the heading stays the product name and the SKU line shows the chosen size\'s SKU; Add To Cart reads "Choose a size" (disabled) until a size is picked; quantity sits under its label like the size field. Category cards with stock per size say Out of Stock only when every size is at zero. Needs the PDT pasted in the Four51 admin.' },
 		{ date: '2026-12-02', feature: '', commit: '95a6ac8d', text: 'Products with stock per size or color (e.g. BSWH apparel): category cards no longer show Out of Stock when some sizes are in stock, the size list marks sizes with none "(out of stock)", and choosing one turns Add to Cart into a disabled Out of Stock (product page and quick add) instead of an error.' },
 		{ date: '2026-12-02', feature: '', commit: '3282e0a1', text: 'Phones: a product row that hides its names no longer lets the page scroll sideways. The search icon now puts the cursor in the search box.' },

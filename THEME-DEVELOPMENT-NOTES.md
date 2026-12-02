@@ -1769,6 +1769,13 @@ from it (`VariantCount` 0, no `Variants` list), and stock is per size.
   that item is out of stock in the option you chose..." (or "only N ... in stock"), with
   Four51's original under it in small type (`errorService.js`).
 
+### The cart badge counts items, not lines
+
+`navCtrl.js` used to count line items, so 1 crewneck + 2 tees + 1 crewneck showed 3 while the
+mini-cart's quantities added to 4 (BSWH, 2026-12-02). It now adds up `Quantity`; a kit counts by
+its own quantity (its `IsKitChild` parts aren't counted again), and a kit still mid-configuration
+(`KitIsInvalid`) doesn't count yet.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

@@ -97,3 +97,13 @@ test('Add To Cart waits for a size to be chosen, and quantity sits under its lab
 	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\) \|\| missingSelection\(\)"/);
 	assert.match(read('css/custom.css'), /\.mt-order-row \{\s*display: block;/);
 });
+
+test('the cart badge counts items, not lines', () => {
+	const nav = read('js/controllers/navCtrl.js');
+	const watch = nav.match(/\$scope\.\$watch\(function\(\) \{([\s\S]*?)\n    \}, function\(count\)/)[1];
+	const angular = { forEach: (list, fn) => (list || []).forEach(fn) };
+	const count = (order) => new Function('$scope', 'angular', watch)({ currentOrder: order }, angular);
+	assert.equal(count({ Status: 'Unsubmitted', LineItems: [{ Quantity: 1 }, { Quantity: 2 }, { Quantity: 1 }] }), 4);
+	assert.equal(count({ Status: 'Unsubmitted', LineItems: [{ Quantity: 3, IsKitParent: true }, { Quantity: 3, IsKitChild: true }, { Quantity: 1, IsKitParent: true, KitIsInvalid: true }] }), 3);
+	assert.equal(count({ Status: 'Open', LineItems: [{ Quantity: 5 }] }), null, 'a submitted order shows no badge');
+});
