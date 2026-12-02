@@ -1718,6 +1718,20 @@ Not `justify-content: center`: on an overflowing scroll container that pushes th
 out of reach to the left, while auto margins collapse to 0 once the row overflows, so a long row
 (BSWH's 10 Promotional Products) still starts at the left edge and scrolls.
 
+### A row's hidden product names made phones scroll sideways
+
+With `showNames: false` (BSWH's featured row) each card's name is `.sr-only`, which is
+`position: absolute`. With no positioned ancestor inside the row, a card scrolled out of view
+placed its name outside the row's `overflow-x: auto` box, so the whole page could scroll
+sideways on a phone (777px wide at 390). `.mt-hs-card` is now `position: relative`. To find this
+kind of overflow, list elements whose right edge passes the viewport and walk up to the first
+one that isn't inside a scrolling row.
+
+### The search icon puts the cursor in the box
+
+`navCtrl.js` `toggleSearch()` opens the search (the icon on phones, and a site's one-bar header
+on desktop, e.g. BSWH) and focuses `#mt-store-search`, so people can type straight away.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
@@ -1750,6 +1764,23 @@ file untouched and put the brand in its own file, loaded after `custom.css`:
   `box-shadow: inset`, so no layout shift, on `:hover`, `:focus-within` and `:focus-visible`);
   prices in the text colour rather than the accent, so a brand's colour proportions hold; and
   under 480px, a wrapping `.mt-header-row` that gives a long text name the full first row.
+
+### BSWH's mockup details (brand CSS only, 2026-12-02)
+
+From the Illustrator mockup, all in `css/brand-bswh.css` (BSWH-Punchout `app/css/brand-bsw.css`):
+- **Sharp Sans** (Medium 500, Semibold 600, Bold 700) as WOFF2, hosted at
+  `thumbprint.com/four51_images/BSWH/fonts/`. Cross-site fonts need an
+  `Access-Control-Allow-Origin` header, so that folder has an `.htaccess` that sends it for the
+  store's domain. There's no Regular cut, so regular text uses Medium. Used with BSWH's permission.
+- **One-bar header from 1100px:** `.mt-header-row` is `display: contents`, so the logo, the nav
+  and the header actions sit in one flex row; search, cart and account are icons (Font Awesome
+  4.1 via `::before`, the text at `font-size: 0`, the aria-labels unchanged). Search opens under
+  the bar. Narrower screens keep the logo row with the nav row under it.
+- Current nav link in Yellow; section titles Purple Semibold 24px over an SVG brush stroke; tile
+  labels 25px; a taller rounded sign-up form; the hero's path frame removed so only its
+  "shop now" button sits over the photo.
+- Contrast held to AA: titles are 24px (large text) so Purple passes on Peach, and the email
+  placeholder is #6D6E71 rather than the mockup's pale gray.
 
 ## Accessibility fixes from the BSWH fork (every site)
 

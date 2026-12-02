@@ -17,7 +17,7 @@
         </form>
 
         <div class="mt-header-actions">
-            <button type="button" class="mt-search-toggle" ng-click="mobileSearchOpen = !mobileSearchOpen" aria-label="{{'Search' | r | xlat}}" aria-expanded="{{!!mobileSearchOpen}}">
+            <button type="button" class="mt-search-toggle" ng-click="toggleSearch()" aria-label="{{'Search' | r | xlat}}" aria-expanded="{{!!mobileSearchOpen}}">
                 <i class="fa fa-search"></i>
             </button>
             <div class="mt-budget-stack hidden-xs" ng-if="purchaseSpendingAccounts.length">

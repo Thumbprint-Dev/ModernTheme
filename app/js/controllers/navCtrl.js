@@ -7,6 +7,17 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
         return !!fullID && !!prefix && fullID.toLowerCase().indexOf(prefix.toLowerCase()) === 0;
     }
 
+    // The search icon (phones, and a site's one-bar header) opens the search box and puts the
+    // cursor in it, so people can type straight away.
+    $scope.toggleSearch = function() {
+        $scope.mobileSearchOpen = !$scope.mobileSearchOpen;
+        if (!$scope.mobileSearchOpen) return;
+        $timeout(function() {
+            var input = $window.document.getElementById('mt-store-search');
+            if (input) input.focus();
+        }, 0, false);
+    };
+
     // Featured and All Products are utility categories, not real departments - never show them
     // as top-level items in the main nav.
     $scope.isNavCategory = function(cat) {

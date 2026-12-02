@@ -781,6 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: '', commit: '', text: 'Phones: a product row that hides its names no longer lets the page scroll sideways. The search icon now puts the cursor in the search box.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: '614768fe', text: 'Product rows whose products all fit (e.g. 4 featured products) sit centred instead of leaving a gap on the right. Longer rows still scroll from the left.' },
 		{ date: '2026-12-02', feature: '', commit: '614768fe', text: 'Category changes in the Four51 admin (a new, renamed or removed category, e.g. a corrected Featured InteropID) now reach shoppers who visited before on their next visit. Their browser used to keep its first copy of the categories for good.' },
 		{ date: '2026-12-02', feature: 'embed-pages', commit: 'b070ead1', text: '`pages`: another service\'s form on its own store page (`page/<id>`), with the header, nav and footer around it. First used for BSWH\'s custom requests form (Cognito Forms).' },

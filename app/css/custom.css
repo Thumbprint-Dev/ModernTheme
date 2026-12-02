@@ -7546,6 +7546,10 @@ input[datepicker-popup] {
     display: none;
 }
 .mt-hs-card {
+    /* position: relative keeps a hidden product name (showNames false: .sr-only, which is
+       position: absolute) inside its card. Without it the name of a card scrolled out of view
+       escaped the row and made the whole page scroll sideways on phones. */
+    position: relative;
     flex: 0 0 var(--mt-hs-card-width, clamp(200px, 26vw, 320px));
     scroll-snap-align: start;
 }

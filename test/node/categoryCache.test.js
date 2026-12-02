@@ -85,3 +85,11 @@ test('the home page refetches its product lists when the tree changes, and short
 	assert.match(css, /\.mt-hs-card:first-child \{\s*margin-left: auto;\s*\}/);
 	assert.match(css, /\.mt-hs-card:last-child \{\s*margin-right: auto;\s*\}/);
 });
+
+test('header search icon focuses the box; hidden product names stay inside their row', () => {
+	assert.match(read('partials/controls/nav.html'), /class="mt-search-toggle" ng-click="toggleSearch\(\)"/);
+	const nav = read('js/controllers/navCtrl.js');
+	assert.match(nav, /\$scope\.toggleSearch = function\(\)/);
+	assert.match(nav, /getElementById\('mt-store-search'\)/);
+	assert.match(read('css/custom.css'), /\.mt-hs-card \{[^}]*position: relative;/);
+});
