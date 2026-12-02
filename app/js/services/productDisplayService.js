@@ -60,27 +60,58 @@ four51.app.factory('ProductDisplayService', ['$sce', '$451', 'Variant', 'Product
 		lineItem.LineTotal = total;
 		lineItem.UnitPrice = priceBreak.Price;
 	}
-	// Stock kept per size or colour (IsVariantLevelInventory, e.g. BSWH apparel): look up each
-	// option's variant once and flag the ones with none in stock, so the dropdown can say
-	// "XS (out of stock)" before anyone picks it (customSelectionField.html). Only for a single
-	// variant-defining spec - with two (colour and size) stock depends on the pair, so the
-	// Out of Stock button after choosing is what covers it. Sizes with stock add to the cart
-	// as normal.
-	function markOutOfStockOptions(scope){
-		var li = scope.LineItem, product = li && li.Product;
-		if (!product || !product.IsVariantLevelInventory || !product.InventoryEnabled || product.AllowExceedInventory) return;
-		if (li.PriceSchedule && li.PriceSchedule.OrderType == 'Replenishment') return;
+	// Stock kept per size or colour (IsVariantLevelInventory, e.g. BSWH apparel): each option's
+	// variant is looked up once per product per visit, and done(result) gets { out: {optionID:
+	// true when none in stock}, allOut } - or null when it doesn't apply. Only for a single
+	// variant-defining spec: with two (colour and size) stock depends on the pair, so the Out of
+	// Stock button after choosing is what covers it. Used by the size dropdown (below) and the
+	// category cards (directives/optionStock.js).
+	var optionStockChecks = {};
+	function optionStock(product, done){
+		if (!product || !product.IsVariantLevelInventory || !product.InventoryEnabled || product.AllowExceedInventory) return done(null);
 		var defining = [];
-		angular.forEach(li.Specs, function(spec){
+		angular.forEach(product.Specs, function(spec){
 			if (spec.DefinesVariant) defining.push(spec);
 		});
-		if (defining.length !== 1 || defining[0].stockChecked) return;
+		if (defining.length !== 1 || !defining[0].Options || !defining[0].Options.length) return done(null);
 		var spec = defining[0];
-		spec.stockChecked = true;
-		angular.forEach(spec.Options, function(option){
-			Variant.get({'ProductInteropID': product.InteropID, 'SpecOptionIDs': [option.ID]}, function(variant){
-				var tracked = variant.InventoryEnabled === undefined ? true : !!variant.InventoryEnabled;
-				option.outOfStock = !variant.IsDefaultVariant && tracked && !(variant.QuantityAvailable > 0);
+		var check = optionStockChecks[product.InteropID];
+		if (!check) {
+			check = optionStockChecks[product.InteropID] = { waiting: [], result: null };
+			var left = spec.Options.length, out = {};
+			var finish = function(){
+				if (--left) return;
+				var allOut = spec.Options.every(function(option){ return out[option.ID]; });
+				check.result = { out: out, allOut: allOut };
+				angular.forEach(check.waiting, function(fn){ fn(check.result); });
+				check.waiting = [];
+			};
+			angular.forEach(spec.Options, function(option){
+				Variant.get({'ProductInteropID': product.InteropID, 'SpecOptionIDs': [option.ID]}, function(variant){
+					var tracked = variant.InventoryEnabled === undefined ? true : !!variant.InventoryEnabled;
+					out[option.ID] = !variant.IsDefaultVariant && tracked && !(variant.QuantityAvailable > 0);
+					finish();
+				}, function(){
+					out[option.ID] = false;
+					finish();
+				});
+			});
+		}
+		if (check.result) done(check.result);
+		else check.waiting.push(done);
+	}
+
+	// The dropdown says "XS (out of stock)" before anyone picks it (customSelectionField.html).
+	// Sizes with stock add to the cart as normal.
+	function markOutOfStockOptions(scope){
+		var li = scope.LineItem;
+		if (!li || !li.Product) return;
+		if (li.PriceSchedule && li.PriceSchedule.OrderType == 'Replenishment') return;
+		optionStock(li.Product, function(result){
+			if (!result) return;
+			angular.forEach(li.Product.Specs, function(spec){
+				if (!spec.DefinesVariant) return;
+				angular.forEach(spec.Options, function(option){ option.outOfStock = !!result.out[option.ID]; });
 			});
 		});
 	}
@@ -513,6 +544,7 @@ four51.app.factory('ProductDisplayService', ['$sce', '$451', 'Variant', 'Product
 		},
 		getStaticSpecSPAConfig: function(product, specName){
 			return staticSpecSPAConfig(product, specName);
-		}
+		},
+		optionStock: optionStock
 	}
 }]);

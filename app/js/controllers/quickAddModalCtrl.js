@@ -62,8 +62,24 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 		return $scope.inventoryDisplay(li.Product, li.Variant) <= 0;
 	};
 
+	// Same as the product page: Add to cart waits for a size or colour to be chosen.
+	$scope.missingSelection = function () {
+		var li = $scope.LineItem, missing = null;
+		if (!li || !li.Specs) return null;
+		angular.forEach(li.Specs, function (spec) {
+			if (!missing && spec.DefinesVariant && !spec.SelectedOptionID) missing = spec;
+		});
+		return missing;
+	};
+	$scope.selectionPrompt = function () {
+		var spec = $scope.missingSelection();
+		if (!spec) return '';
+		var name = (spec.Label || spec.Name || 'option').toLowerCase();
+		return 'Choose ' + (/^[aeiou]/.test(name) ? 'an ' : 'a ') + name;
+	};
+
 	$scope.confirmAdd = function () {
-		if ($scope.outOfInventory()) return;
+		if ($scope.outOfInventory() || $scope.missingSelection()) return;
 		$scope.addAttempted = true;
 		if ($scope.lineItemErrors && $scope.lineItemErrors.length) {
 			return;

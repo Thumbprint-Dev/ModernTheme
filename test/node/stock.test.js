@@ -54,16 +54,22 @@ test('a variant from a size choice follows the product\'s stock tracking', () =>
 });
 
 test('category cards leave per-size stock to the options; quick add shows Out of Stock', () => {
-	assert.match(read('js/controllers/categoryCtrl.js'), /if \(product\.IsVariantLevelInventory\) return false;/);
+	assert.match(read('js/controllers/categoryCtrl.js'), /if \(product\.IsVariantLevelInventory\) return product\.allSizesOut === true;/);
+	assert.match(read('partials/controls/mtProductCard.html'), /<div class="mt-product-card" mt-option-stock="product">/);
+	const dir = read('js/directives/optionStock.js');
+	assert.match(dir, /ProductDisplayService\.optionStock\(full, function\(result\) \{\s*product\.allSizesOut = !!\(result && result\.allOut\);/);
+	assert.doesNotMatch(dir, /Product\.get\(/, 'not through the product page\'s shared variant cache');
+	assert.match(read('index.html'), /<script src="js\/directives\/optionStock\.js"/);
 	assert.match(read('js/controllers/quickAddModalCtrl.js'), /\$scope\.outOfInventory = function \(\)/);
-	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\)"/);
+	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\)/);
 });
 
 test('sizes with none in stock are labelled in the dropdown', () => {
 	const pds = read('js/services/productDisplayService.js');
 	assert.match(pds, /function markOutOfStockOptions\(scope\)/);
-	assert.match(pds, /if \(defining\.length !== 1 \|\| defining\[0\]\.stockChecked\) return;/);
-	assert.match(pds, /option\.outOfStock = !variant\.IsDefaultVariant && tracked && !\(variant\.QuantityAvailable > 0\);/);
+	assert.match(pds, /function optionStock\(product, done\)/);
+	assert.match(pds, /if \(defining\.length !== 1 \|\| !defining\[0\]\.Options \|\| !defining\[0\]\.Options\.length\) return done\(null\);/);
+	assert.match(pds, /out\[option\.ID\] = !variant\.IsDefaultVariant && tracked && !\(variant\.QuantityAvailable > 0\);/);
 	assert.match(read('partials/controls/customSelectionField.html'), /option\.outOfStock \? ' \(out of stock\)' : ''/);
 });
 
@@ -72,4 +78,22 @@ test('the product page keeps the product name as its title and shows the chosen 
 	assert.match(pdt, /<h1 class="mt-pdp-title">\{\{LineItem\.Product\.Name\}\}<\/h1>/);
 	assert.match(pdt, /\{\{LineItem\.Variant\.ExternalID \|\| LineItem\.Product\.ExternalID\}\}/);
 	assert.doesNotMatch(pdt, /mt-pdp-title" ng-show="LineItem\.Variant\.ExternalID"/);
+});
+
+test('Add To Cart waits for a size to be chosen, and quantity sits under its label', () => {
+	const pdt = fs.readFileSync(path.join(__dirname, '../../pdt-templates/ModernTheme-PDP.html'), 'utf8');
+	assert.match(pdt, /ng-disabled="outOfInventory\(\) \|\| missingSelection\(\) \|\| design\.proofPending\(\)"/);
+	assert.match(pdt, /ng-if="!outOfInventory\(\) && missingSelection\(\)">\{\{selectionPrompt\(\) \| r \| xlat\}\}/);
+	const ctrl = read('js/controllers/productCtrl.js');
+	const body = (name) => ctrl.match(new RegExp('\\$scope\\.' + name + ' = function\\(\\)\\{([\\s\\S]*?)\\n\\t\\};'))[1];
+	const scope = { LineItem: { Specs: { Size: { Name: 'Size', DefinesVariant: true, SelectedOptionID: null } } } };
+	const angular = { forEach: (o, fn) => Object.keys(o).forEach((k) => fn(o[k], k)) };
+	scope.missingSelection = new Function('$scope', 'angular', body('missingSelection')).bind(null, scope, angular);
+	scope.selectionPrompt = new Function('$scope', 'angular', body('selectionPrompt')).bind(null, scope, angular);
+	assert.equal(scope.selectionPrompt(), 'Choose a size');
+	scope.LineItem.Specs.Size.SelectedOptionID = 'xs';
+	assert.equal(scope.missingSelection(), null);
+	assert.equal(scope.selectionPrompt(), '');
+	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\) \|\| missingSelection\(\)"/);
+	assert.match(read('css/custom.css'), /\.mt-order-row \{\s*display: block;/);
 });

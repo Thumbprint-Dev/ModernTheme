@@ -1,4 +1,4 @@
-<div class="mt-product-card">
+<div class="mt-product-card" mt-option-stock="product">
     <button type="button" class="mt-fav-btn" ng-if="user.Type == 'Customer'"
             title="{{($root.isFavorite(product.InteropID) ? 'Remove Favorite' : 'Add Favorite') | r | xlat}}"
             ng-click="$root.isFavorite(product.InteropID) ? $root.removeFavorite(product.InteropID) : $root.addFavorite(product.InteropID)">

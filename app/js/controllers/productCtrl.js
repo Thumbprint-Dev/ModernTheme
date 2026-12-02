@@ -57,6 +57,23 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		return ($scope.LineItem && PriceNotes.forProduct($scope.LineItem.Product)) || null;
 	};
 
+	// A product with a size or colour to choose: Add To Cart stays off, saying what's missing,
+	// until it's chosen (the PDT and the quick-add pop-up). Returns that spec, or null.
+	$scope.missingSelection = function(){
+		var li = $scope.LineItem, missing = null;
+		if (!li || !li.Specs || $scope.allowAddFromVariantList) return null;
+		angular.forEach(li.Specs, function(spec){
+			if (!missing && spec.DefinesVariant && !spec.SelectedOptionID) missing = spec;
+		});
+		return missing;
+	};
+	$scope.selectionPrompt = function(){
+		var spec = $scope.missingSelection();
+		if (!spec) return '';
+		var name = (spec.Label || spec.Name || 'option').toLowerCase();
+		return 'Choose ' + (/^[aeiou]/.test(name) ? 'an ' : 'a ') + name;
+	};
+
 	$scope.outOfInventory = function(){
 		var li = $scope.LineItem;
 		if ($scope.allowAddFromVariantList || !li.Product || !li.PriceSchedule) return false;

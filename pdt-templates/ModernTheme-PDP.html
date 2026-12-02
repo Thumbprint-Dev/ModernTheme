@@ -192,11 +192,13 @@
                         <button class="mt-btn-accent mt-pdt-add-btn" type="button" disabled="disabled" ng-if="isComingSoon()">
                             {{'Coming Soon' | r | xlat}}
                         </button>
-                        <button class="mt-btn-accent mt-pdt-add-btn" type="button" id="451_btn_orderadd" ng-click="addToOrder()" ng-disabled="outOfInventory() || design.proofPending()" ng-if="!isComingSoon() && !comingSoonPending()">
+                        <button class="mt-btn-accent mt-pdt-add-btn" type="button" id="451_btn_orderadd" ng-click="addToOrder()" ng-disabled="outOfInventory() || missingSelection() || design.proofPending()" ng-if="!isComingSoon() && !comingSoonPending()">
                             <loadingindicator ng-show="addToOrderIndicator"></loadingindicator>
-                            <i ng-show="lineItemErrors.length > 0 && !outOfInventory() && !design.proofPending()" class="fa fa-warning"></i>
+                            <i ng-show="lineItemErrors.length > 0 && !outOfInventory() && !missingSelection() && !design.proofPending()" class="fa fa-warning"></i>
                             <span ng-if="outOfInventory()">{{'Out of Stock' | r | xlat}}</span>
-                            <span ng-if="!outOfInventory()">
+                            <!-- missingSelection()/selectionPrompt() (productCtrl.js): a size or colour still to choose. -->
+                            <span ng-if="!outOfInventory() && missingSelection()">{{selectionPrompt() | r | xlat}}</span>
+                            <span ng-if="!outOfInventory() && !missingSelection()">
                                 {{addToOrderText | r | xlat}}
                                 <span id="451qa_lineitem_total" ng-if="!(user.Permissions.contains('HidePricing')) && (LineItem.LineTotal || variantLineItemsOrderTotal) > 0">
                                     &middot; {{(LineItem.LineTotal || variantLineItemsOrderTotal) | culturecurrency}}

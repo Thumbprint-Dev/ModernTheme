@@ -1737,8 +1737,13 @@ on desktop, e.g. BSWH) and focuses `#mt-store-search`, so people can type straig
 Found on BSWH apparel (2026-12-02): the size is a variant-defining spec, the variants are built
 from it (`VariantCount` 0, no `Variants` list), and stock is per size.
 - **Category cards** showed every such product as Out of Stock: the product's own
-  `QuantityAvailable` is `null`, read as 0. `categoryCtrl.js` `productOutOfInventory()` now returns
-  false for `IsVariantLevelInventory`; the card's Add to cart opens the quick-add size picker.
+  `QuantityAvailable` is `null`, read as 0. Now the card's `mtOptionStock` directive
+  (`directives/optionStock.js`) fetches the product's specs (straight from the API - not
+  `Product.get`, whose shared variant cache belongs to the product page) and asks
+  `ProductDisplayService.optionStock()` for each size's stock. `productOutOfInventory()` says Out of
+  Stock only when every size is at 0 (BSWH's Gold Tee); with any size in stock (the crewneck's M)
+  the card keeps Add to cart, which opens the size picker. One lookup per size, once per product
+  per visit, shared with the product page's dropdown labels.
 - **Product page** let a size with 0 in stock reach Add to Cart, and Four51 answered "Order
   Quantity for ... cannot exceed the Quantity Available of 0. - Error Code: 33452289". The
   variant from `Variant.get` has no `InventoryEnabled` of its own, and `isInventoryTracked()` read
@@ -1751,6 +1756,11 @@ from it (`VariantCount` 0, no `Variants` list), and stock is per size.
   single options, so they're labelled rather than greyed out.
 - **Quick add** (`quickAddModalCtrl.js`) has its own `outOfInventory()` and the same Out of Stock
   button.
+- **Add To Cart waits for a size:** `productCtrl.js` `missingSelection()` / `selectionPrompt()`
+  (and the same in `quickAddModalCtrl.js`) keep the button disabled and reading "Choose a size"
+  until every variant-defining spec has a choice. In the PDT, so it needs the PDT pasted.
+- **Quantity under its label:** `.mt-order-row` is a block now, its label 12px above the box like
+  the size/colour fields (`.mt-pdt .view-form-icon`), so options and quantity form one column.
 - **The product page title** used to switch to the chosen size's SKU (`Variant.ExternalID`, e.g.
   BSW-DT6104-CHL-XS). The PDT now keeps `Product.Name` as the heading and shows the size's SKU in
   the SKU line under it (the product's SKU until a size is chosen). The PDT lives in the Four51
