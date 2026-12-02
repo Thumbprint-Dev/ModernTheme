@@ -37,6 +37,18 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         });
     }];
 
+    // A site.json "pages" page (page/<id>): waits for site.json, and an address with no page
+    // there goes back to the catalog. Resolves to the page, which EmbedPageCtrl receives.
+    var embedPage = ['$q', '$location', '$route', 'SiteConfig', function($q, $location, $route, SiteConfig) {
+        var id = ($route.current && $route.current.params.pageID) || '';
+        return SiteConfig.loaded.then(function() {
+            var page = SiteConfig.pageFor(id);
+            if (page) return page;
+            $location.path('/catalog');
+            return $q.reject();
+        });
+    }];
+
     $routeProvider.
         when('/listOrders', { templateUrl: 'partials/listOrders.html', controller: 'ListOrdersCtrl' }).
         when('/orderdetails/:orderid', {templateUrl: 'partials/orderDetails.html', controller: 'OrderDetailsCtrl'}).
@@ -79,6 +91,7 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         when('/report/:id', { templateUrl: 'partials/Reporting/reportView.html', controller: 'ReportCtrl' }).
         when('/contactus', { templateUrl: 'partials/Messages/contactus.html' }).
         when('/faq', { templateUrl: 'partials/faqView.html' }).
+        when('/page/:pageID', { templateUrl: 'partials/embedPageView.html', controller: 'EmbedPageCtrl', resolve: { page: embedPage } }).
         when('/insights/:dashboardID?', { templateUrl: 'partials/insightsView.html', controller: 'InsightsCtrl', resolve: { dashboard: insightsAccess } }).
         otherwise({redirectTo: '/catalog'});
 }]);

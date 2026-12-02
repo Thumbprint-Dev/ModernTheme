@@ -85,6 +85,10 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// (the route gate in routing.js). Each entry: { id, url, groups[] (lowercased), label,
 		// height }. The single-object form keeps id '' and the plain /insights address.
 		insights: [],
+		// Store pages that hold another service's form or page in a frame (e.g. a Cognito Forms
+		// request form), each at page/<id> for the nav or footer to link to. Built by
+		// embedPages() below: { id, title, intro, url, height, allow, resizeScript }.
+		pages: [],
 		login: {
 			// Where "Need an account?" goes. Blank uses the native self-service
 			// signup at /admin (partials/userView.html in its TempCustomer branch),
@@ -187,7 +191,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -478,6 +482,77 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// The address of a dashboard's page, relative to <base href>.
 	function dashboardPath(item) {
 		return item.id ? 'insights/' + item.id : 'insights';
+	}
+
+	// ---- Embedded pages (site.json "pages") ----------------------------------------------------
+
+	// Frame permissions a page may ask for, e.g. "payment" for a form that takes card payments.
+	var FRAME_PERMISSIONS = ['payment', 'camera', 'microphone', 'geolocation', 'clipboard-write', 'fullscreen'];
+
+	// A full https:// address, or '' (with a warning when something else was written).
+	function httpsUrl(value, where) {
+		var v = text(value, where);
+		if (!v) return '';
+		if (!/^https:\/\/[^\s"'<>]+$/i.test(v)) {
+			$log.warn('SiteConfig: ' + where + ' must be a full https:// address, ignoring -- ' + v);
+			return '';
+		}
+		return v;
+	}
+
+	function framePermissions(value, where) {
+		var output = [];
+		angular.forEach(text(value, where).toLowerCase().split(/[\s;,]+/), function(name) {
+			if (!name || output.indexOf(name) !== -1) return;
+			if (FRAME_PERMISSIONS.indexOf(name) === -1) {
+				$log.warn('SiteConfig: ' + where + ' can only list ' + FRAME_PERMISSIONS.join(', ') + ', ignoring -- ' + name);
+				return;
+			}
+			output.push(name);
+		});
+		return output.join('; ');
+	}
+
+	// site.json "pages": a list of { id, title, intro, url, height, allow, resizeScript }. A blank
+	// url is a placeholder and drops the page; ids are made unique (-2, -3...).
+	function embedPages(value) {
+		var output = [];
+		if (value === undefined || value === null) return output;
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: pages must be a list [ ] of pages, ignoring');
+			return output;
+		}
+		var used = {};
+		angular.forEach(value, function(entry, i) {
+			var where = 'pages[' + i + ']';
+			if (!angular.isObject(entry) || angular.isArray(entry)) {
+				$log.warn('SiteConfig: ' + where + ' must be a { } block, ignoring');
+				return;
+			}
+			var url = httpsUrl(entry.url, where + '.url');
+			if (!url) return;
+			var title = text(entry.title, where + '.title');
+			var base = slug(entry.id) || slug(title) || 'page', id = base, n = 2;
+			while (used[id]) id = base + '-' + n++;
+			used[id] = true;
+			output.push({
+				id: id,
+				title: title,
+				intro: text(entry.intro, where + '.intro'),
+				url: url,
+				height: dashboardHeight(entry.height, where),
+				allow: framePermissions(entry.allow, where + '.allow'),
+				resizeScript: httpsUrl(entry.resizeScript, where + '.resizeScript')
+			});
+		});
+		return output;
+	}
+
+	// The page at page/<id> (capitals ignored), or null.
+	function pageFor(id) {
+		var key = String(id || '').toLowerCase();
+		for (var i = 0; i < settings.pages.length; i++) if (settings.pages[i].id === key) return settings.pages[i];
+		return null;
 	}
 
 	var BANNER_TEXT = ['eyebrow', 'heading', 'subheading', 'buttonText'];
@@ -1009,6 +1084,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.groupHomes = groupHomes(data && data.groupHomes);
 		settings.categoryBanners = categoryBanners(data && data.categoryBanners, 'categoryBanners');
 		settings.insights = insights(data && data.insights);
+		settings.pages = embedPages(data && data.pages);
 		settings.home.sections = homeSections(data && data.home && data.home.sections);
 		settings.footer = footer(data && data.footer);
 		settings.nav = nav(data && data.nav);
@@ -1042,6 +1118,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		categoryBannerFor: categoryBannerFor,
 		dashboardsFor: dashboardsFor,
 		dashboardFor: dashboardFor,
-		dashboardPath: dashboardPath
+		dashboardPath: dashboardPath,
+		pageFor: pageFor
 	};
 }]);

@@ -1,0 +1,11 @@
+<!-- A site.json "pages" page: another service's form or page in a frame, at page/<id>.
+     Controller: embedPageCtrl.js. Frame: directives/embedFrame.js. Route: routing.js. -->
+<section class="mt-embed-page">
+    <div class="mt-container">
+        <h1 class="mt-embed-page-title" ng-class="{'sr-only': !page.title}">{{(page.title || 'Form') | r | xlat}}</h1>
+        <p class="mt-embed-page-intro" ng-if="page.intro">{{page.intro | r | xlat}}</p>
+        <div class="mt-embed-card">
+            <mt-embed-frame page="page"></mt-embed-frame>
+        </div>
+    </div>
+</section>

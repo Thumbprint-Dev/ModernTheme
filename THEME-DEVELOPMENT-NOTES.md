@@ -1646,6 +1646,48 @@ company content goes in site.json and company colours in the site's brand styles
   give it the content height only with `body section { min-height: 0 }`, or vh-based
   min-heights stretch with it.
 
+## Form pages: `pages` (another service's form inside the store)
+
+site.json `pages` is a list of store pages that each hold another service's form or page in a frame,
+at `page/<id>`, with the site's header, nav and footer around it. First use: BSWH's "custom requests"
+form from Cognito Forms. The nav (or footer) links to it with `"href": "page/<id>"`, and `isActive`
+marks that nav link as the current page.
+
+- **Pieces.** `siteConfigService.js` `embedPages()` parses the list (`pageFor(id)` looks one up);
+  `routing.js` `/page/:pageID` resolves the page after `SiteConfig.loaded`, and an unknown id goes
+  to the catalog; `embedPageCtrl.js`, `partials/embedPageView.html`, and the `mtEmbedFrame`
+  directive (`directives/embedFrame.js`) that builds the iframe. CSS: `.mt-embed-*` in custom.css.
+- **Each entry:** `id` (blank: from the title), `title`, `intro`, `url` (https only; blank = a
+  placeholder, page hidden), `height` (300-3000, default 800), `allow` (only payment, camera,
+  microphone, geolocation, clipboard-write, fullscreen), `resizeScript` (https only).
+- **Use the iframe embed code, not "seamless".** A seamless embed is a `<script>` that writes the
+  form into the page, and Angular templates don't run scripts; the iframe keeps the form's CSS
+  and scripts out of the store page.
+- **The directive builds the frame by hand** so `allow` is on it before `src` is set: a browser only
+  reads `allow` when the frame starts loading, and with `ng-src` plus an interpolated `allow` the
+  order isn't guaranteed.
+- **The frame's height is its `height` attribute, never CSS.** Cognito's `iframe.js` resizes the
+  frame by setting `iframe.height` (and `overflow: hidden`, `scrolling="no"`) when the form posts a
+  resize message, so a CSS height would override it. A test checks `.mt-embed-frame` has no height.
+- **The resize script loads once per visit** and isn't removed. Cognito's script finds frames whose
+  address contains "cognito" and also listens for the handshake message a new frame sends, so going
+  to the page a second time (a new frame) still resizes. Checked live in the preview: the frame went
+  from 1089 to 853px on desktop and 1279px at 390px wide.
+- **Phones:** the white card around the form drops its padding, border and shadow (the form has its
+  own background), which gives the form the full width.
+
+### The home page sign-up form and Mailgun (BSWH)
+
+Mailgun has no public sign-up address a form can post to: adding a list member is an API call
+with the account's private key, which must never be in site.json or the page. So the `signup`
+section's `action` points at a small relay, `https://thumbprint.com/four51_forms/mailgun-signup.php`
+(a PHP file beside `four51_images` on the WordPress server; the key is in its
+`mailgun-config.php`, kept above the web folder or blocked by `.htaccess`). The relay only accepts
+requests whose Origin is in its allowed list, checks the email, and adds it to
+`bswh@mail.thumbprint.com` (US region, `upsert` so a repeat sign-up isn't an error). The relay isn't
+in this repo. The theme posts with `mode: 'no-cors'`, so the form can't see the relay's answer and
+shows success once the request goes out.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

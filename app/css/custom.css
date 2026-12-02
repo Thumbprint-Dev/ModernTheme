@@ -7260,6 +7260,46 @@ input[datepicker-popup] {
     color: var(--mt-color-text);
 }
 
+/* Embedded pages (partials/embedPageView.html, site.json "pages"): another service's form in a
+   white card. The frame's height is its height attribute, not CSS, so a form service's resize
+   script (resizeScript) can change it as the form grows. */
+.mt-embed-page {
+    padding: 28px 0 48px;
+}
+.mt-embed-page-title {
+    margin: 0 0 8px;
+}
+.mt-embed-page-intro {
+    max-width: 65ch;
+    margin: 0 0 20px;
+    color: var(--mt-color-text);
+}
+.mt-embed-card {
+    background: var(--mt-color-white);
+    border: 1px solid var(--mt-color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(33, 31, 25, 0.06);
+    padding: 16px;
+}
+.mt-embed-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+}
+@media (max-width: 767px) {
+    .mt-embed-page {
+        padding: 16px 0 32px;
+    }
+    /* Phones: the form uses the full width (form services give their forms their own background). */
+    .mt-embed-card {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: none;
+    }
+}
+
 /* Home page category rows (site.json home.autoRows, categoryView.html .mt-home-row): the
    one-category products layout, one row per category. Rows after the first sit a little closer. */
 .mt-home-row + .mt-home-row {

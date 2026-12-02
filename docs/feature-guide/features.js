@@ -222,7 +222,7 @@ window.GUIDE = {
 	"categoriesMenu": "products",
 	"links": [
 		{"label": "orders", "href": "order"},
-		{"label": "custom requests", "href": "contactus"},
+		{"label": "custom requests", "href": "page/custom-requests"},
 		{"label": "faq", "href": "faq"}
 	]
 },` }]
@@ -589,6 +589,42 @@ window.GUIDE = {
 ],` }]
 		},
 		{
+			id: 'embed-pages',
+			area: 'extras',
+			title: 'Form pages: another service\'s form inside the store',
+			keys: ['pages'],
+			form: ['pages'],
+			status: function(f) {
+				var list = Array.isArray(f.pages) ? f.pages : [];
+				var live = list.filter(function(p) { return p && p.url; }).length, waiting = list.length - live;
+				if (!list.length) return '';
+				return (live ? live + (live === 1 ? ' page' : ' pages') : 'No pages yet') + (waiting ? ' · ' + waiting + ' waiting for a link' : '');
+			},
+			added: '2026-12-02',
+			summary: '`pages` puts another service\'s form (e.g. a Cognito Forms request form) on its own store page, with the site\'s header, nav and footer around it, at `page/<id>`. Link to it from `nav.links` or the footer with `"href": "page/<id>"`; that nav link shows as the current page there. On phones the form uses the full width.',
+			settings: [
+				{ key: 'id', does: 'The page\'s address, `page/<id>`. Letters, digits and hyphens', def: 'made from the title' },
+				{ key: 'title', does: 'The heading over the form', def: 'blank (screen readers hear "Form")' },
+				{ key: 'intro', does: 'An optional line under the heading', def: 'blank' },
+				{ key: 'url', does: 'The form\'s embed address, starting with `https://`: for an iframe embed code, the `src` inside it. Blank hides the page, so it can wait for its link', def: 'blank' },
+				{ key: 'height', does: 'The frame\'s height in pixels, 300 to 3000: the `height` in the embed code', def: '800' },
+				{ key: 'allow', does: 'Frame permissions from the embed code, e.g. `payment`. Only payment, camera, microphone, geolocation, clipboard-write and fullscreen are passed on', def: 'none' },
+				{ key: 'resizeScript', does: 'The service\'s script that grows the frame to fit the form, from the embed code, e.g. `https://www.cognitoforms.com/f/iframe.js`', def: 'blank (fixed height; the form scrolls inside it)' }
+			],
+			tips: [
+				'Use the service\'s **iframe** embed code, not its "seamless" one: take the address from `src="..."`, the number from `height="..."`, `allow` if it has one, and the `<script src="...">` underneath as `resizeScript`.',
+				'Cognito Forms: the resize script makes the frame exactly as tall as the form, including on phones, where the form is longer.',
+				'The nav link that goes to the page needs `"href": "page/<id>"` with the same id, e.g. `page/custom-requests`.',
+				'The form\'s own look (fonts, colours, the submit button) is set in the form service, not in the theme.'
+			],
+			shots: [],
+			snippets: [{ label: 'BSWH custom requests (Cognito Forms)', code: `"pages": [
+	{"id": "custom-requests", "title": "custom requests", "intro": "", "url": "https://www.cognitoforms.com/f/3kGzghcUUUS8YDQkC6zBWQ/422", "height": 1089, "allow": "payment", "resizeScript": "https://www.cognitoforms.com/f/iframe.js"}
+],` }, { label: 'Its nav link', code: `"links": [
+	{"label": "custom requests", "href": "page/custom-requests"}
+]` }]
+		},
+		{
 			id: 'featured',
 			area: 'four51',
 			title: 'Featured products carousel',
@@ -745,6 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: 'embed-pages', commit: '', text: '`pages`: another service\'s form on its own store page (`page/<id>`), with the header, nav and footer around it. First used for BSWH\'s custom requests form (Cognito Forms).' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
 		{ date: '2026-12-02', feature: 'nav-links', commit: 'bb086968', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
 		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
@@ -830,6 +867,7 @@ window.GUIDE = {
 				bottomLinks: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } }
 			} },
 			insights: { array: { obj: { id: 'string', label: 'string', url: { type: 'url', https: true }, groups: 'list', group: 'string', height: { type: 'number', min: 300, max: 3000 } } }, single: true },
+			pages: { array: { obj: { id: 'string', title: 'string', intro: 'string', url: { type: 'url', https: true }, height: { type: 'number', min: 300, max: 3000 }, allow: 'string', resizeScript: { type: 'url', https: true } } } },
 			groupHomes: { array: { obj: { groups: 'list', hero: hero, categories: 'list', categoryBanners: { map: banner } }, need: ['groups'] } },
 			categoryBanners: { map: banner },
 			categoryMessages: { map: { array: { obj: { message: 'string', linkText: 'string', linkUrl: 'url', style: { oneOf: ['tint', 'solid', 'neutral', ''] } }, need: ['message'] }, single: true } },
@@ -849,6 +887,7 @@ window.GUIDE = {
 	// {} = a category or product ID), then by the field's own name, then the settings tables.
 	help: {
 		groupHomes: 'One entry per brand group. The first entry naming one of the user\'s groups wins.',
+		pages: 'One entry per page. An entry with a blank url stays hidden until its link is filled in.',
 		insights: 'One entry per dashboard, each with its own tab and address. An entry with a blank url stays hidden until its link is filled in.',
 		'categoryBanners{}': 'The category\'s InteropID, then its banner. Only that exact category shows it.',
 		'priceNotes.notes': 'Each note: its message, where it shows, and who sees it. Leave products and categories empty for every product.',
@@ -929,6 +968,7 @@ window.GUIDE = {
 		'groupHomes[].categoryBanners{}': { image: '', showText: false },
 		'priceNotes.notes[]': { message: '', placement: 'price' },
 		'insights[]': { id: '', label: '', url: '', groups: [], height: 800 },
+		'pages[]': { id: '', title: '', intro: '', url: '', height: 800, allow: '', resizeScript: '' },
 		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },
 		'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
 		'nav.links[]': { label: '', href: '' },
