@@ -26,7 +26,7 @@
 		"accentDark": "",
 		"fontFamily": "",
 		"fontUrl": "",
-		"_help_stylesheet": "stylesheet: a site's own brand stylesheet, loaded after the theme's custom.css so its rules win, for a client whose branding needs more than accent and font (\"css/site-brand.css\", after overriding that empty file with the site's CSS in Four51's Code Editor - the Code Editor won't serve a new file of your own - or a full https:// URL). The page stays hidden until it loads, for at most 3 seconds, so the unbranded theme doesn't flash first. Blank: none.",
+		"_help_stylesheet": "stylesheet: a site's own brand stylesheet, loaded after the theme's custom.css so its rules win, for a client whose branding needs more than accent and font (a file added in the site's Four51 Code Editor, e.g. \"css/brand-bswh.css\" - keep the .css on its name - or a full https:// URL). The page stays hidden until it loads, for at most 3 seconds, so the unbranded theme doesn't flash first. Blank: none.",
 		"stylesheet": ""
 	},
 	"hero": {
