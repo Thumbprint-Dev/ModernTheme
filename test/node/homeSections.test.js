@@ -191,3 +191,8 @@ test('accessibility basics in the section templates', () => {
 	assert.match(signup, /role="status" aria-live="polite"/);
 	assert.match(read('partials/home/productCard.html'), /class="mt-scard-cta" aria-hidden="true"/);
 });
+
+test('the theme ships an empty css/site-brand.css for sites to override with their brand CSS', () => {
+	const css = read('css/site-brand.css');
+	assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\S/, 'only a comment, no rules');
+});

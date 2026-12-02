@@ -77,7 +77,7 @@ window.GUIDE = {
 				{ key: 'accentDark', does: 'The hover and pressed shade', def: 'Worked out from `accent` (18% darker)' },
 				{ key: 'fontFamily', does: 'The body font, e.g. `"Kumbh Sans, sans-serif"`', def: 'The theme\'s Inter' },
 				{ key: 'fontUrl', does: 'The stylesheet that loads that font, usually a Google Fonts link', def: 'Font only shows for people who have it installed' },
-				{ key: 'stylesheet', does: 'The site\'s own brand stylesheet, loaded after the theme\'s `custom.css` so its rules win: `"css/brand-bsw.css"` in the site\'s own files, or a full `https://` link. The page stays hidden until it loads (3 seconds at most), so the unbranded theme doesn\'t flash first', def: 'None' }
+				{ key: 'stylesheet', does: 'The site\'s own brand stylesheet, loaded after the theme\'s `custom.css` so its rules win: `"css/site-brand.css"` after overriding that empty file with the site\'s CSS in Four51\'s Code Editor (a new file of your own there isn\'t served), or a full `https://` link. The page stays hidden until it loads (3 seconds at most), so the unbranded theme doesn\'t flash first', def: 'None' }
 			],
 			tips: ['Always set `fontUrl` along with `fontFamily`. Without it, most visitors see the fallback font.',
 				'`stylesheet` is for a client whose branding goes past one colour and a font (BSWH: its own palette, square corners, a yellow rule under the header), so the site doesn\'t need its own copy of the theme. Still set `accent` to the brand\'s link colour: it\'s applied on the page itself and beats the same colour set in the stylesheet.'],
@@ -92,7 +92,7 @@ window.GUIDE = {
 	"accentDark": "#4C1F65",
 	"fontFamily": "",
 	"fontUrl": "",
-	"stylesheet": "css/brand-bsw.css"
+	"stylesheet": "css/site-brand.css"
 },` }]
 		},
 		{
@@ -745,6 +745,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: 'colour-font', commit: '', text: 'The theme ships an empty `css/site-brand.css` for a site to override with its brand CSS in the Code Editor, which won\'t serve a new file. Point `theme.stylesheet` at it.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
 		{ date: '2026-12-02', feature: 'nav-links', commit: 'bb086968', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
 		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },

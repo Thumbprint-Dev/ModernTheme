@@ -1162,6 +1162,12 @@ these switched on must have its own override.
   brand faces are commercially licensed and absent from Google Fonts, and the
   fallback is silent -- `document.fonts.check()` returns true for any name, so
   measure rendered text width against a deliberately bogus family instead.
+- **Where the brand CSS lives**: Four51's Code Editor serves overrides of files the deployed
+  theme already has, but **not new files**: BSWH's `css/brand-bswh.css`, created in the Code
+  Editor, answered 404 (2026-12-02), while its `site.json` override worked. So the theme ships an
+  empty `css/site-brand.css`; a site overrides that file with its CSS and sets
+  `"stylesheet": "css/site-brand.css"`. A full https:// link works too (it must be served as
+  `text/css`).
 - **Brand stylesheet**: `theme.stylesheet` loads a site's own CSS file after `custom.css`, so a
   client whose branding goes past one accent and a font (BSWH: its own palette, square corners,
   a yellow rule under the header) doesn't need a fork. A path like `css/brand-bsw.css` resolves
