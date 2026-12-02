@@ -77,9 +77,10 @@
 
             <!-- PRODUCT INFO / ORDER PANEL -->
             <div class="col-md-7">
-                <h1 class="mt-pdp-title" ng-hide="LineItem.Variant.ExternalID">{{LineItem.Product.Name}}</h1>
-                <h1 class="mt-pdp-title" ng-show="LineItem.Variant.ExternalID">{{LineItem.Variant.ExternalID}}</h1>
-                <p class="mt-pdt-sku" ng-show="LineItem.Product.ExternalID">{{LineItem.Product.ExternalID}}</p>
+                <!-- The product name stays the heading when a size or colour is chosen; the SKU line underneath
+                     shows that option's own SKU (e.g. BSW-DT6104-CHL-XS), or the product's before one is chosen. -->
+                <h1 class="mt-pdp-title">{{LineItem.Product.Name}}</h1>
+                <p class="mt-pdt-sku" ng-show="LineItem.Variant.ExternalID || LineItem.Product.ExternalID">{{LineItem.Variant.ExternalID || LineItem.Product.ExternalID}}</p>
 
                 <p class="mt-pdp-price" ng-show="LineItem.PriceSchedule.PriceBreaks.length == 1" ng-if="!(user.Permissions.contains('HidePricing'))">
                     <!-- site.json comparePricing: "Your price" label and the retail price struck through. -->

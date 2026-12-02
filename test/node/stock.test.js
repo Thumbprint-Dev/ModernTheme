@@ -66,3 +66,10 @@ test('sizes with none in stock are labelled in the dropdown', () => {
 	assert.match(pds, /option\.outOfStock = !variant\.IsDefaultVariant && tracked && !\(variant\.QuantityAvailable > 0\);/);
 	assert.match(read('partials/controls/customSelectionField.html'), /option\.outOfStock \? ' \(out of stock\)' : ''/);
 });
+
+test('the product page keeps the product name as its title and shows the chosen size\'s SKU', () => {
+	const pdt = fs.readFileSync(path.join(__dirname, '../../pdt-templates/ModernTheme-PDP.html'), 'utf8');
+	assert.match(pdt, /<h1 class="mt-pdp-title">\{\{LineItem\.Product\.Name\}\}<\/h1>/);
+	assert.match(pdt, /\{\{LineItem\.Variant\.ExternalID \|\| LineItem\.Product\.ExternalID\}\}/);
+	assert.doesNotMatch(pdt, /mt-pdp-title" ng-show="LineItem\.Variant\.ExternalID"/);
+});

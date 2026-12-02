@@ -1751,6 +1751,10 @@ from it (`VariantCount` 0, no `Variants` list), and stock is per size.
   single options, so they're labelled rather than greyed out.
 - **Quick add** (`quickAddModalCtrl.js`) has its own `outOfInventory()` and the same Out of Stock
   button.
+- **The product page title** used to switch to the chosen size's SKU (`Variant.ExternalID`, e.g.
+  BSW-DT6104-CHL-XS). The PDT now keeps `Product.Name` as the heading and shows the size's SKU in
+  the SKU line under it (the product's SKU until a size is chosen). The PDT lives in the Four51
+  admin, so this needs the PDT pasted there.
 - **The error itself**, if a cart edit or a stock change still reaches it, now reads "Sorry,
   that item is out of stock in the option you chose..." (or "only N ... in stock"), with
   Four51's original under it in small type (`errorService.js`).
