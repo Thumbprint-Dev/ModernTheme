@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-02', feature: 'embed-pages', commit: '', text: '`pages`: another service\'s form on its own store page (`page/<id>`), with the header, nav and footer around it. First used for BSWH\'s custom requests form (Cognito Forms).' },
+		{ date: '2026-12-02', feature: 'embed-pages', commit: 'b070ead1', text: '`pages`: another service\'s form on its own store page (`page/<id>`), with the header, nav and footer around it. First used for BSWH\'s custom requests form (Cognito Forms).' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
 		{ date: '2026-12-02', feature: 'nav-links', commit: 'bb086968', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
 		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
