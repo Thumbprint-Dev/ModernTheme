@@ -1680,13 +1680,25 @@ marks that nav link as the current page.
 
 Mailgun has no public sign-up address a form can post to: adding a list member is an API call
 with the account's private key, which must never be in site.json or the page. So the `signup`
-section's `action` points at a small relay, `https://thumbprint.com/four51_forms/mailgun-signup.php`
-(a PHP file beside `four51_images` on the WordPress server; the key is in its
-`mailgun-config.php`, kept above the web folder or blocked by `.htaccess`). The relay only accepts
+section's `action` points at a small relay, `https://thumbprint.com/four51_forms/BSWH/mailgun-signup.php`
+(a PHP file in a folder beside `four51_images` on the WordPress server; the key is in
+`mailgun-config.php` next to it, blocked from the web by the folder's `.htaccess`). The relay only accepts
 requests whose Origin is in its allowed list, checks the email, and adds it to
 `bswh@mail.thumbprint.com` (US region, `upsert` so a repeat sign-up isn't an error). The relay isn't
 in this repo. The theme posts with `mode: 'no-cors'`, so the form can't see the relay's answer and
-shows success once the request goes out.
+shows success once the request goes out. Tested end to end on 2026-12-02 (one real sign-up landed on
+the list).
+
+- **The key must be a full Mailgun API key** (50 characters: 32, dash, 8, dash, 8), copied from the
+  pop-up Mailgun shows once, straight after Create key. The Key ID in the API keys list (17
+  characters) and the HTTP webhook signing key both get "401 Invalid private key". Role Developer
+  is enough for list members. Don't delete the account's original 2021 "API Key".
+- **When Mailgun refuses a request, the relay's reply says why** (`mailgunStatus`,
+  `mailgunMessage`), and on a 401 a `keyCheck` with the settings file it read, the key's length and
+  whether it has a private key's shape, never the key. That's how the pasted Key ID was found.
+- **Test it with curl** (no browser needed):
+  `curl -H 'Origin: https://thumbprint.four51ordercloud.com' -F email=not-an-email <relay>` should
+  answer 400 `email`. A real address adds a member, so use one you're happy to have on the list.
 
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
