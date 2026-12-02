@@ -745,7 +745,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-02', feature: 'colour-font', commit: '', text: 'The theme ships an empty `css/site-brand.css` for a site to override with its brand CSS in the Code Editor, which won\'t serve a new file. Point `theme.stylesheet` at it.' },
+		{ date: '2026-12-02', feature: 'colour-font', commit: 'e11af53b', text: 'The theme ships an empty `css/site-brand.css` for a site to override with its brand CSS in the Code Editor, which won\'t serve a new file. Point `theme.stylesheet` at it.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
 		{ date: '2026-12-02', feature: 'nav-links', commit: 'bb086968', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
 		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
