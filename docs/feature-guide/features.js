@@ -64,30 +64,30 @@ window.GUIDE = {
 },` }]
 		},
 		{
-			id: 'colour-font',
+			id: 'color-font',
 			area: 'brand',
-			title: 'Brand colour and font',
+			title: 'Brand color and font',
 			keys: ['theme'],
 			form: ['theme'],
 			status: function(f) { var t = f.theme || {}; return [t.accent, t.fontFamily, t.stylesheet ? 'Brand stylesheet' : ''].filter(Boolean).join(', '); },
 			added: '2026-09-18',
-			summary: 'One colour and one font rebrand the whole store: buttons, links, highlights, the category bar and the message bars all follow `theme.accent`.',
+			summary: 'One color and one font rebrand the whole store: buttons, links, highlights, the category bar and the message bars all follow `theme.accent`.',
 			settings: [
-				{ key: 'accent', does: 'The main brand colour, as a hex code like `"#002554"`', def: 'The theme\'s green' },
+				{ key: 'accent', does: 'The main brand color, as a hex code like `"#002554"`', def: 'The theme\'s green' },
 				{ key: 'accentDark', does: 'The hover and pressed shade', def: 'Worked out from `accent` (18% darker)' },
 				{ key: 'fontFamily', does: 'The body font, e.g. `"Kumbh Sans, sans-serif"`', def: 'The theme\'s Inter' },
 				{ key: 'fontUrl', does: 'The stylesheet that loads that font, usually a Google Fonts link', def: 'Font only shows for people who have it installed' },
 				{ key: 'stylesheet', does: 'The site\'s own brand stylesheet, loaded after the theme\'s `custom.css` so its rules win: a file added in the site\'s Four51 Code Editor, e.g. `"css/brand-bswh.css"` (keep `.css` on the name), or a full `https://` link. The page stays hidden until it loads (3 seconds at most), so the unbranded theme doesn\'t flash first', def: 'None' }
 			],
 			tips: ['Always set `fontUrl` along with `fontFamily`. Without it, most visitors see the fallback font.',
-				'`stylesheet` is for a client whose branding goes past one colour and a font (BSWH: its own palette, square corners, a yellow rule under the header), so the site doesn\'t need its own copy of the theme. Still set `accent` to the brand\'s link colour: it\'s applied on the page itself and beats the same colour set in the stylesheet.'],
+				'`stylesheet` is for a client whose branding goes past one color and a font (BSWH: its own palette, square corners, a yellow rule under the header), so the site doesn\'t need its own copy of the theme. Still set `accent` to the brand\'s link color: it\'s applied on the page itself and beats the same color set in the stylesheet.'],
 			shots: [{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'Neighborly\'s navy (`#002554`) on the buttons, prices and links, in Kumbh Sans.' }],
 			snippets: [{ label: 'Neighborly', code: `"theme": {
 	"accent": "#002554",
 	"accentDark": "",
 	"fontFamily": "Kumbh Sans, sans-serif",
 	"fontUrl": "https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300..900&display=swap"
-},` }, { label: 'BSWH: colour plus its own brand stylesheet', code: `"theme": {
+},` }, { label: 'BSWH: color plus its own brand stylesheet', code: `"theme": {
 	"accent": "#5F277E",
 	"accentDark": "#4C1F65",
 	"fontFamily": "",
@@ -170,19 +170,19 @@ window.GUIDE = {
 			form: ['home.sections'],
 			status: function(f) { var list = (f.home && f.home.sections) || []; return list.length ? list.length + (list.length === 1 ? ' section' : ' sections') + ': ' + list.map(function(s) { return s && s.type; }).filter(Boolean).join(', ') : ''; },
 			added: '2026-12-02',
-			summary: '`home.sections` replaces the standard home page with a site\'s own, built from sections in the order listed: the hero, a featured product carousel, promo banners, a mosaic of link tiles, a sign-up form and category product rows. Each section type is part of the theme, so any site can use them. A site without `sections` keeps the standard home page. The colours come from the site\'s brand colour or its brand stylesheet (`theme.stylesheet`).',
-			settingsTitle: 'Every section: `type`, plus optional `heading`, `id` (its name for the brand stylesheet: `#home-<id>`) and `background` (a colour)',
+			summary: '`home.sections` replaces the standard home page with a site\'s own, built from sections in the order listed: the hero, a featured product carousel, promo banners, a mosaic of link tiles, a sign-up form and category product rows. Each section type is part of the theme, so any site can use them. A site without `sections` keeps the standard home page. The colors come from the site\'s brand color or its brand stylesheet (`theme.stylesheet`).',
+			settingsTitle: 'Every section: `type`, plus optional `heading`, `id` (its name for the brand stylesheet: `#home-<id>`) and `background` (a color)',
 			settings: [
 				{ key: 'hero', does: 'The `hero` above, full width. With `hero.showText` false and `showButton` true, its button sits over the photo; `buttonPosition` is left, center or right', def: 'right' },
 				{ key: 'featuredCarousel', does: 'A swipeable row of the Featured category\'s products (or `category`, an InteropID). `limit` 1-24, `showNames`, `buttonText` (over the photo on hover and keyboard focus)', def: '12 products, names on, "Order now"' },
 				{ key: 'promoBanner', does: 'A full-width photo with `heading`, `text` and a button (`buttonText`, `buttonHref`). `image`, `mobileImage`, `textPosition` left or right. On phones the text sits under the photo', def: 'Text on the left' },
-				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint colour). Not Four51 categories', def: 'A tile with no href shows but isn\'t a link' },
+				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint color). Not Four51 categories', def: 'A tile with no href shows but isn\'t a link' },
 				{ key: 'signup', does: 'Heading, email field and button. Hidden until `provider` is `"form"` and `action` is the https:// address to post to (`fieldName`, default email). `placeholder`, `buttonText`, `successText`, `errorText`', def: 'Hidden' },
 				{ key: 'categoryRow', does: 'The product row for one `category` (required), with the same options as featuredCarousel', def: '' }
 			],
 			tips: [
 				'Phones: the mosaic goes to two columns (one under 480px), product rows swipe with their arrows hidden on touch screens, and promo text drops under the photo.',
-				'Accessibility is built in: labelled arrow buttons, a visible focus ring, "Order now" shown on keyboard focus too, a labelled email field with spoken success and error messages, and a dark band behind white tile labels and banner text. Still check a site\'s own colours for 4.5:1 contrast.',
+				'Accessibility is built in: labeled arrow buttons, a visible focus ring, "Order now" shown on keyboard focus too, a labeled email field with spoken success and error messages, and a dark band behind white tile labels and banner text. Still check a site\'s own colors for 4.5:1 contrast.',
 				'An unknown `type`, or a categoryRow with no `category`, is skipped with a warning in the browser console; the rest of the page still shows.'
 			],
 			shots: [{ src: 'img/13-home-sections-bswh.jpg', kind: 'mockup', caption: 'BSWH\'s home page (preview, 2026-12-02): hero, featured products, Brand Spotlights, shop by category, Insulated mugs and the site footer. Tile and promo images still to come; the product rows use stand-in categories.' }],
@@ -289,7 +289,7 @@ window.GUIDE = {
 			shots: [
 				{ src: 'img/11-group-home-rainbow-live.jpg', kind: 'live', caption: 'A Rainbow Restoration user gets their group\'s own banner (a finished banner, `showText: false`), then their brand\'s products, because the brand has no subcategories yet.' },
 				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'With `autoRows: true`, a user who sees several brands gets a product row per brand under the brand tiles (Neighborly before it turned rows off). Brands with no products get no row.' },
-				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A one-brand user whose brand has subcategories gets tiles for them under the group\'s banner. The grey box stands in for the banner artwork. Not live yet: no Neighborly brand has subcategories.' },
+				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A one-brand user whose brand has subcategories gets tiles for them under the group\'s banner. The gray box stands in for the banner artwork. Not live yet: no Neighborly brand has subcategories.' },
 				{ src: 'img/06-mockup-phone-subcategory-tiles.jpg', kind: 'mockup', caption: 'On phones the tiles become one swipeable line.' }
 			],
 			snippets: [
@@ -327,7 +327,7 @@ window.GUIDE = {
 				'Keyed by the category\'s InteropID. Only that exact category shows it; subcategories need their own.',
 				'`image` and `mobileImage`: optional pictures, as for the home banner.',
 				'`showText: false` shows the image as a finished banner, linked to `buttonHref` if one is set.',
-				'Otherwise `eyebrow`, `heading` and `subheading` show over a light tint of the brand colour, or in white over the image. `buttonText` + `buttonHref` add a button.',
+				'Otherwise `eyebrow`, `heading` and `subheading` show over a light tint of the brand color, or in white over the image. `buttonText` + `buttonHref` add a button.',
 				'A banner with no image and no wording is skipped.'
 			],
 			shots: [{ src: 'img/07-mockup-category-banner.jpg', kind: 'mockup', caption: 'A banner only the MollyMaid group sees, under the category title and above the message bar. The live banner has no "Mockup" label.' }],
@@ -359,7 +359,7 @@ window.GUIDE = {
 				'Keyed by the category\'s InteropID. Only that exact category shows it; subcategories need their own entry.',
 				'`message`: plain text, required. A blank message is skipped.',
 				'`linkText` + `linkUrl`: an optional link at the end. A site page (`faq`, `contactus`, `order`), a full `https://` link (opens in a new tab) or `mailto:`.',
-				'`style`: `"tint"` (light wash of the brand colour, the default), `"solid"` (brand colour with white text) or `"neutral"` (white with a thin border).',
+				'`style`: `"tint"` (light wash of the brand color, the default), `"solid"` (brand color with white text) or `"neutral"` (white with a thin border).',
 				'Several messages for one category stack in order.'
 			],
 			shots: [{ src: 'img/08-category-message-and-retail.jpg', kind: 'live', caption: 'Molly Maid\'s `mm_inventory` message in the default `tint` style, in the site\'s pink. The cards also show retail pricing.' }],
@@ -615,7 +615,7 @@ window.GUIDE = {
 				'Use the service\'s **iframe** embed code, not its "seamless" one: take the address from `src="..."`, the number from `height="..."`, `allow` if it has one, and the `<script src="...">` underneath as `resizeScript`.',
 				'Cognito Forms: the resize script makes the frame exactly as tall as the form, including on phones, where the form is longer.',
 				'The nav link that goes to the page needs `"href": "page/<id>"` with the same id, e.g. `page/custom-requests`.',
-				'The form\'s own look (fonts, colours, the submit button) is set in the form service, not in the theme.'
+				'The form\'s own look (fonts, colors, the submit button) is set in the form service, not in the theme.'
 			],
 			shots: [],
 			snippets: [{ label: 'BSWH custom requests (Cognito Forms)', code: `"pages": [
@@ -666,7 +666,7 @@ window.GUIDE = {
 			where: 'Four51 category',
 			added: '2026-09-29',
 			commit: '509e08ef',
-			summary: 'Products in a category whose InteropID contains `comingsoon` can be browsed but not ordered: a greyed-out "Coming Soon" button instead of Add to cart, and no stock count, even when they have stock.',
+			summary: 'Products in a category whose InteropID contains `comingsoon` can be browsed but not ordered: a grayed-out "Coming Soon" button instead of Add to cart, and no stock count, even when they have stock.',
 			list: [
 				'Capitals and punctuation are ignored, so `mm_comingsoon`, `coming-soon` and `Coming_Soon_2026` all count. It can be a subcategory.',
 				'**Launching a product is one step:** move it out of the category.',
@@ -770,7 +770,7 @@ window.GUIDE = {
 
 	troubleshooting: [
 		{ see: 'No change at all after pasting', cause: 'A JSON mistake stops the whole file loading', fix: 'Paste it into **Check a file** on this page and fix the line it names' },
-		{ see: 'Still the old behaviour after a paste that checks clean', cause: 'The paste didn\'t save in Four51, so the site still has the previous file', fix: 'Open `<site>/site.json` in the browser and look for your change; if it isn\'t there, paste and save again' },
+		{ see: 'Still the old behavior after a paste that checks clean', cause: 'The paste didn\'t save in Four51, so the site still has the previous file', fix: 'Open `<site>/site.json` in the browser and look for your change; if it isn\'t there, paste and save again' },
 		{ see: 'One setting ignored', cause: 'Wrong type, e.g. `"false"` in quotes or a list written as plain text', fix: 'Check the file here, or read the `SiteConfig:` line in the browser console' },
 		{ see: 'Group banner not showing', cause: 'The group name doesn\'t match Company > Groups, the user sees two or more brands, or `hero.image` is blank', fix: 'Check the name, the user\'s categories and the image link' },
 		{ see: 'Category message or banner missing', cause: 'Display name used instead of the InteropID, or it was set on the parent category', fix: 'Use the exact InteropID of that category' },
@@ -782,9 +782,9 @@ window.GUIDE = {
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
 		{ date: '2026-12-02', feature: '', commit: 'dc9e5e8a', text: 'Product page: the heading stays the product name and the SKU line shows the chosen size\'s SKU; Add To Cart reads "Choose a size" (disabled) until a size is picked; quantity sits under its label like the size field. Category cards with stock per size say Out of Stock only when every size is at zero. Needs the PDT pasted in the Four51 admin.' },
-		{ date: '2026-12-02', feature: '', commit: '95a6ac8d', text: 'Products with stock per size or colour (e.g. BSWH apparel): category cards no longer show Out of Stock when some sizes are in stock, the size list marks sizes with none "(out of stock)", and choosing one turns Add to Cart into a disabled Out of Stock (product page and quick add) instead of an error.' },
+		{ date: '2026-12-02', feature: '', commit: '95a6ac8d', text: 'Products with stock per size or color (e.g. BSWH apparel): category cards no longer show Out of Stock when some sizes are in stock, the size list marks sizes with none "(out of stock)", and choosing one turns Add to Cart into a disabled Out of Stock (product page and quick add) instead of an error.' },
 		{ date: '2026-12-02', feature: '', commit: '3282e0a1', text: 'Phones: a product row that hides its names no longer lets the page scroll sideways. The search icon now puts the cursor in the search box.' },
-		{ date: '2026-12-02', feature: 'home-sections', commit: '614768fe', text: 'Product rows whose products all fit (e.g. 4 featured products) sit centred instead of leaving a gap on the right. Longer rows still scroll from the left.' },
+		{ date: '2026-12-02', feature: 'home-sections', commit: '614768fe', text: 'Product rows whose products all fit (e.g. 4 featured products) sit centered instead of leaving a gap on the right. Longer rows still scroll from the left.' },
 		{ date: '2026-12-02', feature: '', commit: '614768fe', text: 'Category changes in the Four51 admin (a new, renamed or removed category, e.g. a corrected Featured InteropID) now reach shoppers who visited before on their next visit. Their browser used to keep its first copy of the categories for good.' },
 		{ date: '2026-12-02', feature: 'embed-pages', commit: 'b070ead1', text: '`pages`: another service\'s form on its own store page (`page/<id>`), with the header, nav and footer around it. First used for BSWH\'s custom requests form (Cognito Forms).' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
@@ -792,7 +792,7 @@ window.GUIDE = {
 		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '0d0d75ce', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '51da1d25', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
-		{ date: '2026-12-02', feature: 'colour-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
+		{ date: '2026-12-02', feature: 'color-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
 		{ date: '2026-12-02', feature: '', commit: '51da1d25', text: 'For every site: pinch-zoom works on phones (WCAG 1.4.4) and fields are 16px there so iOS doesn\'t zoom in on them; image placeholders no longer print "[product photo]"; a long company name shown as text wraps in the phone header.' },
 		{ date: '2026-12-02', feature: '', commit: 'f2df70d6', text: 'Design panel on variable products (e.g. Fairwinds business cards): two tiles, "Create new design" and "Previous designs", each opening a pop-up (a bottom sheet on phones) so the page stays short. Proof review and Add To Cart are now one step. Built in, nothing to set; field layout still comes from the product\'s spec form.' },
 		{ date: '2026-12-01', feature: 'name-logo', commit: '', text: 'Neighborly\'s logo taken down about 30%: `height` 38 (was 55), `mobileHeight` 24 (was 34).' },
@@ -821,10 +821,10 @@ window.GUIDE = {
 		{ date: '2026-09-25', feature: 'address-signup', commit: '5daeaf72', text: '`address.showQuickAddress` to hide the Google address lookup.' },
 		{ date: '2026-09-24', feature: 'hero', commit: '6077774c', text: '`hero.showButton` to switch the banner button off.' },
 		{ date: '2026-09-23', feature: 'shipping', commit: '5a314027', text: 'Shipping methods restricted by destination.' },
-		{ date: '2026-09-22', feature: 'colour-font', commit: 'aff6b544', text: '`favicon`, `theme.fontFamily` and `theme.fontUrl`.' },
+		{ date: '2026-09-22', feature: 'color-font', commit: 'aff6b544', text: '`favicon`, `theme.fontFamily` and `theme.fontUrl`.' },
 		{ date: '2026-09-21', feature: 'name-logo', commit: '97daa6c1', text: '`name` sets the tab title before sign-in.' },
 		{ date: '2026-09-18', feature: 'address-signup', commit: '675d37d1', text: '`login.createAccountUrl` for each site\'s own sign-up link.' },
-		{ date: '2026-09-18', feature: 'colour-font', commit: 'b1d6b5e4', text: '`theme.accent` overrides the brand colour.' },
+		{ date: '2026-09-18', feature: 'color-font', commit: 'b1d6b5e4', text: '`theme.accent` overrides the brand color.' },
 		{ date: '2026-09-18', feature: 'hero', commit: 'bca261c9', text: 'site.json itself: a per-site logo and home page banner.' }
 	],
 

@@ -637,7 +637,7 @@ function checkValue(value, spec, path, out) {
 			return;
 		case 'color':
 			if (value === '' || value == null) return;
-			if (typeof value !== 'string' || !COLOR.test(value.trim())) issue('err', 'Not a colour the theme accepts. Use a hex code like "#002554".');
+			if (typeof value !== 'string' || !COLOR.test(value.trim())) issue('err', 'Not a color the theme accepts. Use a hex code like "#002554".');
 			return;
 		case 'url':
 			if (value === '' || value == null) return;
@@ -969,7 +969,7 @@ function fieldFor(path, at) {
 		var row = el('div', 'colorrow');
 		input = document.createElement('input'); input.type = 'text'; input.placeholder = '#002554';
 		input.value = value || '';
-		var pick = document.createElement('input'); pick.type = 'color'; pick.setAttribute('aria-label', key + ' colour picker');
+		var pick = document.createElement('input'); pick.type = 'color'; pick.setAttribute('aria-label', key + ' color picker');
 		var syncPick = function() { if (/^#[0-9a-f]{6}$/i.test(input.value.trim())) pick.value = input.value.trim(); };
 		syncPick();
 		input.addEventListener('input', function() { syncPick(); changed(input.value); });
