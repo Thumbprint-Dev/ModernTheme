@@ -88,17 +88,8 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 		$scope.deptTileClass = eligible.length <= 2 ? 'col-sm-6' : (eligible.length == 3 ? 'col-sm-4' : 'col-sm-3');
 
 		// Deferred until the real featured category (with its actual, possibly-suffixed
-		// InteropID) is resolved above, rather than searching on the bare config prefix directly -
-		// guarded so this only ever fires once even though computeHomeCategoryLists() re-runs
-		// whenever the tree reloads.
-		// Product.search() hands back its shared product cache (padded with placeholder numbers
-		// past the page it fetched), and the next search empties and refills that same array.
-		// So each home list keeps its own copy of just the real products, and the two searches
-		// run one after the other rather than at once (both would fill the one cache).
-		if ($scope.isHome && !$scope.homeProductsFetched) {
-			$scope.homeProductsFetched = true;
-			fetchFeatured(fetchSingleBrand);
-		}
+		// InteropID) is resolved above, rather than searching on the bare config prefix directly.
+		if ($scope.isHome) fetchHomeProducts();
 		refreshForUser();
 	}
 
@@ -106,31 +97,44 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 		return (list || []).filter(function(p) { return angular.isObject(p); });
 	}
 
-	function fetchFeatured(next) {
-		if (!$scope.featuredCategory) {
+	// The home page's product lists: the Featured category's products, and - when this user sees
+	// only one top-level category - that category's products (site.json home.singleBrandProducts,
+	// shown instead of one oversized tile). They're fetched again only when the tree that decides
+	// them changes: Category.tree hands over the browser's saved tree first, then Four51's current
+	// one if it differs (e.g. a Featured category added or renamed since). Product.list gives each
+	// call its own list, and a newer fetch's results win over an older one still in flight.
+	// The lone brand always fetches the cap (SINGLE_BRAND_MAX, top of the controller) so the
+	// template can apply the site's number with limitTo, whenever site.json happens to land.
+	var homeFetchKey = null, homeFetchToken = 0;
+	function fetchHomeProducts() {
+		var cats = $scope.shopByCategories || [];
+		var featured = $scope.featuredCategory, brand = cats.length === 1 ? cats[0] : null;
+		var key = (featured ? featured.InteropID : '') + '|' + (brand ? brand.InteropID : '');
+		if (key === homeFetchKey) return;
+		homeFetchKey = key;
+		var token = ++homeFetchToken;
+		function current() { return token === homeFetchToken; }
+
+		if (featured) {
+			Product.list(featured.InteropID, 20).then(function(result) {
+				if (current()) $scope.featuredProducts = realProducts(result.products);
+			}, function() {
+				if (current()) $scope.featuredProducts = [];
+			});
+		} else {
 			// No Featured category: an empty list (rather than none) tells a featuredCarousel
 			// section it has finished loading.
 			$scope.featuredProducts = [];
-			return next();
 		}
-		Product.search($scope.featuredCategory.InteropID, null, null, function (products) {
-			$scope.featuredProducts = realProducts(products);
-			next();
-		}, 1, 20);
-	}
 
-	// Only one top-level category for this user: show its products on the home page
-	// (site.json home.singleBrandProducts, the number to show) instead of one oversized tile.
-	// Always fetches the cap (SINGLE_BRAND_MAX, top of the controller) so the template can
-	// apply the site's number with limitTo, whenever site.json happens to land.
-	function fetchSingleBrand() {
-		var cats = $scope.shopByCategories || [];
-		if (cats.length !== 1) return;
-		$scope.singleBrand = cats[0];
-		Product.search(cats[0].InteropID, null, null, function (products, count) {
-			$scope.singleBrandProducts = realProducts(products).slice(0, SINGLE_BRAND_MAX);
-			$scope.singleBrandCount = count || $scope.singleBrandProducts.length;
-		}, 1, SINGLE_BRAND_MAX);
+		$scope.singleBrand = brand;
+		if (brand) {
+			Product.list(brand.InteropID, SINGLE_BRAND_MAX).then(function(result) {
+				if (!current()) return;
+				$scope.singleBrandProducts = realProducts(result.products).slice(0, SINGLE_BRAND_MAX);
+				$scope.singleBrandCount = result.count || $scope.singleBrandProducts.length;
+			});
+		}
 	}
 
 	// The products section replaces the tile only when the site allows it and the category

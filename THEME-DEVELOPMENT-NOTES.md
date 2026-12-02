@@ -574,6 +574,16 @@ pattern for `Category.get()` (per-category cache) and elsewhere for user/order d
 admin-created category will not appear — even after a normal refresh, even after logging out and
 back in — until that specific `localStorage` key is cleared.
 
+**Fixed for categories on 2026-12-02** (`categoryService.js`): the saved tree and each saved
+category still draw first, but are fetched again once per visit, and when Four51's copy differs
+it replaces the saved one and the callback runs again with it. Found on BSWH: the Featured
+category's InteropID was corrected in the admin, and a browser that had visited before kept
+showing "Featured" as a department with no featured row until its storage was cleared by hand.
+Callers must cope with a second callback: Four51Ctrl re-broadcasts `treeComplete`, and
+`categoryCtrl.js` `fetchHomeProducts()` refetches the Featured / lone-brand products only when
+their category changes (it used to fetch once per page, so a corrected tree couldn't help). The
+user, order and address caches below are unchanged.
+
 **When a change made in the Four51 admin doesn't show up on the storefront, clear
 `localStorage` (or that specific `451Cache.*` key) before assuming it's a code bug.** We
 confirmed this by fetching straight from the live `custom.css`/API with `curl` (bypassing the
@@ -1699,6 +1709,14 @@ the list).
 - **Test it with curl** (no browser needed):
   `curl -H 'Origin: https://thumbprint.four51ordercloud.com' -F email=not-an-email <relay>` should
   answer 400 `email`. A real address adds a member, so use one you're happy to have on the list.
+
+### Product rows that fit sit centred
+
+A featuredCarousel or categoryRow whose cards all fit (BSWH's 4 featured products on desktop)
+centres them, by `margin-left: auto` on the first card and `margin-right: auto` on the last.
+Not `justify-content: center`: on an overflowing scroll container that pushes the first cards
+out of reach to the left, while auto margins collapse to 0 once the row overflows, so a long row
+(BSWH's 10 Promotional Products) still starts at the left edge and scrolls.
 
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 

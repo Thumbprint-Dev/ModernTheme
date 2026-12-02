@@ -7549,6 +7549,15 @@ input[datepicker-popup] {
     flex: 0 0 var(--mt-hs-card-width, clamp(200px, 26vw, 320px));
     scroll-snap-align: start;
 }
+/* A row whose cards all fit (e.g. 4 featured products on desktop) sits centred instead of
+   leaving a gap on the right. Auto margins rather than justify-content: center, which would
+   push an overflowing row's first cards out of reach; auto margins become 0 once it scrolls. */
+.mt-hs-card:first-child {
+    margin-left: auto;
+}
+.mt-hs-card:last-child {
+    margin-right: auto;
+}
 .mt-hs-card .mt-row-skeleton {
     display: block;
     aspect-ratio: 1 / 1;
