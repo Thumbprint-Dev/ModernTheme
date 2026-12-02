@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-02', feature: '', commit: '', text: 'Products with stock per size or colour (e.g. BSWH apparel): category cards no longer show Out of Stock when some sizes are in stock, the size list marks sizes with none "(out of stock)", and choosing one turns Add to Cart into a disabled Out of Stock (product page and quick add) instead of an error.' },
+		{ date: '2026-12-02', feature: '', commit: '95a6ac8d', text: 'Products with stock per size or colour (e.g. BSWH apparel): category cards no longer show Out of Stock when some sizes are in stock, the size list marks sizes with none "(out of stock)", and choosing one turns Add to Cart into a disabled Out of Stock (product page and quick add) instead of an error.' },
 		{ date: '2026-12-02', feature: '', commit: '3282e0a1', text: 'Phones: a product row that hides its names no longer lets the page scroll sideways. The search icon now puts the cursor in the search box.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: '614768fe', text: 'Product rows whose products all fit (e.g. 4 featured products) sit centred instead of leaving a gap on the right. Longer rows still scroll from the left.' },
 		{ date: '2026-12-02', feature: '', commit: '614768fe', text: 'Category changes in the Four51 admin (a new, renamed or removed category, e.g. a corrected Featured InteropID) now reach shoppers who visited before on their next visit. Their browser used to keep its first copy of the categories for good.' },
