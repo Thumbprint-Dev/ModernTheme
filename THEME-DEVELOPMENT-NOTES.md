@@ -1776,6 +1776,24 @@ mini-cart's quantities added to 4 (BSWH, 2026-12-02). It now adds up `Quantity`;
 its own quantity (its `IsKitChild` parts aren't counted again), and a kit still mid-configuration
 (`KitIsInvalid`) doesn't count yet.
 
+### Cart columns line up
+
+Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
+
+- The item count is under "Your cart" in the header (`.mt-cart-heading`), so the list's top rule
+  and the order summary card start on the same line, with Print level with the title.
+- Item ID and Variant ID are each on their own line. Run together, a long variant ID broke at a
+  hyphen ("BSW-DT6104- / CHL-M").
+- Quantity and price read as a pair: a small uppercase label on the first line (`QUANTITY`,
+  `TOTAL`, both `.mt-cart-item-label`, level with the item name), then the quantity box and the
+  line total centered on one 40px line (`.mt-cart-qty-row` min-height, the total's line-height),
+  then "Unit Price $25.00" under the total on one line. The total used to sit under a two-line
+  unit price.
+- The specs box (Size: M) is only as wide as its specs.
+
+Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
+above the total so the total stays level with the quantity box.
+
 ### The sign-up's answer: on the band, and it fades
 
 Baylor's feedback (2026-12-02): the "Thanks! You're signed up." message sat in a white box on the

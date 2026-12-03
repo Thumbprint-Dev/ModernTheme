@@ -370,3 +370,17 @@ test('links in legal and FAQ paragraphs flow with the text', () => {
 	const css = fs.readFileSync(path.join(__dirname, '../../app/css/custom.css'), 'utf8');
 	assert.match(css, /\.mt-legal-body p a,\s*\.mt-faq-body p a \{\s*display: inline;/);
 });
+
+test('cart: count under the title, IDs on their own lines, labeled quantity and total columns', () => {
+	const html = fs.readFileSync(path.join(__dirname, '../../app/partials/cartView.html'), 'utf8');
+	const css = fs.readFileSync(path.join(__dirname, '../../app/css/custom.css'), 'utf8');
+	// The count is inside the header, not above the list, so the list and summary card start level.
+	assert.match(html, /<div class="mt-cart-heading">\s*<h1[^>]*>[\s\S]*?<\/h1>\s*<p class="mt-cart-count">/);
+	assert.doesNotMatch(html.split('mt-cart-layout')[1], /mt-cart-count/);
+	// Item ID and Variant ID are separate lines (a long variant ID used to break at a hyphen).
+	assert.match(html, /<span class="mt-pdt-sku" ng-if="item\.Variant\.ExternalID">\{\{'Variant ID'/);
+	// The total comes before the unit price, under a label like Quantity's, on the same 40px line.
+	assert.match(html, /<span class="mt-cart-item-label">\{\{'Total'[^]*?<p class="mt-pdp-price">[^]*?\{\{'Unit Price'/);
+	assert.match(css, /\.mt-cart-qty-row \{[^}]*min-height: 40px;/);
+	assert.match(css, /\.mt-cart-item-price \.mt-pdp-price \{[^}]*line-height: 40px;/);
+});

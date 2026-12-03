@@ -14,8 +14,13 @@
 
     <div ng-show="currentOrder && !cartIsEmpty()" class="hidden-print">
         <form ng-submit="saveChanges()" name="cart" novalidate="" class="mt-container mt-cart-inner">
+            <!-- The item count sits under the title so the list's top rule and the order summary
+                 card start on the same line. -->
             <div class="mt-cart-header">
-                <h1 class="mt-pdp-title">{{'Your cart' | r | xlat}}</h1>
+                <div class="mt-cart-heading">
+                    <h1 class="mt-pdp-title">{{'Your cart' | r | xlat}}</h1>
+                    <p class="mt-cart-count">{{totalItemQuantity}} {{'item' + (totalItemQuantity > 1 ? 's' : '') | rl | xlat}} {{'in your' | rl | xlat:(totalItemQuantity)}} {{'cart' | rl | xlat}}</p>
+                </div>
                 <button type="button" class="mt-header-btn" ng-click="onPrint()">
                     <i class="fa fa-print"></i> {{'Print' | r | xlat}}
                 </button>
@@ -27,8 +32,6 @@
 
             <div class="mt-cart-layout">
                 <div class="mt-cart-main">
-                    <p class="mt-cart-count">{{totalItemQuantity}} {{'item' + (totalItemQuantity > 1 ? 's' : '') | rl | xlat}} {{'in your' | rl | xlat:(totalItemQuantity)}} {{'cart' | rl | xlat}}</p>
-
                     <div class="mt-cart-list">
                         <div class="mt-cart-item" ng-class="{'mt-cart-item-pending': item.IsKitParent && item.KitIsInvalid}" ng-repeat="item in currentOrder.LineItems">
                             <img class="mt-cart-item-photo mt-real-photo" ng-show="item.Variant.LargeImageUrl || item.Product.SmallImageUrl" ng-src="{{item.Variant.LargeImageUrl || item.Product.SmallImageUrl}}" />
@@ -38,11 +41,13 @@
                                 <a class="mt-cart-item-link" ng-if="currentOrder.Status != 'AwaitingApproval' || isEditforApproval" ng-href="{{(item.Product.Type == 'Kit' ? 'kit' : 'cart') + '/' + (item.Product.InteropID) + '/' + (isEditforApproval ? (currentOrder.ID + '/') : '') + ($index)}}">
                                     <i ng-show="item.KitIsInvalid" class="fa fa-exclamation-triangle"></i>
                                     <span class="mt-cart-item-name">{{item.Product.Name}}</span>
-                                    <span class="mt-pdt-sku">{{'Item ID' | r | xlat}}: {{item.Product.ExternalID}}<span ng-if="item.Variant.ExternalID">, {{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span></span>
+                                    <span class="mt-pdt-sku">{{'Item ID' | r | xlat}}: {{item.Product.ExternalID}}</span>
+                                    <span class="mt-pdt-sku" ng-if="item.Variant.ExternalID">{{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span>
                                 </a>
                                 <div ng-if="currentOrder.Status == 'AwaitingApproval' && !isEditforApproval">
                                     <span class="mt-cart-item-name">{{item.Product.Name}}</span>
-                                    <span class="mt-pdt-sku">{{'Item ID' | r | xlat}}: {{item.Product.ExternalID}}<span ng-if="item.Variant.ExternalID">, {{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span></span>
+                                    <span class="mt-pdt-sku">{{'Item ID' | r | xlat}}: {{item.Product.ExternalID}}</span>
+                                    <span class="mt-pdt-sku" ng-if="item.Variant.ExternalID">{{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span>
                                 </div>
 
                                 <div class="mt-cart-item-fields" ng-if="(user.Permissions.contains('DateNeededRequired') || user.Permissions.contains('DateNeededOptional')) || user.Permissions.contains('CostCenterPerLine')">
@@ -111,7 +116,7 @@
                             </div>
 
                             <div class="mt-cart-item-qty" ng-if="!(item.IsKitParent && item.KitIsInvalid)">
-                                <label>{{'Quantity' | r | xlat}}</label>
+                                <label class="mt-cart-item-label">{{'Quantity' | r | xlat}}</label>
                                 <div class="mt-cart-qty-row">
                                     <quantityfield required="true" lineitem="item" calculated="autoSave" class="quantity"></quantityfield>
                                     <button type="button" class="mt-cart-remove-link" ng-click="removeItem(item)">{{'Remove' | r | xlat}}</button>
@@ -119,8 +124,9 @@
                             </div>
 
                             <div class="mt-cart-item-price" ng-if="!(item.IsKitParent && item.KitIsInvalid) && !(user.Permissions.contains('HidePricing'))">
-                                <p class="mt-pdp-meta">{{'Unit Price' | r | xlat}} {{item.UnitPrice | culturecurrency}} <s class="mt-retail-price" ng-if="$root.comparePricing.retail(item.UnitPrice, item.Product)"><span class="sr-only">{{$root.comparePricing.retailLabel() | r | xlat}}</span> {{$root.comparePricing.retail(item.UnitPrice, item.Product) | culturecurrency}}</s></p>
+                                <span class="mt-cart-item-label">{{'Total' | r | xlat}}</span>
                                 <p class="mt-pdp-price">{{item.LineTotal | culturecurrency}}</p>
+                                <p class="mt-pdp-meta">{{'Unit Price' | r | xlat}} {{item.UnitPrice | culturecurrency}} <s class="mt-retail-price" ng-if="$root.comparePricing.retail(item.UnitPrice, item.Product)"><span class="sr-only">{{$root.comparePricing.retailLabel() | r | xlat}}</span> {{$root.comparePricing.retail(item.UnitPrice, item.Product) | culturecurrency}}</s></p>
                                 <p class="mt-cart-item-retail" ng-if="$root.comparePricing.retail(item.LineTotal, item.Product, item.Quantity)"><s class="mt-retail-price" ng-if="$root.comparePricing.retail(item.LineTotal, item.Product, item.Quantity)"><span class="sr-only">{{$root.comparePricing.retailLabel() | r | xlat}}</span> {{$root.comparePricing.retail(item.LineTotal, item.Product, item.Quantity) | culturecurrency}}</s></p>
                             </div>
 

@@ -3034,13 +3034,16 @@ body.mtv-modal-open {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
+/* The count sits under the title (not above the list) so the list's top rule and the order
+   summary card start on the same line. */
 .mt-cart-count {
     font-size: 13px;
     color: var(--mt-color-muted);
-    margin: 0 0 20px;
+    margin: 0;
 }
 
 .mt-cart-list {
@@ -3111,6 +3114,13 @@ body.mtv-modal-open {
     margin-bottom: 2px;
 }
 
+/* Item ID and Variant ID each get a line: run together, a long variant ID broke at a hyphen. */
+.mt-cart-item-info .mt-pdt-sku {
+    display: block;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .mt-cart-item-fields {
     display: flex;
     gap: 20px;
@@ -3170,17 +3180,20 @@ body.mtv-modal-open {
     margin-top: 14px;
 }
 
+/* As wide as its specs, not the whole column. */
 .mt-cart-item-specs {
     list-style: none;
-    margin: 10px 0 0;
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px 0 0;
     padding: 12px;
     background: var(--mt-color-bg);
     border-radius: 8px;
     font-size: 13px;
 }
 
-.mt-cart-item-specs li {
-    margin-bottom: 4px;
+.mt-cart-item-specs li + li {
+    margin-top: 4px;
 }
 
 .mt-cart-kit-contents {
@@ -3256,20 +3269,25 @@ body.mtv-modal-open {
     flex: 0 0 170px;
 }
 
-.mt-cart-item-qty label {
+/* Quantity and price share one grid: a small label on the first line (level with the item
+   name), the quantity box and the line total centered on a 40px second line, then the unit
+   price under the total. */
+.mt-cart-item-label {
     display: block;
     font-size: 11px;
     font-weight: 600;
+    line-height: 16px;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: var(--mt-color-muted);
-    margin-bottom: 6px;
+    margin: 0 0 6px;
 }
 
 .mt-cart-qty-row {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-height: 40px;
 }
 
 .mt-cart-item-qty .form-control {
@@ -3318,8 +3336,20 @@ body.mtv-modal-open {
 }
 
 .mt-cart-item-price {
-    flex: 0 0 110px;
+    flex: 0 0 auto;
+    min-width: 130px;
     text-align: right;
+}
+
+.mt-cart-item-price .mt-pdp-price {
+    font-size: 24px;
+    line-height: 40px;
+    margin: 0;
+}
+
+.mt-cart-item-price .mt-pdp-meta {
+    margin: 2px 0 0;
+    white-space: nowrap;
 }
 
 .mt-giftcard-form {
@@ -3607,8 +3637,8 @@ body.mtv-modal-open {
     .mt-cart-header .mt-pdp-title {
         font-size: 26px;
     }
-    .mt-cart-count {
-        margin-bottom: 12px;
+    .mt-cart-header {
+        margin-bottom: 16px;
     }
     .mt-cart-item {
         display: grid;
@@ -3632,10 +3662,7 @@ body.mtv-modal-open {
         padding-right: 0;
     }
     .mt-cart-item-info .mt-pdt-sku {
-        display: block;
-        margin: 0;
         font-size: 12px;
-        overflow-wrap: anywhere;
     }
     .mt-cart-item-fields {
         margin-top: 10px;
@@ -3657,7 +3684,8 @@ body.mtv-modal-open {
     }
     /* The input and Remove explain themselves; the label only cost a row. Still there for
        screen readers. */
-    .mt-cart-item-qty label {
+    .mt-cart-item-qty label,
+    .mt-cart-item-price .mt-cart-item-label {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -3665,19 +3693,24 @@ body.mtv-modal-open {
         clip: rect(0 0 0 0);
         white-space: nowrap;
     }
+    /* Unit price above the total here, so the total sits level with the quantity box. */
     .mt-cart-item-price {
         grid-area: price;
         align-self: end;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        min-width: 0;
         text-align: right;
     }
     .mt-cart-item-price .mt-pdp-price {
         font-size: 18px;
-        margin: 0;
+        line-height: 1.3;
     }
     .mt-cart-item-price .mt-pdp-meta {
+        order: -1;
         font-size: 12px;
         margin: 0 0 2px;
-        white-space: nowrap;
     }
     /* A kit still being configured has no qty/price - its actions take that row instead. */
     .mt-cart-item-pending {
