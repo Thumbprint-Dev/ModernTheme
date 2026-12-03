@@ -841,7 +841,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: 'product-messages', commit: '', text: 'A link on a solid message bar (product and category pages) goes lighter on hover instead of darker, so it stays readable on the accent color.' },
+		{ date: '2026-12-03', feature: 'product-messages', commit: '27c6cd94', text: 'A link on a solid message bar (product and category pages) goes lighter on hover instead of darker, so it stays readable on the accent color.' },
 		{ date: '2026-12-03', feature: 'product-messages', commit: '39f7ef1a', text: 'Product page messages (`productMessages`): message bars between the description and the options, with an optional link (placed with `{link}`) and the category-message styles, for every product or by category (subcategories included).' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '4fdf1859', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3b71f59f', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
