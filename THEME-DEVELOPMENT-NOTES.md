@@ -1814,6 +1814,9 @@ of `{ message, linkText, linkUrl, style, products[], categories[] }`; parsing re
   a full-width flex item before the options. Same markup and classes as the category page bars,
   plus `.mt-product-message`, 496px wide like the grid; a mid-sentence link is `display: inline`
   (bootstrap-451.css makes links inline-block).
+- A link on a **solid** bar goes lighter on hover (a light accent tint), on the product and
+  category pages. BSWH's brand `a:hover` (Dark Purple) had turned "Custom Requests" dark on the
+  purple bar.
 
 ### Size grid and minimums across sizes (site.json `sizeGrid`)
 
@@ -2018,7 +2021,8 @@ From the Illustrator mockup, all in `css/brand-bswh.css` (BSWH-Punchout `app/css
 Each apparel description links its size chart through a picture of a navy button
 (`admi-sizechart-button.png`, alt "Size Chart", borrowed from another store). The brand stylesheet
 hides the picture and styles the link itself as a Dark Purple button with "Size chart" as
-`::after` text (`a:has(> img[alt="Size Chart" i])`, or the file name), hover #4C1F65. Every
+`::after` text (`a:has(> img[alt="Size Chart" i])`, or the file name). Hover goes lighter (white
+with Dark Purple text and border); darker purple was hard to read. Every
 product matches with no description edits, and each link still opens its own chart. Browsers
 without `:has()` keep the picture. A new product only needs the same picture link in its
 description.

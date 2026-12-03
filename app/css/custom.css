@@ -1203,6 +1203,14 @@ body {
     color: var(--mt-color-white);
 }
 
+/* A link on the solid bar goes lighter on hover, not darker: a site's general a:hover (e.g.
+   BSWH's Dark Purple) turned "Custom Requests" dark on the purple bar (2026-12-03). */
+.mt-category-message--solid a:hover,
+.mt-category-message--solid a:focus {
+    color: #E4D7EC;
+    color: color-mix(in srgb, var(--mt-color-white) 82%, var(--mt-color-accent));
+}
+
 .mt-category-message--neutral {
     background: var(--mt-color-white);
     border: 1px solid var(--mt-color-border);
