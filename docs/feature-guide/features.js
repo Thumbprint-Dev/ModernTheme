@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: '', commit: '', text: 'Address forms (checkout shipping and billing, the Addresses page): Cancel and Save sit side by side on the right instead of Save dropping below Cancel.' },
+		{ date: '2026-12-03', feature: '', commit: 'dbe472a1', text: 'Address forms (checkout shipping and billing, the Addresses page): Cancel and Save sit side by side on the right instead of Save dropping below Cancel.' },
 		{ date: '2026-12-03', feature: '', commit: '10fa24c3', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: 'a0a35716', text: 'Account menu: "User Information" is now "Profile", and it\'s hidden for punchout users. It still needs the ViewSelfAdmin permission in Four51.' },
 		{ date: '2026-12-03', feature: 'home-sections', commit: '1311b1bc', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
