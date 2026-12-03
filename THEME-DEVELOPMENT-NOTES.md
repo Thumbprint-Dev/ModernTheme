@@ -1794,6 +1794,37 @@ Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
 Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
 above the total so the total stays level with the quantity box.
 
+### A minimum on any product, not just sized ones
+
+BSWH (2026-12-03): the 15W Wireless Charger has `Ordering / MinimumOrder = 25` and no sizes, and
+one could still be added. With `sizeGrid.enabled`, the "Minimum Order" spec now counts on every
+product (`SizeGrid.productMinimum`), with one rule everywhere: **this add plus what's already in
+the cart reaches the minimum** (`minimumCheck` -> `{ minimum, inCart, needed, short }`).
+
+- **Product page** (no grid): the quantity starts at what's still needed (25, or 24 with one in
+  the cart), a "Minimum order: 25 (1 already in your cart)" line sits at the top of the order
+  panel (same class directive as productMessages), and below it the button's existing
+  `missingSelection()` / `selectionPrompt()` say "Minimum order: 25" or "Add at least 24" and stay
+  off. `addToOrder()` checks it too.
+- **Quick-add pop-up**: the same default, line and button. A category card's one-click add (a
+  plain product) opens the pop-up instead when the product has a minimum, rather than adding 1.
+- **Cart / checkout**: `shortfalls()` now covers every product with the spec (an order's line
+  item product carries StaticSpecGroups, so no extra fetch); "across all sizes" only when the
+  product has several lines.
+- Two `$rootScope:infdig` traps found in preview: `minimumCheck()` returns the same object while
+  the numbers are unchanged, and `missingSelection()` returns one shared `MINIMUM_SHORT` marker -
+  the button's ng-ifs watch them, and a new object every digest never settles (the button showed
+  both labels at once).
+
+### The Remove / Clear Cart dialog
+
+BSWH (2026-12-03): the brand's yellow-button rule left Dark Gray text on the red Remove button, and
+Cancel looked pre-selected (focused on open, so it drew a focus ring and the gray focus fill).
+The brand stylesheet makes the danger button Dark Red with white text; `confirmModal.js` now
+focuses the dialog itself (`tabindex="-1"`, no outline - two classes beat a brand
+`[tabindex]:focus-visible` ring), so Enter still can't remove anything, Escape still cancels, and
+Tab reaches the buttons.
+
 ### Product page messages (site.json `productMessages`)
 
 Asked on BSWH (2026-12-03): a bar under the description pointing to the custom requests form,

@@ -1,5 +1,5 @@
-four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig', '$timeout',
-function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig, $timeout) {
+four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig', '$timeout', 'SizeGrid',
+function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig, $timeout, SizeGrid) {
 	$scope.isHome = !$routeParams.categoryInteropID;
 	// Most products the home page shows for a one-category user (site.json home.singleBrandProducts).
 	// Declared up here because computeHomeCategoryLists() can fetch before the code below runs.
@@ -531,7 +531,9 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 				$scope.quickAddNeedsOptions[product.InteropID] = true;
 				return;
 			}
-			if (hasVariantOrSpec(fullProduct)) {
+			// A "Minimum Order" (sizeGridService.js) needs a quantity, so it gets the pop-up too
+			// rather than a one-click add of 1.
+			if (hasVariantOrSpec(fullProduct) || SizeGrid.productMinimum(fullProduct) > 1) {
 				openQuickAddModal(fullProduct);
 				return;
 			}

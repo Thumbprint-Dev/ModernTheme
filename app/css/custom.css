@@ -2237,6 +2237,18 @@ body {
     color: var(--mt-color-muted);
 }
 
+/* A product's "Minimum Order" without the size grid: a line at the top of the product page's order
+   panel (directives/productMessages.js) and under the quick-add pop-up's quantity. */
+.mt-order-minimum {
+    margin: 0 0 12px;
+    font-weight: 600;
+    color: var(--mt-color-text);
+}
+
+.mt-quickadd-modal-body .mt-order-minimum {
+    margin: 6px 0 0;
+}
+
 /* Cart: a product whose sizes are under its minimum (cartView.html). */
 .mt-size-min-note {
     display: flex;
@@ -6954,6 +6966,13 @@ input[datepicker-popup] {
 
 .mt-confirm-actions {
     gap: 10px;
+}
+
+/* Focus starts on the dialog itself (confirmModal.js); the dialog needs no ring of its own. Two
+   classes, so it also beats a brand stylesheet's [tabindex]:focus-visible ring (BSWH). */
+.mt-error-modal.mt-confirm-modal:focus,
+.mt-error-modal.mt-confirm-modal:focus-visible {
+    outline: none;
 }
 
 .mt-confirm-actions .mt-header-btn {

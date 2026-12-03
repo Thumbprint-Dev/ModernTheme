@@ -219,3 +219,30 @@ test('a cumulative schedule prices sizes together; its minimum stays per size (F
 	assert.equal(grid.prompt, '', '30 in the cart + 6 = 36');
 	assert.equal(grid.amount, 6 * 20);
 });
+
+test('any product can have a minimum: one add plus the cart has to reach it', () => {
+	const svc = service({ settings: ON });
+	const charger = { InteropID: 'BSW-57799-WHT', Name: '15W Wireless Charger', Type: 'Static', Specs: {},
+		StaticSpecGroups: { Ordering: { Name: 'Ordering', Specs: { MinimumOrder: { Name: 'MinimumOrder', Value: '25' } } } } };
+	assert.equal(svc.productMinimum(charger), 25, '"MinimumOrder" matches "Minimum Order"');
+	assert.equal(service({ settings: { enabled: false } }).productMinimum(charger), 0, 'off with the grid off');
+	let check = svc.minimumCheck(charger, null, '1');
+	assert.deepEqual(check, { minimum: 25, inCart: 0, needed: 25, short: 24 });
+	assert.equal(svc.minimumPrompt(check), 'Minimum order: 25');
+	const order = { LineItems: [{ Product: { InteropID: 'BSW-57799-WHT' }, Quantity: 10 }] };
+	check = svc.minimumCheck(charger, order, 5);
+	assert.deepEqual([check.inCart, check.needed, check.short], [10, 15, 10]);
+	assert.equal(svc.minimumPrompt(check), 'Add at least 15');
+	assert.equal(svc.minimumCheck(charger, order, 15).short, 0);
+	assert.equal(svc.minimumCheck(charger, order, 15), svc.minimumCheck(charger, order, '15'), 'same object while unchanged (ng-if watches it)');
+	assert.equal(svc.minimumCheck({ InteropID: 'MUG', StaticSpecGroups: {} }, order, 1), null);
+
+	// The cart holds a product with no sizes too; its line item carries its static specs.
+	const cart = { LineItems: [{ Product: { InteropID: 'BSW-57799-WHT', Name: '15W Wireless Charger', StaticSpecGroups: charger.StaticSpecGroups }, Quantity: 10 }] };
+	let result;
+	svc.shortfalls(cart).then((list) => { result = list; });
+	assert.deepEqual(result.map((r) => [r.minimum, r.short, r.sizes]), [[25, 15, false]]);
+	const wiring = read('js/controllers/categoryCtrl.js');
+	assert.match(wiring, /if \(hasVariantOrSpec\(fullProduct\) \|\| SizeGrid\.productMinimum\(fullProduct\) > 1\) \{\s*openQuickAddModal\(fullProduct\);/);
+	assert.match(read('partials/controls/quickAddModal.html'), /mt-order-minimum" ng-if="orderMinimum\(\)"/);
+});

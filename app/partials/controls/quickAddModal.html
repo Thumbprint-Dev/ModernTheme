@@ -17,6 +17,8 @@
         <div class="mt-field">
             <label>{{'Quantity' | r | xlat}}</label>
             <quantityfield lineitem="LineItem" required="true" class="quantity"></quantityfield>
+            <!-- A "Minimum Order" (site.json sizeGrid, sizeGridService.js). -->
+            <p class="mt-pdp-meta mt-order-minimum" ng-if="orderMinimum()">{{'Minimum order' | r | xlat}}: {{orderMinimum().minimum}}<span ng-if="orderMinimum().inCart"> ({{orderMinimum().inCart}} {{'already in your cart' | r | xlat}})</span></p>
         </div>
 
         <ul class="mt-checkout-payment-warning" ng-show="addAttempted && lineItemErrors.length">

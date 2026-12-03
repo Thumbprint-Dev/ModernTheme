@@ -1,5 +1,5 @@
-four51.app.controller('QuickAddModalCtrl', ['$scope', '$rootScope', '$modalInstance', 'product', 'currentOrder', 'ProductDisplayService', 'Order', 'User',
-function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisplayService, Order, User) {
+four51.app.controller('QuickAddModalCtrl', ['$scope', '$rootScope', '$modalInstance', 'product', 'currentOrder', 'ProductDisplayService', 'Order', 'User', 'SizeGrid',
+function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisplayService, Order, User, SizeGrid) {
 	// currentOrder is resolved in explicitly; the real, shared currentOrder is kept in sync by
 	// Four51Ctrl's event:orderUpdate listener once Order.save below broadcasts. This scope is a
 	// child of the opening CategoryCtrl scope (categoryCtrl.js passes scope: $scope), which is
@@ -41,6 +41,9 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 				}
 			} else {
 				$scope.LineItem.Quantity = (qaPs && qaPs.DefaultQuantity) || 1;
+				// A "Minimum Order" starts the quantity at what's still needed (cart included).
+				var minimum = $scope.orderMinimum();
+				if (minimum && minimum.needed > $scope.LineItem.Quantity) $scope.LineItem.Quantity = minimum.needed;
 			}
 		}
 
@@ -63,17 +66,29 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 	};
 
 	// Same as the product page: Add to cart waits for a size or colour to be chosen.
+	// One shared marker for "the minimum isn't reached": the button's ng-ifs watch
+	// missingSelection(), and a new object every digest never settles ($rootScope:infdig).
+	var MINIMUM_SHORT = { minimumShort: true };
 	$scope.missingSelection = function () {
 		var li = $scope.LineItem, missing = null;
 		if (!li || !li.Specs) return null;
 		angular.forEach(li.Specs, function (spec) {
 			if (!missing && spec.DefinesVariant && !spec.SelectedOptionID) missing = spec;
 		});
+		var minimum = $scope.orderMinimum();
+		if (!missing && minimum && minimum.short) missing = MINIMUM_SHORT;
 		return missing;
+	};
+	// The product's "Minimum Order" (sizeGridService.js), as on the product page: this add plus
+	// what's in the cart has to reach it.
+	$scope.orderMinimum = function () {
+		var li = $scope.LineItem;
+		return li && li.Product ? SizeGrid.minimumCheck(li.Product, $scope.currentOrder, li.Quantity) : null;
 	};
 	$scope.selectionPrompt = function () {
 		var spec = $scope.missingSelection();
 		if (!spec) return '';
+		if (spec.minimumShort) return SizeGrid.minimumPrompt($scope.orderMinimum());
 		var name = (spec.Label || spec.Name || 'option').toLowerCase();
 		return 'Choose ' + (/^[aeiou]/.test(name) ? 'an ' : 'a ') + name;
 	};

@@ -501,7 +501,8 @@ window.GUIDE = {
 				'**The minimum:** a static spec named **Minimum Order** on the product (any spec group), with a whole number such as `36`. No spec, or 1, means no minimum. Untick "Visible to customer" if it shouldn\'t also show in the spec table; the grid states it either way.',
 				'**The price schedule stays at a Minimum Quantity of 1, with its first price break at 1.** Four51 holds each size\'s line to that minimum on its own, even with **Use cumulative quantity** ticked, so 36 there means 36 of every size, and a size under the first break can\'t be added at all.',
 				'**Use cumulative quantity** on the price schedule counts the price breaks across sizes (e.g. $20 each once the sizes add up to 36). The grid\'s total follows it.',
-				'Only products whose one variant-defining spec is the size get the grid. With color and size both defining variants, the dropdowns stay.'
+				'Only products whose one variant-defining spec is the size get the grid. With color and size both defining variants, the dropdowns stay.',
+				'**Any product can have a minimum** with the grid on, sizes or not (e.g. a charger with Minimum Order 25): its quantity starts at the minimum, a "Minimum order: 25" line shows, and Add to Cart stays off below it. What\'s already in the cart counts. A category card\'s Add to cart opens the quick-add pop-up for it instead of adding 1.'
 			],
 			tips: [
 				'Sizes with none in stock are grayed out. When the product displays inventory, sizes with 10 or fewer show "5 left", and a box asking for more than that is flagged.',
@@ -841,6 +842,8 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: '', commit: '', text: 'Remove / Clear Cart dialog: no button looks pre-selected when it opens (focus starts on the dialog), so Cancel no longer shows a focus ring.' },
+		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'The "Minimum Order" spec works on any product, not just sized ones: the product page and quick-add pop-up start at the minimum and hold Add to Cart below it (cart included), a category card opens the pop-up instead of adding 1, and the cart holds checkout.' },
 		{ date: '2026-12-03', feature: 'product-messages', commit: '27c6cd94', text: 'A link on a solid message bar (product and category pages) goes lighter on hover instead of darker, so it stays readable on the accent color.' },
 		{ date: '2026-12-03', feature: 'product-messages', commit: '39f7ef1a', text: 'Product page messages (`productMessages`): message bars between the description and the options, with an optional link (placed with `{link}`) and the category-message styles, for every product or by category (subcategories included).' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '4fdf1859', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },

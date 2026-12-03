@@ -59,6 +59,9 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 
 	// A product with a size or colour to choose: Add To Cart stays off, saying what's missing,
 	// until it's chosen (the PDT and the quick-add pop-up). Returns that spec, or null.
+	// One shared marker for "the minimum isn't reached": the button's ng-ifs watch
+	// missingSelection(), and a new object every digest never settles ($rootScope:infdig).
+	var MINIMUM_SHORT = { minimumShort: true };
 	$scope.missingSelection = function(){
 		// Size grid: blocked until the quantities are right; its prompt says what's needed.
 		if ($scope.sizeGrid) return $scope.sizeGrid.prompt && !$scope.sizeGrid.allOut ? $scope.sizeGrid.spec : null;
@@ -67,12 +70,23 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		angular.forEach(li.Specs, function(spec){
 			if (!missing && spec.DefinesVariant && !spec.SelectedOptionID) missing = spec;
 		});
+		// A "Minimum Order" the quantity (plus the cart) doesn't reach also holds the button.
+		var minimum = $scope.orderMinimum();
+		if (!missing && minimum && minimum.short) missing = MINIMUM_SHORT;
 		return missing;
+	};
+	// site.json sizeGrid's "Minimum Order" on a product without the grid (sizeGridService.js
+	// minimumCheck): { minimum, inCart, needed, short }, or null when there's none.
+	$scope.orderMinimum = function(){
+		var li = $scope.LineItem;
+		if ($scope.sizeGrid || $scope.allowAddFromVariantList || !li || !li.Product) return null;
+		return SizeGrid.minimumCheck(li.Product, $scope.currentOrder, li.Quantity);
 	};
 	$scope.selectionPrompt = function(){
 		if ($scope.sizeGrid) return $scope.sizeGrid.prompt;
 		var spec = $scope.missingSelection();
 		if (!spec) return '';
+		if (spec.minimumShort) return SizeGrid.minimumPrompt($scope.orderMinimum());
 		var name = (spec.Label || spec.Name || 'option').toLowerCase();
 		return 'Choose ' + (/^[aeiou]/.test(name) ? 'an ' : 'a ') + name;
 	};
@@ -120,6 +134,13 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 			// site.json sizeGrid: a quantity box per size instead of the Size dropdown.
 			if ($scope.sizeGrid) $scope.sizeGrid.release();
 			$scope.sizeGrid = SizeGrid.build($scope);
+			// Without the grid, a "Minimum Order" starts the quantity at what's still needed.
+			var minimum = $scope.orderMinimum();
+			if (minimum && $scope.LineItem.PriceSchedule && !$scope.LineItem.PriceSchedule.RestrictedQuantity &&
+				minimum.needed > (parseInt($scope.LineItem.Quantity, 10) || 0)) {
+				$scope.LineItem.Quantity = minimum.needed;
+				ProductDisplayService.calculateLineTotal($scope.LineItem);
+			}
 			$scope.$broadcast('ProductGetComplete');
 			$scope.loadingIndicator = false;
 			$scope.setAddToOrderErrors();
@@ -203,6 +224,8 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		var order = $scope.currentOrder || { LineItems: [] };
 		if (!order.LineItems)
 			order.LineItems = [];
+		var minimum = $scope.orderMinimum();
+		if (minimum && minimum.short) return;
 		var pendingAdds = [];
 		if ($scope.sizeGrid) {
 			// One line per size with a quantity (sizeGridService.js).

@@ -88,12 +88,22 @@ test('Add To Cart waits for a size to be chosen, and quantity sits under its lab
 	const body = (name) => ctrl.match(new RegExp('\\$scope\\.' + name + ' = function\\(\\)\\{([\\s\\S]*?)\\n\\t\\};'))[1];
 	const scope = { LineItem: { Specs: { Size: { Name: 'Size', DefinesVariant: true, SelectedOptionID: null } } } };
 	const angular = { forEach: (o, fn) => Object.keys(o).forEach((k) => fn(o[k], k)) };
-	scope.missingSelection = new Function('$scope', 'angular', body('missingSelection')).bind(null, scope, angular);
-	scope.selectionPrompt = new Function('$scope', 'angular', body('selectionPrompt')).bind(null, scope, angular);
+	let minimum = null;
+	scope.orderMinimum = () => minimum;
+	const SizeGrid = { minimumPrompt: (c) => (c.inCart ? 'Add at least ' + c.needed : 'Minimum order: ' + c.minimum) };
+	const MINIMUM_SHORT = { minimumShort: true };
+	scope.missingSelection = new Function('$scope', 'angular', 'SizeGrid', 'MINIMUM_SHORT', body('missingSelection')).bind(null, scope, angular, SizeGrid, MINIMUM_SHORT);
+	scope.selectionPrompt = new Function('$scope', 'angular', 'SizeGrid', body('selectionPrompt')).bind(null, scope, angular, SizeGrid);
 	assert.equal(scope.selectionPrompt(), 'Choose a size');
 	scope.LineItem.Specs.Size.SelectedOptionID = 'xs';
 	assert.equal(scope.missingSelection(), null);
 	assert.equal(scope.selectionPrompt(), '');
+	// A "Minimum Order" the quantity doesn't reach holds the button too (BSWH charger: 25).
+	minimum = { minimum: 25, inCart: 0, needed: 25, short: 24 };
+	assert.equal(scope.missingSelection(), MINIMUM_SHORT, 'the same object every time');
+	assert.equal(scope.selectionPrompt(), 'Minimum order: 25');
+	minimum = { minimum: 25, inCart: 0, needed: 25, short: 0 };
+	assert.equal(scope.missingSelection(), null);
 	assert.match(read('partials/controls/quickAddModal.html'), /ng-disabled="addToOrderIndicator \|\| outOfInventory\(\) \|\| missingSelection\(\)"/);
 	assert.match(read('css/custom.css'), /\.mt-order-row \{\s*display: block;/);
 });

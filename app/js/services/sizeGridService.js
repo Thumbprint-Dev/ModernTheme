@@ -1,6 +1,7 @@
 // Size grid (site.json sizeGrid): on a product page whose only variant-defining spec is the size
 // (e.g. BSWH apparel), the Size dropdown becomes a grid with a quantity box per size, and one Add
-// to Cart adds a line per size. An optional minimum covers the total across sizes ("Minimum
+// to Cart adds a line per size. With it on, any product can also have a minimum (below), sizes or
+// not. An optional minimum covers the total across sizes ("Minimum
 // Order" = 12: any mix of sizes adding up to 12). It's a static spec on the product, set in the
 // Four51 admin. Four51's own price-schedule minimum applies to each line, so it can't express
 // that; the theme checks it on the product page, in the cart and at checkout instead.
@@ -41,6 +42,46 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 			});
 		});
 		return min;
+	}
+
+	// Any product's minimum (the "Minimum Order" static spec), with the grid on: products without
+	// sizes have one too (BSWH's 15W Wireless Charger, 25). 0 when none.
+	function productMinimum(product) {
+		return config().enabled ? minimumFor(product) : 0;
+	}
+
+	// How many of a product the order already holds (kit parts aside).
+	function quantityInCart(order, product) {
+		var n = 0;
+		if (!product) return 0;
+		angular.forEach(order && order.LineItems, function(line) {
+			if (line && line.Product && line.Product.InteropID == product.InteropID && !line.IsKitChild)
+				n += parseInt(line.Quantity, 10) || 0;
+		});
+		return n;
+	}
+
+	// One add without the grid (a product page's single quantity, the quick-add pop-up): the rule
+	// is the same as the grid's - this add plus what's already in the cart reaches the minimum.
+	// null when the product has none; needed is what an add has to bring, short what this one
+	// still lacks.
+	// The same object comes back while the numbers are unchanged: templates watch it (ng-if), and a
+	// new object every digest never settles ($rootScope:infdig).
+	var lastChecks = {};
+	function minimumCheck(product, order, quantity) {
+		var min = productMinimum(product);
+		if (!min) return null;
+		var inCart = quantityInCart(order, product), q = parseInt(quantity, 10) || 0;
+		var check = { minimum: min, inCart: inCart, needed: Math.max(0, min - inCart), short: Math.max(0, min - inCart - q) };
+		var last = lastChecks[product.InteropID];
+		if (last && last.minimum === check.minimum && last.inCart === check.inCart && last.short === check.short) return last;
+		return (lastChecks[product.InteropID] = check);
+	}
+
+	// The add button's wording while an add is short.
+	function minimumPrompt(check) {
+		if (!check || !check.short) return '';
+		return check.inCart ? 'Add at least ' + check.needed : 'Minimum order: ' + check.minimum;
 	}
 
 	// A quantity box's value: 0 when empty, NaN when it isn't a whole number.
@@ -131,14 +172,7 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 
 		// How many of this product the cart already holds: they count toward the minimum, and
 		// toward a cumulative price break, as they will once these are added.
-		function quantityInCart() {
-			var n = 0;
-			angular.forEach(scope.currentOrder && scope.currentOrder.LineItems, function(line) {
-				if (line && line.Product && line.Product.InteropID == product.InteropID && !line.IsKitChild)
-					n += parseInt(line.Quantity, 10) || 0;
-			});
-			return n;
-		}
+		function inCartNow() { return quantityInCart(scope.currentOrder, product); }
 
 		// A cumulative schedule ("Use cumulative quantity") prices every size at the break the
 		// combined quantity reaches (below the first break: the first break's price, as an
@@ -155,7 +189,7 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 
 		grid.refresh = function() {
 			var total = 0, amount = 0, problem = false, entered = [];
-			grid.inCart = quantityInCart();
+			grid.inCart = inCartNow();
 			angular.forEach(grid.rows, function(row) {
 				var n = quantity(row.Quantity), ps = priceScheduleFor(row);
 				row.error = '';
@@ -231,13 +265,13 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 		return spec && active && active.specID === spec.ID ? active.grid : null;
 	}
 
-	// The cart and checkout: each product with a minimum whose lines (its sizes) add up to less.
-	// Resolves to [{ product, name, total, minimum, short }]. A line item's product may not carry
-	// its specs, so the product is fetched once per visit when it doesn't (not through Product.get,
-	// whose shared variant cache belongs to the product page).
+	// The cart and checkout: each product with a minimum whose lines (e.g. its sizes) add up to
+	// less. Resolves to [{ product, name, total, minimum, short, sizes }]. An order's line item
+	// product carries its static specs; when one doesn't, the product is fetched once per visit
+	// (not through Product.get, whose shared variant cache belongs to the product page).
 	var productLookups = {};
 	function fullProduct(product) {
-		if (product.Specs && product.StaticSpecGroups) return $q.when(product);
+		if (product.StaticSpecGroups) return $q.when(product);
 		var id = product.InteropID;
 		if (!productLookups[id]) {
 			productLookups[id] = $resource($451.api('Products/:interopID')).get({ interopID: id, page: 1, pagesize: 1 }).$promise
@@ -262,9 +296,9 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 		if (!config().enabled) return $q.when([]);
 		return $q.all(groupLines(order).map(function(group) {
 			return fullProduct(group.product).then(function(full) {
-				var min = full && gridSpec(full) ? minimumFor(full) : 0;
+				var min = full ? minimumFor(full) : 0;
 				if (!min || group.total >= min) return null;
-				return { product: group.product, name: group.product.Name, total: group.total, minimum: min, short: min - group.total, sizes: true };
+				return { product: group.product, name: group.product.Name, total: group.total, minimum: min, short: min - group.total, sizes: group.lines.length > 1 };
 			});
 		})).then(function(results) { return results.filter(function(r) { return r; }); });
 	}
@@ -281,6 +315,10 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 	return {
 		gridSpec: gridSpec,
 		minimumFor: minimumFor,
+		productMinimum: productMinimum,
+		quantityInCart: quantityInCart,
+		minimumCheck: minimumCheck,
+		minimumPrompt: minimumPrompt,
 		quantity: quantity,
 		build: build,
 		gridFor: gridFor,

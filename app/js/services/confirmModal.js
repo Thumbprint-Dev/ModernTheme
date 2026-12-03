@@ -11,11 +11,13 @@
 //     }).then(function() { /* confirmed */ });
 //
 // Cancel, the X, Escape and a backdrop click all reject (nothing to handle - just don't act).
-// Focus starts on Cancel, so an accidental Enter never removes anything.
+// Focus starts on the dialog itself, so an accidental Enter never removes anything and no button
+// looks pre-selected (focus on Cancel drew its focus ring as soon as it opened, BSWH 2026-12-03);
+// Tab reaches the buttons from there.
 four51.app.factory('ConfirmModal', ['$rootScope', '$compile', '$document', '$q', '$timeout', function($rootScope, $compile, $document, $q, $timeout) {
 	var template =
 		'<div class="mt-error-modal-backdrop mt-confirm-backdrop" ng-click="cancel()">' +
-			'<div class="mt-error-modal mt-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="{{titleID}}" aria-describedby="{{messageID}}" ng-click="$event.stopPropagation()">' +
+			'<div class="mt-error-modal mt-confirm-modal" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="{{titleID}}" aria-describedby="{{messageID}}" ng-click="$event.stopPropagation()">' +
 				'<button type="button" class="mt-error-modal-close" ng-click="cancel()" aria-label="{{\'Close\' | r | xlat}}"><i class="fa fa-times"></i></button>' +
 				'<div class="mt-error-modal-head">' +
 					'<span class="mt-error-modal-icon" ng-class="{\'mt-confirm-icon-neutral\': !opts.danger}" aria-hidden="true"><i class="fa" ng-class="opts.danger ? \'fa-trash-o\' : \'fa-question\'"></i></span>' +
@@ -61,8 +63,8 @@ four51.app.factory('ConfirmModal', ['$rootScope', '$compile', '$document', '$q',
 		$document.on('keydown', onKeydown);
 
 		$timeout(function() {
-			var cancel = element[0].querySelector('.mt-confirm-cancel');
-			if (cancel) cancel.focus();
+			var dialog = element[0].querySelector('.mt-confirm-modal');
+			if (dialog) dialog.focus();
 		});
 
 		return deferred.promise;
