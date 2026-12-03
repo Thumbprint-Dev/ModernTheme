@@ -91,10 +91,15 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 		var specKey = null;
 		angular.forEach(li.Specs, function(s, k) { if (s === spec) specKey = k; });
 		var orderType = li.PriceSchedule.OrderType;
+		// The price schedule's Minimum Quantity is per size, even with "Use cumulative quantity"
+		// on: Four51 refuses each size's line under it ("Quantity for BSW-DT6104-CHL must be at
+		// least 36", BSWH, 2026-12-03, with 22 S + 4 M + 5 L + 5 XL). Cumulative only changes the
+		// price breaks (pricedSchedule below). A minimum across sizes is the static spec.
 		var grid = {
 			spec: spec,
 			minimum: minimumFor(product),
 			perSizeMin: li.PriceSchedule.MinQuantity > 1 ? li.PriceSchedule.MinQuantity : 0,
+			inCart: 0,
 			rows: [],
 			ready: false,
 			total: 0,
@@ -124,8 +129,33 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 			return line;
 		}
 
+		// How many of this product the cart already holds: they count toward the minimum, and
+		// toward a cumulative price break, as they will once these are added.
+		function quantityInCart() {
+			var n = 0;
+			angular.forEach(scope.currentOrder && scope.currentOrder.LineItems, function(line) {
+				if (line && line.Product && line.Product.InteropID == product.InteropID && !line.IsKitChild)
+					n += parseInt(line.Quantity, 10) || 0;
+			});
+			return n;
+		}
+
+		// A cumulative schedule ("Use cumulative quantity") prices every size at the break the
+		// combined quantity reaches (below the first break: the first break's price, as an
+		// estimate). Only for working out the total shown; the lines keep the real schedule.
+		function pricedSchedule(ps, combined) {
+			if (!ps.UseCumulativeQuantity || !ps.PriceBreaks || !ps.PriceBreaks.length) return ps;
+			var pick = ps.PriceBreaks[0];
+			angular.forEach(ps.PriceBreaks, function(pb) { if (combined >= pb.Quantity) pick = pb; });
+			var priced = {};
+			angular.forEach(ps, function(v, k) { priced[k] = v; });
+			priced.PriceBreaks = [{ Quantity: 0, Price: pick.Price }];
+			return priced;
+		}
+
 		grid.refresh = function() {
-			var total = 0, amount = 0, problem = false;
+			var total = 0, amount = 0, problem = false, entered = [];
+			grid.inCart = quantityInCart();
 			angular.forEach(grid.rows, function(row) {
 				var n = quantity(row.Quantity), ps = priceScheduleFor(row);
 				row.error = '';
@@ -137,25 +167,32 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 				else if (n > 0 && ps.MaxQuantity && n > ps.MaxQuantity) row.error = 'No more than ' + ps.MaxQuantity;
 				if (row.error) { problem = true; return; }
 				if (!n) return;
-				var line = lineItemFor(row, n);
-				ProductDisplayService.calculateLineTotal(line);
-				row.lineTotal = line.LineTotal || 0;
 				total += n;
-				amount += row.lineTotal;
+				entered.push({ row: row, n: n, ps: ps });
+			});
+			var combined = total + grid.inCart;
+			angular.forEach(entered, function(e) {
+				var line = lineItemFor(e.row, e.n);
+				line.PriceSchedule = pricedSchedule(e.ps, combined);
+				ProductDisplayService.calculateLineTotal(line);
+				e.row.lineTotal = line.LineTotal || 0;
+				amount += e.row.lineTotal;
 			});
 			grid.total = total;
 			grid.amount = amount;
-			var short = grid.minimum && total < grid.minimum ? grid.minimum - total : 0;
+			var short = grid.minimum && combined < grid.minimum ? grid.minimum - combined : 0;
 			if (!grid.ready) grid.prompt = 'Loading sizes…';
 			else if (grid.allOut) grid.prompt = 'Out of Stock';
 			else if (problem) grid.prompt = 'Check the quantities';
 			else if (!total) grid.prompt = 'Enter quantities';
 			else if (short) grid.prompt = 'Add ' + short + ' more';
 			else grid.prompt = '';
+			var cartNote = grid.inCart ? ' (' + grid.inCart + ' already in your cart)' : '';
 			if (problem) grid.status = 'Fix the highlighted size to continue.';
-			else if (!total) grid.status = grid.minimum ? 'Minimum order: ' + grid.minimum + ' total, in any mix of sizes.' : 'Enter how many you want in each size.';
-			else if (short) grid.status = total + ' of the ' + grid.minimum + ' minimum. Add ' + short + ' more in any size.';
-			else grid.status = total + ' total' + (grid.minimum ? ' (minimum ' + grid.minimum + ')' : '') + '.';
+			else if (!total && grid.minimum && grid.inCart >= grid.minimum) grid.status = 'The ' + grid.minimum + ' minimum is already met by the ' + grid.inCart + ' in your cart.';
+			else if (!total) grid.status = grid.minimum ? 'Minimum order: ' + grid.minimum + ' total, in any mix of sizes' + cartNote + '.' : 'Enter how many you want in each size.';
+			else if (short) grid.status = combined + ' of the ' + grid.minimum + ' minimum' + cartNote + '. Add ' + short + ' more in any size.';
+			else grid.status = total + ' total' + cartNote + (grid.minimum ? ', minimum ' + grid.minimum : '') + '.';
 			return grid;
 		};
 
@@ -227,7 +264,7 @@ function($q, $resource, $451, Variant, SiteConfig, ProductDisplayService) {
 			return fullProduct(group.product).then(function(full) {
 				var min = full && gridSpec(full) ? minimumFor(full) : 0;
 				if (!min || group.total >= min) return null;
-				return { product: group.product, name: group.product.Name, total: group.total, minimum: min, short: min - group.total };
+				return { product: group.product, name: group.product.Name, total: group.total, minimum: min, short: min - group.total, sizes: true };
 			});
 		})).then(function(results) { return results.filter(function(r) { return r; }); });
 	}

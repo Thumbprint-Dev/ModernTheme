@@ -50,10 +50,10 @@
                                     <span class="mt-pdt-sku" ng-if="item.Variant.ExternalID">{{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span>
                                 </div>
 
-                                <!-- site.json sizeGrid: this product's sizes don't reach its minimum yet. -->
+                                <!-- site.json sizeGrid: this product's sizes don't reach its "Minimum Order" yet. -->
                                 <p class="mt-size-min-note" ng-if="sizeShortfallFor(item)" role="status">
                                     <i class="fa fa-info-circle" aria-hidden="true"></i>
-                                    <span>{{'This item has a minimum of' | r | xlat}} {{sizeShortfallFor(item).minimum}} {{'across all sizes' | r | xlat}}. {{'Add' | r | xlat}} {{sizeShortfallFor(item).short}} {{'more to check out.' | r | xlat}}</span>
+                                    <span>{{'This item has a minimum order of' | r | xlat}} {{sizeShortfallFor(item).minimum}}<span ng-if="sizeShortfallFor(item).sizes"> {{'across all sizes' | r | xlat}}</span>. {{'Add' | r | xlat}} {{sizeShortfallFor(item).short}} {{'more to check out.' | r | xlat}}</span>
                                 </p>
 
                                 <div class="mt-cart-item-fields" ng-if="(user.Permissions.contains('DateNeededRequired') || user.Permissions.contains('DateNeededOptional')) || user.Permissions.contains('CostCenterPerLine')">

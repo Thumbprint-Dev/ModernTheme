@@ -471,7 +471,8 @@ window.GUIDE = {
 			listTitle: 'Set up in Four51, not site.json',
 			list: [
 				'**The minimum:** a static spec named **Minimum Order** on the product (any spec group), with a whole number such as `36`. No spec, or 1, means no minimum. Untick "Visible to customer" if it shouldn\'t also show in the spec table; the grid states it either way.',
-				'**The price schedule stays at a Minimum Quantity of 1, with its first price break at 1.** Four51 applies both to each size\'s line on its own, so 36 there means 36 of every size, and a size under the first break can\'t be added at all. Price breaks are also per size, not per total.',
+				'**The price schedule stays at a Minimum Quantity of 1, with its first price break at 1.** Four51 holds each size\'s line to that minimum on its own, even with **Use cumulative quantity** ticked, so 36 there means 36 of every size, and a size under the first break can\'t be added at all.',
+				'**Use cumulative quantity** on the price schedule counts the price breaks across sizes (e.g. $20 each once the sizes add up to 36). The grid\'s total follows it.',
 				'Only products whose one variant-defining spec is the size get the grid. With color and size both defining variants, the dropdowns stay.'
 			],
 			tips: [
@@ -812,6 +813,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3b71f59f', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
 		{ date: '2026-12-03', feature: '', commit: '4db8f3eb', text: 'Product page: Order Quantity sits beside the size (or other option) dropdowns instead of under them, on desktop and phones, so Add to Cart comes up a row. Products without options are unchanged.' },
 		{ date: '2026-12-03', feature: '', commit: '73e426e8', text: 'Cart: the list and the order summary start on the same line, Item ID and Variant ID each get a line, and Quantity and Total are labeled columns with the quantity box and line total level. Unit price sits under the total.' },

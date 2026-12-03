@@ -185,10 +185,10 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		if ($scope.sizeGrid) $scope.sizeGrid.release();
 	});
 	// Typing in the grid changes neither LineItem nor its watch, so the add button's state and
-	// total follow the grid's own figures.
+	// total follow the grid's own figures - and the cart's, which count toward the minimum.
 	$scope.$watch(function() {
 		var g = $scope.sizeGrid;
-		return g ? [g.ready, g.total, g.amount, g.prompt].join('|') : '';
+		return g ? [g.ready, g.total, g.amount, g.prompt, SizeGrid.quantityKey($scope.currentOrder)].join('|') : '';
 	}, function(key) {
 		if (key) $scope.setAddToOrderErrors();
 	});

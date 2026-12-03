@@ -1812,6 +1812,14 @@ static spec named like `sizeGrid.minimumSpec` ("Minimum Order", any group, a who
 only break at 36; that means 36 of *each* size, and the grid flags any size under 36 ("At least
 36") because Four51 would refuse the line.
 
+**"Use cumulative quantity" doesn't make the minimum cumulative.** Tried on BSWH the same day
+(`UseCumulativeQuantity` true, minimum 36): 22 S + 4 M + 5 L + 5 XL was refused with "Quantity
+for BSW-DT6104-CHL must be at least 36". Four51 still checks the minimum per line. What
+cumulative does change is the price breaks, which count the product's lines together, so the
+grid prices every size at the break the combined quantity (plus what's already in the cart)
+reaches. The lines keep the real schedule; that's only for the total on the button. What's
+already in the cart also counts toward the static-spec minimum ("30 already in your cart").
+
 **No PDT change.** The grid is drawn by `customSelectionField.html` in place of the dropdown when
 `SizeGrid.gridFor(customfield)` returns the grid the product page registered (by spec ID;
 released on the page's `$destroy`). `customselectionfield.js` puts `mt-order-panel--grid` on the

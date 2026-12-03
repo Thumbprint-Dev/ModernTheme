@@ -47,7 +47,12 @@ function service({ settings, variants = {}, products = {} }) {
 	const Variant = { get: (q, ok) => ok(variants[q.SpecOptionIDs[0]] || { IsDefaultVariant: true }) };
 	const $resource = () => ({ get: (q) => ({ $promise: syncQ().when(products[q.interopID]) }) });
 	const $451 = { api: (p) => p };
-	const PDS = { calculateLineTotal(li) { li.LineTotal = li.Quantity * 25; } };
+	// Like calcTotal: the last break the line's quantity reaches.
+	const PDS = { calculateLineTotal(li) {
+		let price = null;
+		(li.PriceSchedule.PriceBreaks || [{ Quantity: 1, Price: 25 }]).forEach((pb) => { if (li.Quantity >= pb.Quantity) price = pb.Price; });
+		li.LineTotal = price === null ? 0 : li.Quantity * price;
+	} };
 	return factory(syncQ(), $resource, $451, Variant, { settings: { sizeGrid: settings } }, PDS);
 }
 
@@ -177,4 +182,40 @@ test('wiring: dropdown swaps for the grid, cart and checkout hold the order', ()
 	assert.match(read('js/controllers/checkOutViewCtrl.js'), /if \(!sizeMinimumMet && !\$routeParams\.id\) \$location\.path\('cart'\);/);
 	assert.match(read('index.html'), /js\/services\/sizeGridService\.js/);
 	assert.match(read('js/services/siteConfigService.js'), /sizeGrid: \{\s*enabled: false,\s*specName: 'Size',\s*minimumSpec: 'Minimum Order'/);
+});
+
+test('a cumulative schedule prices sizes together; its minimum stays per size (Four51 refuses less)', () => {
+	const variants = { s: { InteropID: 'v-s', QuantityAvailable: 100 }, m: { InteropID: 'v-m', QuantityAvailable: 100 }, l: { InteropID: 'v-l', QuantityAvailable: 100 } };
+	const svc = service({ settings: ON, variants });
+	// BSWH as set on 2026-12-03 before the fix: minimum 36 with "Use cumulative quantity".
+	let grid = svc.build(page(0, { MinQuantity: 36, UseCumulativeQuantity: true, PriceBreaks: [{ Quantity: 36, Price: 25 }] }));
+	assert.equal(grid.minimum, 0);
+	assert.equal(grid.perSizeMin, 36, 'Four51 still wants 36 of each size');
+	grid.rows[1].Quantity = '12';
+	grid.refresh();
+	assert.equal(grid.rows[1].error, 'At least 36');
+
+	// The fix: schedule minimum 1, breaks counted across sizes; the total minimum is the spec.
+	const scope = page(36, { MinQuantity: 1, UseCumulativeQuantity: true, PriceBreaks: [{ Quantity: 1, Price: 25 }, { Quantity: 36, Price: 20 }] });
+	grid = svc.build(scope);
+	assert.equal(grid.minimum, 36);
+	grid.rows[1].Quantity = '12'; grid.rows[2].Quantity = '14';
+	grid.refresh();
+	assert.equal(grid.prompt, 'Add 10 more');
+	assert.equal(grid.amount, 26 * 25, 'under 36: the $25 break');
+	grid.rows[3].Quantity = '10';
+	grid.refresh();
+	assert.equal(grid.prompt, '');
+	assert.equal(grid.amount, 36 * 20, 'at 36 across sizes: the $20 break for every size');
+	assert.ok(grid.lineItems().every((l) => l.PriceSchedule === scope.LineItem.PriceSchedule), 'lines keep the real schedule');
+
+	// What's already in the cart counts toward the minimum.
+	grid.rows.forEach((r) => { r.Quantity = ''; });
+	scope.currentOrder = { LineItems: [{ Product: { InteropID: 'BSW-DT6104-CHL' }, Quantity: 30 }] };
+	grid.refresh();
+	assert.match(grid.status, /\(30 already in your cart\)/);
+	grid.rows[1].Quantity = '6';
+	grid.refresh();
+	assert.equal(grid.prompt, '', '30 in the cart + 6 = 36');
+	assert.equal(grid.amount, 6 * 20);
 });
