@@ -202,3 +202,9 @@ test('sign-up answer: white text on the band, and a thank-you fades after 10 sec
 	assert.match(ctrl, /state\.message = section\.successText;\s*state\.email = '';\s*clearSignupMessage\(state\);/);
 	assert.match(read('partials/home/signup.html'), /'mt-signup-msg--fading': state\.fading/);
 });
+
+test('a mosaic tile without a link does not look clickable', () => {
+	const css = read('css/custom.css');
+	assert.match(css, /\.mt-mosaic-tile:not\(\[href\]\) \{ cursor: default; \}/);
+	assert.match(css, /\.mt-mosaic-tile\[href\]:hover img \{ transform: scale\(1\.04\); \}/, 'the zoom stays for linked tiles');
+});

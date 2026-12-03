@@ -1804,6 +1804,13 @@ The preview (scratchpad `preview-server.mjs`) stubs `Security.logout` as well as
 inside the preview frame can never sign out the real tab. Tested both paths in the preview: the
 punchout notice, and the redirect to `/BSWH/login` with the real session still signed in.
 
+### Mosaic tiles without a link don't look clickable
+
+A `categoryMosaic` tile with a blank `href` renders as an `<a>` with no `href` attribute (ng-href
+leaves it off), so it isn't a link - but anchors get the hand cursor from the base styles, so it
+looked clickable on hover (Baylor, 2026-12-03). `.mt-mosaic-tile:not([href])` now has the default
+cursor; the image zoom was already `[href]`-only.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

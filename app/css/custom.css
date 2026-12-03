@@ -7815,6 +7815,9 @@ input[datepicker-popup] {
     transition: transform 0.3s;
 }
 .mt-mosaic-tile[href]:hover img { transform: scale(1.04); }
+/* A tile without a link yet (site.json href blank) isn't clickable, so it mustn't look it: the
+   ordinary arrow, not the hand. The zoom above is already for linked tiles only. */
+.mt-mosaic-tile:not([href]) { cursor: default; }
 .mt-mosaic-tile[href]:focus-visible {
     outline: 3px solid var(--mt-color-text-strong);
     outline-offset: 3px;
