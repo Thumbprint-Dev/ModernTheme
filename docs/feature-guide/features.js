@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: 'home-sections', commit: '', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
+		{ date: '2026-12-03', feature: 'home-sections', commit: '1311b1bc', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: '0bb2c298', text: 'An expired sign-in no longer leaves a half-working page with empty product lists: shoppers are signed out and taken to the login page, and punchout users see a notice to punch in again from their purchasing system.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'eb93d4c5', text: 'Sign-up: the thank-you shows as white text with a check mark on the band (no white box) and fades away after 10 seconds.' },
 		{ date: '2026-12-02', feature: '', commit: '8ea952db', text: 'The cart icon\'s number counts items, not lines: 1 + 2 + 1 in the cart now shows 4.' },
