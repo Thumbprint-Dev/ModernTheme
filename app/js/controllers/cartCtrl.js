@@ -1,5 +1,5 @@
-four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', '$sce', '$window', 'Order', 'OrderConfig', 'User', 'ConfirmModal', 'Punchout', 'SizeGrid',
-function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $window, Order, OrderConfig, User, ConfirmModal, Punchout, SizeGrid) {
+four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', '$sce', '$window', 'Order', 'OrderConfig', 'User', 'ConfirmModal', 'Punchout', 'SizeGrid', 'CartUndo',
+function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $window, Order, OrderConfig, User, ConfirmModal, Punchout, SizeGrid, CartUndo) {
 	$scope.isEditforApproval = $routeParams.id != null && $scope.user.Permissions.contains('EditApprovalOrder');
 	if ($scope.isEditforApproval) {
 		Order.get($routeParams.id, function(order) {
@@ -142,41 +142,40 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 		}, 800);
 	};
 
+	// Remove takes the line out at once - no "Remove item?" dialog - and the "Removed from cart"
+	// toast offers Undo (services/cartUndo.js). Clear Cart keeps its dialog.
 	$scope.removeItem = function(item) {
-		ConfirmModal.open({
-			title: 'Remove item?',
-			message: item.Product.Name + ' will be removed from your cart.',
-			image: (item.Variant && item.Variant.LargeImageUrl) || item.Product.SmallImageUrl,
-			confirmText: 'Remove',
-			danger: true
-		}).then(function() {
-			Order.deletelineitem($scope.currentOrder.ID, item.ID,
-				function(order) {
-					// The toast lives outside ng-view (index.html), so it still shows when
-					// removing the last item sends the shopper on to the catalog.
-					$rootScope.$broadcast('event:removedFromCart', { product: item.Product, variant: item.Variant });
-					if (!order) {
-						$scope.user.CurrentOrderID = null;
-						User.save($scope.user, function(){
-							$location.path('catalog');
-						});
-					}
-					else{
-						$scope.currentOrder = order;
-						if(!$scope.isEditforApproval){
-							Order.clearshipping($scope.currentOrder);
-						}
-						$scope.saveChanges(function(){
-							$scope.displayLoadingIndicator = false;
-						}, { quiet: true });
-					}
-				},
-				function (ex) {
-					$scope.errorMessage = ex.Message.replace(/\<<Approval Page>>/g, 'Approval Page');
-					$scope.displayLoadingIndicator = false;
+		if (item.removing) return;
+		item.removing = true;
+		// Not for an approver editing someone else's order: Undo adds to the user's own cart.
+		var undo = $scope.isEditforApproval ? null : CartUndo.forLine(item, $scope.user);
+		Order.deletelineitem($scope.currentOrder.ID, item.ID,
+			function(order) {
+				// The toast lives outside ng-view (index.html), so it still shows when
+				// removing the last item sends the shopper on to the catalog.
+				$rootScope.$broadcast('event:removedFromCart', { product: item.Product, variant: item.Variant, undo: undo });
+				if (!order) {
+					$scope.user.CurrentOrderID = null;
+					User.save($scope.user, function(){
+						$location.path('catalog');
+					});
 				}
-			);
-		}, angular.noop);
+				else{
+					$scope.currentOrder = order;
+					if(!$scope.isEditforApproval){
+						Order.clearshipping($scope.currentOrder);
+					}
+					$scope.saveChanges(function(){
+						$scope.displayLoadingIndicator = false;
+					}, { quiet: true });
+				}
+			},
+			function (ex) {
+				item.removing = false;
+				$scope.errorMessage = ex.Message.replace(/\<<Approval Page>>/g, 'Approval Page');
+				$scope.displayLoadingIndicator = false;
+			}
+		);
 	}
 
 	// site.json sizeGrid: a product whose sizes have to add up to a minimum ("Minimum Order"

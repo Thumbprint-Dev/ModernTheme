@@ -125,7 +125,7 @@
                                 <label class="mt-cart-item-label">{{'Quantity' | r | xlat}}</label>
                                 <div class="mt-cart-qty-row">
                                     <quantityfield required="true" lineitem="item" calculated="autoSave" class="quantity"></quantityfield>
-                                    <button type="button" class="mt-cart-remove-link" ng-click="removeItem(item)">{{'Remove' | r | xlat}}</button>
+                                    <button type="button" class="mt-cart-remove-link" ng-click="removeItem(item)" ng-disabled="item.removing">{{'Remove' | r | xlat}}</button>
                                 </div>
                             </div>
 
@@ -139,7 +139,7 @@
                             <div class="mt-cart-item-pending-action" ng-if="item.IsKitParent && item.KitIsInvalid">
                                 <span class="mt-kit-pill mt-kit-pill-warn"><i class="fa fa-warning"></i> {{'Needs configuration' | r | xlat}}</span>
                                 <a class="mt-btn-accent mt-cart-continue-btn" ng-href="{{'kit' + '/' + (item.Product.InteropID) + '/' + (isEditforApproval ? (currentOrder.ID + '/') : '') + ($index)}}">{{'Continue Configuring' | r | xlat}}</a>
-                                <button type="button" class="mt-cart-remove-link" ng-click="removeItem(item)">{{'Remove' | r | xlat}}</button>
+                                <button type="button" class="mt-cart-remove-link" ng-click="removeItem(item)" ng-disabled="item.removing">{{'Remove' | r | xlat}}</button>
                             </div>
                         </div>
                     </div>

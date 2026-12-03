@@ -4,7 +4,10 @@
 // link can still be reached. One instance, in index.html; callers only broadcast:
 //
 //     $rootScope.$broadcast('event:addedToCart', { product: p, variant: v, quantity: 2 });
-//     $rootScope.$broadcast('event:removedFromCart', { product: p, variant: v });
+//     $rootScope.$broadcast('event:removedFromCart', { product: p, variant: v, undo: fn });
+//
+// A removal that passes undo (services/cartUndo.js) gets an Undo button and stays up longer
+// (UNDO_MS); Undo puts the line back, and the "Added to cart" toast that follows confirms it.
 //
 // The removed version (cart page Remove, mini-cart X) replaced the cart page's bottom-bar
 // "Your Changes Have Been Saved"; the mini-cart confirmed a removal with nothing at all.
@@ -13,6 +16,7 @@
 // corner and needed simulated clicks to drive (ui-bootstrap 0.10's dropdown has no API).
 four51.app.directive('mtCartToast', ['$rootScope', '$timeout', '$document', function($rootScope, $timeout, $document) {
 	var VISIBLE_MS = 3000;
+	var UNDO_MS = 6000;
 	var GAP = 12;
 
 	return {
@@ -31,7 +35,11 @@ four51.app.directive('mtCartToast', ['$rootScope', '$timeout', '$document', func
 					'</div>' +
 					'<button type="button" class="mt-cart-toast-close" ng-click="hide()" aria-label="{{\'Close\' | r | xlat}}"><i class="fa fa-times"></i></button>' +
 				'</div>' +
-				'<a class="mt-cart-toast-link" href="cart" ng-if="item" ng-click="hide()">{{\'View cart\' | r | xlat}} <i class="fa fa-angle-right" aria-hidden="true"></i></a>' +
+				'<p class="mt-cart-toast-error" ng-if="item.undoError" role="alert">{{\'That item couldn\\\'t be put back. Add it again from its page.\' | r | xlat}}</p>' +
+				'<div class="mt-cart-toast-actions" ng-if="item">' +
+					'<button type="button" class="mt-cart-toast-undo" ng-if="item.undo && !item.undoError" ng-click="undo()" ng-disabled="item.undoing"><i class="fa fa-undo" aria-hidden="true"></i> {{(item.undoing ? \'Putting it back\' : \'Undo\') | r | xlat}}</button>' +
+					'<a class="mt-cart-toast-link" href="cart" ng-click="hide()">{{\'View cart\' | r | xlat}} <i class="fa fa-angle-right" aria-hidden="true"></i></a>' +
+				'</div>' +
 			'</div>',
 		link: function(scope, element) {
 			var toast = element[0].querySelector('.mt-cart-toast');
@@ -53,8 +61,21 @@ four51.app.directive('mtCartToast', ['$rootScope', '$timeout', '$document', func
 
 			function scheduleHide() {
 				$timeout.cancel(hideTimer);
-				hideTimer = $timeout(scope.hide, VISIBLE_MS);
+				hideTimer = $timeout(scope.hide, scope.item && scope.item.undo ? UNDO_MS : VISIBLE_MS);
 			}
+
+			scope.undo = function() {
+				var item = scope.item;
+				if (!item || !item.undo || item.undoing) return;
+				item.undoing = true;
+				$timeout.cancel(hideTimer);
+				// Success shows the "Added to cart" toast in this one's place (event:addedToCart).
+				item.undo().then(null, function() {
+					item.undoing = false;
+					item.undoError = true;
+					scheduleHide();
+				});
+			};
 
 			scope.hide = function() {
 				$timeout.cancel(hideTimer);
@@ -69,7 +90,8 @@ four51.app.directive('mtCartToast', ['$rootScope', '$timeout', '$document', func
 					removed: removed,
 					name: product.Name || variant.Description || '',
 					image: variant.LargeImageUrl || product.SmallImageUrl || product.LargeImageUrl || '',
-					quantity: removed ? null : details.quantity
+					quantity: removed ? null : details.quantity,
+					undo: removed && typeof details.undo === 'function' ? details.undo : null
 				};
 				positionBelowHeader();
 				// Restart the entrance even if a previous toast is still showing, so a

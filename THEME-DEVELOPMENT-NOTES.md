@@ -1816,9 +1816,28 @@ the cart reaches the minimum** (`minimumCheck` -> `{ minimum, inCart, needed, sh
   the button's ng-ifs watch them, and a new object every digest never settles (the button showed
   both labels at once).
 
+### Remove at once, with Undo
+
+BSWH (2026-12-03): Remove on the cart page and the mini-cart X no longer ask "Remove item?". The
+line goes straight away (the button is disabled while it does) and the "Removed from cart" toast
+offers **Undo** for 6 seconds (held while hovered or focused; 3 seconds without Undo).
+`services/cartUndo.js` `forLine(item, user)` copies what's needed before the line goes (product,
+variant, specs, quantity, price schedule, cost center, date needed - never the line ID) and
+returns a function that adds it back: to `user.CurrentOrderID`'s order (fetched fresh), or to a
+new order when removing the last line deleted it (the remover clears `CurrentOrderID`; Undo saves
+the new ID to the user). It goes through `addOrMergeLineItem` + `Order.clearshipping().save()`
+like any add, so `event:orderUpdate` brings every page's copy up to date, and the "Added to cart"
+toast confirms it. A failed undo says so in the toast. No Undo for kit lines (their parts are
+lines of their own) or for an approver editing someone else's order (Undo would add to their own
+cart). **Clear Cart keeps its confirm dialog.**
+
+Previewed on BSWH: Pill Cutter x250 removed and put back from the cart page and the mini-cart,
+checked against the server's order, then removed.
+
 ### The Remove / Clear Cart dialog
 
-BSWH (2026-12-03): the brand's yellow-button rule left Dark Gray text on the red Remove button, and
+Now only Clear Cart uses it (Remove has Undo instead, above). BSWH (2026-12-03): the brand's
+yellow-button rule left Dark Gray text on the red Remove button, and
 Cancel looked pre-selected (focused on open, so it drew a focus ring and the gray focus fill).
 The brand stylesheet makes the danger button Dark Red with white text; `confirmModal.js` now
 focuses the dialog itself (`tabindex="-1"`, no outline - two classes beat a brand

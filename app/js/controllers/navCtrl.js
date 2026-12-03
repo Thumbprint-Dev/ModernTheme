@@ -1,5 +1,5 @@
-four51.app.controller('NavCtrl', ['$location', '$route', '$scope', '$451', '$timeout', '$window', 'User', 'Order', 'SpendingAccount', 'AppConst', 'ConfirmModal', 'SiteConfig',
-function ($location, $route, $scope, $451, $timeout, $window, User, Order, SpendingAccount, AppConst, ConfirmModal, SiteConfig) {
+four51.app.controller('NavCtrl', ['$location', '$route', '$scope', '$451', '$timeout', '$window', 'User', 'Order', 'SpendingAccount', 'AppConst', 'SiteConfig', 'CartUndo',
+function ($location, $route, $scope, $451, $timeout, $window, User, Order, SpendingAccount, AppConst, SiteConfig, CartUndo) {
     // Four51 InteropIDs are unique platform-wide, so Featured/All Products may carry a uniqueness
     // suffix (e.g. "featured-gp") - match by prefix, not exact equality. Mirrors the same
     // exclusion categoryCtrl.js already applies to the home page's "Shop by category" tiles.
@@ -62,30 +62,25 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
     // event:orderUpdate on every call; Four51Ctrl.js listens for it and updates the one
     // currentOrder every page actually inherits from - this just needs to trigger that.
     //
-    // The confirmation is ConfirmModal (services/confirmModal.js), not window.confirm(). Its
-    // backdrop click is a document click, so ui-bootstrap closes the mini-cart behind it.
+    // No "Remove item?" dialog: the line goes at once and the "Removed from cart" toast offers
+    // Undo (services/cartUndo.js), as on the cart page.
     $scope.removeMinicartItem = function(item){
-        if (!$scope.currentOrder) return;
+        if (!$scope.currentOrder || item.removing) return;
         var orderID = $scope.currentOrder.ID;
-        ConfirmModal.open({
-            title: 'Remove item?',
-            message: item.Product.Name + ' will be removed from your cart.',
-            image: (item.Variant && item.Variant.LargeImageUrl) || item.Product.SmallImageUrl,
-            confirmText: 'Remove',
-            danger: true
-        }).then(function() {
-            Order.deletelineitem(orderID, item.ID, function(order){
-                $scope.$root.$broadcast('event:removedFromCart', { product: item.Product, variant: item.Variant });
-                if (!order) {
-                    $scope.user.CurrentOrderID = null;
-                    User.save($scope.user);
-                }
-            }, function(ex){
-                // Shown by the <mt-error-modal> in nav.html; ex.Message is already the friendly
-                // fallback when the server sent a raw exception (services/errorService.js).
-                $scope.minicartError = ex.Message;
-            });
-        }, angular.noop);
+        item.removing = true;
+        var undo = CartUndo.forLine(item, $scope.user);
+        Order.deletelineitem(orderID, item.ID, function(order){
+            $scope.$root.$broadcast('event:removedFromCart', { product: item.Product, variant: item.Variant, undo: undo });
+            if (!order) {
+                $scope.user.CurrentOrderID = null;
+                User.save($scope.user);
+            }
+        }, function(ex){
+            item.removing = false;
+            // Shown by the <mt-error-modal> in nav.html; ex.Message is already the friendly
+            // fallback when the server sent a raw exception (services/errorService.js).
+            $scope.minicartError = ex.Message;
+        });
     };
 
     $scope.Logout = function(){

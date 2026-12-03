@@ -7236,27 +7236,63 @@ input[datepicker-popup] {
     color: var(--mt-color-text-strong);
 }
 
-.mt-cart-toast-link {
+/* The bottom row: View cart, with Undo beside it after a removal (services/cartUndo.js). */
+.mt-cart-toast-actions {
+    display: flex;
+    border-top: 1px solid var(--mt-color-divider);
+}
+
+.mt-cart-toast-link,
+.mt-cart-toast-undo {
+    flex: 1 1 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     padding: 10px 14px;
-    border-top: 1px solid var(--mt-color-divider);
     font-size: 13px;
     font-weight: 600;
     color: var(--mt-color-accent);
     text-decoration: none;
 }
 
+.mt-cart-toast-undo {
+    border: 0;
+    border-right: 1px solid var(--mt-color-divider);
+    background: none;
+    cursor: pointer;
+}
+
+.mt-cart-toast-undo[disabled] {
+    color: var(--mt-color-muted);
+    cursor: default;
+}
+
 .mt-cart-toast-link:hover,
-.mt-cart-toast-link:focus {
+.mt-cart-toast-link:focus,
+.mt-cart-toast-undo:hover,
+.mt-cart-toast-undo:focus {
     background: var(--mt-color-bg);
     color: var(--mt-color-accent-dark);
     text-decoration: none;
 }
 
+.mt-cart-toast-error {
+    margin: 0;
+    padding: 0 14px 12px;
+    font-size: 13px;
+    color: var(--mt-color-danger);
+}
+
+/* Remove buttons stay put while their line is going. */
+.mt-cart-remove-link[disabled],
+.mt-minicart-item-remove[disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
+
 .mt-cart-toast-close:focus-visible,
+.mt-cart-toast-undo:focus-visible,
 .mt-cart-toast-link:focus-visible {
     outline: 2px solid var(--mt-color-accent);
     outline-offset: -2px;
