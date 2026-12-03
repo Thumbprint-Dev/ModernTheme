@@ -5074,6 +5074,14 @@ addressinput .mt-checkout-shipto-toggle {
     padding: 48px 56px;
 }
 
+/* bootstrap-451.css makes every link display: inline-block, so a long link in running text can't
+   wrap: it jumps to its own line and pulls the punctuation after it onto the next (the Security
+   page's PCI DSS link on a phone, 2026-12-03). Links inside paragraphs flow as text again. */
+.mt-legal-body p a,
+.mt-faq-body p a {
+    display: inline;
+}
+
 .mt-legal-body .mt-eyebrow {
     margin: 0 0 12px;
 }

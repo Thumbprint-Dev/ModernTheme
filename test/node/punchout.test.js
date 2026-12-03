@@ -365,3 +365,8 @@ test('Security and Conditions pages: current wording and Thumbprint\'s privacy p
 	}
 	assert.match(read('Security/security-en-US.html'), /redirect="checkout"/);
 });
+
+test('links in legal and FAQ paragraphs flow with the text', () => {
+	const css = fs.readFileSync(path.join(__dirname, '../../app/css/custom.css'), 'utf8');
+	assert.match(css, /\.mt-legal-body p a,\s*\.mt-faq-body p a \{\s*display: inline;/);
+});

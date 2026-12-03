@@ -1837,7 +1837,10 @@ loads `security-<culture>.html` (en-US, es-MX) - fixed text, the same on every s
 Four51 or site.json. Rewritten 2026-12-03: it cited Visa's retired CISP program, a dated "Four51 is
 Level 2 PCI certified" claim and Sitecore's privacy policy. Now: HTTPS on every page, card payments
 processed in line with PCI DSS, and Thumbprint's privacy policy (https://thumbprint.com/privacy/),
-with a Back to checkout button; the Spanish version says the same in proper Spanish. The Conditions
+with a Back to checkout button; the Spanish version says the same in proper Spanish.
+`bootstrap-451.css` sets `a { display: inline-block }` on every link, so a long link in a sentence
+can't wrap: on a phone the PCI DSS link jumped to its own lines and its comma started the next one.
+`.mt-legal-body p a, .mt-faq-body p a` are `display: inline` now. The Conditions
 of Use page's privacy link points to Thumbprint's policy too. Keep these claims to what holds for
 every store.
 
