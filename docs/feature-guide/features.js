@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: '', commit: '', text: 'Security, Conditions of Use and FAQ: a long link inside a sentence wraps with the text on phones instead of jumping to its own lines.' },
+		{ date: '2026-12-03', feature: '', commit: 'c86f57e6', text: 'Security, Conditions of Use and FAQ: a long link inside a sentence wraps with the text on phones instead of jumping to its own lines.' },
 		{ date: '2026-12-03', feature: '', commit: '3614445c', text: 'Security page rewritten for every site (English and Spanish): HTTPS, PCI DSS card processing and Thumbprint\'s privacy policy, with a Back to checkout button. The Conditions of Use page links to Thumbprint\'s privacy policy too.' },
 		{ date: '2026-12-03', feature: '', commit: 'dbe472a1', text: 'Address forms (checkout shipping and billing, the Addresses page): Cancel and Save sit side by side on the right instead of Save dropping below Cancel.' },
 		{ date: '2026-12-03', feature: '', commit: '10fa24c3', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
