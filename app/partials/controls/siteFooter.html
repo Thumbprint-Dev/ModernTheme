@@ -17,4 +17,12 @@
     <div class="mt-container mt-site-footer-bottom" ng-if="site.footer.bottomLinks.length">
         <a ng-repeat="item in site.footer.bottomLinks" ng-href="{{item.href}}" ng-attr-target="{{item.external ? '_blank' : undefined}}" ng-attr-rel="{{item.external ? 'noopener' : undefined}}">{{item.label | r | xlat}}</a>
     </div>
+    <!-- site.json footer.copyrightInside: the copyright line here instead of the gray bar under the
+         footer (index.html hides <copyright>). Hidden for UnBrandedSite users, as the bar is. -->
+    <div class="mt-container mt-site-footer-copyright" ng-if="site.footer.copyrightInside && !user.Permissions.contains('UnBrandedSite')">
+        <p>
+            <a href="https://thumbprint.com" target="_blank" rel="noopener">{{'Powered by' | xlat}} Thumbprint</a>
+            &middot; {{'Copyright' | xlat}} &copy; {{year}} Thumbprint. {{'All Rights Reserved' | xlat}}.
+        </p>
+    </div>
 </footer>

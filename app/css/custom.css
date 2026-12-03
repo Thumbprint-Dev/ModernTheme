@@ -8324,6 +8324,20 @@ input[datepicker-popup] {
     border-top: 1px solid rgba(255, 255, 255, 0.3);
     font-size: 13px;
 }
+/* footer.copyrightInside: the copyright line at the bottom of the footer, in place of the gray bar. */
+.mt-site-footer-copyright {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+.mt-site-footer-bottom + .mt-site-footer-copyright {
+    margin-top: 16px;
+}
+.mt-site-footer-copyright p {
+    margin: 0;
+    font-size: 13px;
+    color: #fff;
+}
 
 /* site.json nav.categoriesMenu */
 .mt-cat-nav-menu .fa { margin-left: 4px; }

@@ -1794,6 +1794,23 @@ Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
 Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
 above the total so the total stays level with the quantity box.
 
+### One footer: the copyright line inside it (site.json `footer.copyrightInside`)
+
+BSWH (2026-12-03): the whole footer is the purple block, the "Powered by" line moves into it and
+the gray bar's links go. `footer.copyrightInside: true` (real boolean; only when the site footer
+shows at all, so a site can't lose the line) renders the line at the bottom of `siteFooter.html`
+(year from `siteFooter.js`, hidden for UnBrandedSite as the bar is) and index.html's
+`<copyright>` drops out. The bar's FAQs / Terms of Use / Privacy Policy / Return Policy go with
+it; a site that wants them adds them to `footer.columns` (labels and hrefs are all site.json).
+
+BSWH's colors now follow the Illustrator file (brand CSS): the sign-up band is
+`linear-gradient(100deg, #8962AA 42%, #D0628C 100%)` and the footer a fixed-size Pink glow
+(`radial-gradient(450px 240px at 0% 100%, #CB628E, transparent)`) over Lavender #8962AA - a
+percentage-sized glow became a stripe down the left side on a phone. Sampled against the file:
+within a shade at every corner. The copyright line is right-aligned under the links: on the
+Pink corner white text was 4.1:1, on the Lavender 4.8:1. The file's Yellow sign-up title on
+Lavender is 2.6:1 (under AA); kept as designed and noted in the brand CSS.
+
 ### A minimum on any product, not just sized ones
 
 BSWH (2026-12-03): the 15W Wireless Charger has `Ordering / MinimumOrder = 25` and no sizes, and

@@ -191,7 +191,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// A site footer above the copyright bar: { logo, logoAlt, columns: [{ heading, links }],
 		// bottomLinks }. Built by footer() below. Nothing set: no site footer (the copyright bar
 		// stays either way).
-		footer: { logo: '', logoAlt: '', columns: [], bottomLinks: [] },
+		footer: { logo: '', logoAlt: '', columns: [], bottomLinks: [], copyrightInside: false },
 		// The category bar: homeLink (a "Home" item first, by its label), categoriesMenu (all
 		// top-level categories in one dropdown under this label, instead of one item each) and
 		// links ([{ label, href }] after the categories). Built by nav() below.
@@ -900,7 +900,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	}
 
 	function footer(value) {
-		var out = { logo: '', logoAlt: '', columns: [], bottomLinks: [] };
+		var out = { logo: '', logoAlt: '', columns: [], bottomLinks: [], copyrightInside: false };
 		if (value === undefined) return out;
 		if (!angular.isObject(value) || angular.isArray(value)) {
 			$log.warn('SiteConfig: footer must be an object, ignoring');
@@ -914,6 +914,12 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			if (links.length) out.columns.push({ heading: angular.isArray(col) ? '' : text(col.heading, 'footer.columns[' + i + '].heading'), links: links });
 		});
 		out.bottomLinks = linkList(value.bottomLinks, 'footer.bottomLinks');
+		// copyrightInside: the "Powered by Thumbprint / Copyright" line moves to the bottom of
+		// this footer and the gray copyright bar under it goes, with its links (BSWH, 2026-12-03).
+		// Only when this footer shows at all, so a site can't lose the line altogether.
+		if (value.copyrightInside !== undefined && typeof value.copyrightInside !== 'boolean')
+			$log.warn('SiteConfig: footer.copyrightInside must be true or false without quotes, ignoring -- ' + angular.toJson(value.copyrightInside));
+		out.copyrightInside = value.copyrightInside === true && !!(out.logo || out.columns.length || out.bottomLinks.length);
 		return out;
 	}
 

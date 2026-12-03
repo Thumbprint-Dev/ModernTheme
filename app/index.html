@@ -68,7 +68,7 @@
         <mt-cart-toast class="hidden-print"></mt-cart-toast>
         <section class="hidden-print">
             <mt-site-footer ng-if="user"></mt-site-footer>
-            <copyright ng-if="!user.Permissions.contains('UnBrandedSite')" />
+            <copyright ng-if="!user.Permissions.contains('UnBrandedSite') && !site.footer.copyrightInside" />
         </section>
     </section>
 </section>

@@ -117,3 +117,18 @@ test('wiring: a directive on the order panel, styles, template and script tags',
 	assert.deepEqual(template.productMessages.messages, []);
 	assert.equal(template.sizeGrid.enabled, false);
 });
+
+test('footer.copyrightInside: the copyright line moves into the footer and the gray bar goes', () => {
+	const links = [{ label: 'Home', href: 'catalog' }];
+	assert.equal(siteConfig({ footer: { columns: [links], copyrightInside: true } }).settings.footer.copyrightInside, true);
+	assert.equal(siteConfig({ footer: { columns: [links] } }).settings.footer.copyrightInside, false, 'off by default');
+	assert.equal(siteConfig({ footer: { copyrightInside: true } }).settings.footer.copyrightInside, false, 'no footer to put it in: the bar stays');
+	const quoted = siteConfig({ footer: { columns: [links], copyrightInside: 'true' } });
+	assert.equal(quoted.settings.footer.copyrightInside, false);
+	assert.ok(quoted.warnings.some((w) => /copyrightInside must be true or false/.test(w)));
+	assert.match(read('index.html'), /<copyright ng-if="!user\.Permissions\.contains\('UnBrandedSite'\) && !site\.footer\.copyrightInside" \/>/);
+	const partial = read('partials/controls/siteFooter.html');
+	assert.match(partial, /mt-site-footer-copyright" ng-if="site\.footer\.copyrightInside && !user\.Permissions\.contains\('UnBrandedSite'\)"/);
+	assert.match(read('js/directives/siteFooter.js'), /scope\.year = new Date\(\)\.getFullYear\(\);/);
+	assert.equal(JSON.parse(read('site.json')).footer.copyrightInside, false);
+});

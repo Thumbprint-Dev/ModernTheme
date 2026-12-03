@@ -64,7 +64,7 @@ test('a blank sections, footer and nav (as in the template) change nothing', () 
 	const { settings, warnings } = load({ home: { sections: [] }, footer: { logo: '', logoAlt: '', columns: [], bottomLinks: [] }, nav: { homeLink: '', categoriesMenu: '', links: [] } });
 	assert.deepEqual(warnings, []);
 	assert.deepEqual(settings.home.sections, []);
-	assert.deepEqual(settings.footer, { logo: '', logoAlt: '', columns: [], bottomLinks: [] });
+	assert.deepEqual(settings.footer, { logo: '', logoAlt: '', columns: [], bottomLinks: [], copyrightInside: false });
 	assert.deepEqual(settings.nav, { homeLink: '', categoriesMenu: '', links: [] });
 });
 

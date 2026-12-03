@@ -239,8 +239,10 @@ window.GUIDE = {
 			settings: [
 				{ key: 'logo, logoAlt', does: 'A logo on the left (a light one shows best on the dark footer) and its alt text', def: 'None' },
 				{ key: 'columns', does: 'Each column: `{ "heading": "", "links": [{ "label": "Home", "href": "catalog" }] }` (heading optional)', def: 'None' },
-				{ key: 'bottomLinks', does: 'One row of small links under the columns, e.g. Privacy Policy, Terms of Service, Contact Us', def: 'None' }
+				{ key: 'bottomLinks', does: 'One row of small links under the columns, e.g. Privacy Policy, Terms of Service, Contact Us', def: 'None' },
+				{ key: 'copyrightInside', does: '`true` moves the "Powered by Thumbprint \u00b7 Copyright" line into the bottom of this footer and removes the gray copyright bar under it, with its FAQs, Terms of Use, Privacy Policy and Return Policy links. Add any of those you still want to `columns`', def: 'false' }
 			],
+			tips: ['Every link\'s wording and address is yours: change a label or an `href` (a site page such as `catalog/bsw_apparel`, `faq`, `contactus`, `page/custom-requests`, or a full https:// link, which opens in a new tab).', 'The footer\'s colors come from the site\'s brand stylesheet (`--mt-site-footer-bg`).'],
 			shots: [],
 			snippets: [{ label: 'BSWH', code: `"footer": {
 	"logo": "css/images/bsw-logo.png",
@@ -250,7 +252,8 @@ window.GUIDE = {
 		{"heading": "", "links": [{"label": "Technology", "href": "catalog"}, {"label": "Bags", "href": "catalog"}, {"label": "Home & Office", "href": "catalog"}]},
 		{"heading": "", "links": [{"label": "Privacy Policy", "href": "https://thumbprint.com/privacy/"}, {"label": "Terms of Service", "href": "https://thumbprint.com/terms-of-use/"}, {"label": "Contact Us", "href": "contactus"}]}
 	],
-	"bottomLinks": []
+	"bottomLinks": [],
+	"copyrightInside": true
 },` }]
 		},
 		{
@@ -842,6 +845,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: 'site-footer', commit: '', text: '`footer.copyrightInside`: the "Powered by Thumbprint \u00b7 Copyright" line moves into the site footer and the gray copyright bar (with its FAQs, Terms, Privacy and Return Policy links) goes.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3d73d97c', text: 'Fix: the quick-add pop-up opens again on every product. The minimum change stopped it opening (an error while it set the starting quantity).' },
 		{ date: '2026-12-03', feature: '', commit: '5417b099', text: 'Cart and mini-cart: Remove takes the item out at once (no "Remove item?" pop-up) and the "Removed from cart" message offers Undo for 6 seconds. Clear Cart still asks first.' },
 		{ date: '2026-12-03', feature: '', commit: '4cd87e6f', text: 'Remove / Clear Cart dialog: no button looks pre-selected when it opens (focus starts on the dialog), so Cancel no longer shows a focus ring.' },
@@ -950,7 +954,8 @@ window.GUIDE = {
 			footer: { obj: {
 				logo: 'url', logoAlt: 'string',
 				columns: { array: { obj: { heading: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } } },
-				bottomLinks: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } }
+				bottomLinks: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } },
+				copyrightInside: 'bool'
 			} },
 			insights: { array: { obj: { id: 'string', label: 'string', url: { type: 'url', https: true }, groups: 'list', group: 'string', height: { type: 'number', min: 300, max: 3000 } } }, single: true },
 			pages: { array: { obj: { id: 'string', title: 'string', intro: 'string', url: { type: 'url', https: true }, height: { type: 'number', min: 300, max: 3000 }, allow: 'string', resizeScript: { type: 'url', https: true } } } },
@@ -1002,6 +1007,7 @@ window.GUIDE = {
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
 		'nav.links': 'Extra links after the categories, e.g. orders, custom requests, faq.',
 		'footer.columns': 'One entry per column of links.',
+		'footer.copyrightInside': 'The copyright line inside this footer, and no gray bar with its links under it.',
 		'login.createAccountUrl': 'Where "Need an account?" goes: the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page.',
 		'groupHomes[].groups': 'Four51 group names, one per line, exactly as in Company > Groups.',
 		'groupHomes[].hero': 'This group\'s home banner. A blank image gives the group the main banner.',
@@ -1042,6 +1048,7 @@ window.GUIDE = {
 	// What the theme does when a true/false setting is left out (siteConfigService.js).
 	boolDefaults: {
 		'hero.showButton': true, 'hero.showText': true,
+		'footer.copyrightInside': false,
 		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 		'address.showQuickAddress': true,
 		'home.sections[].showNames': true,
