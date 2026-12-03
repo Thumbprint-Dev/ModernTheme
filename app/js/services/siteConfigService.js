@@ -160,6 +160,11 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// { message, placement, products[], categories[] }. Built by priceNotes() below;
 		// PriceNotes (priceNoteService.js) picks the one that applies to a product.
 		priceNotes: [],
+		// Message bars on the product page, between the description and the options: a list of
+		// { message, linkText, linkUrl, style, products[], categories[] }. Built by
+		// productMessages() below; ProductMessages (productMessageService.js) picks the ones that
+		// apply to a product. Unlike price notes, every one that applies shows, stacked.
+		productMessages: [],
 		// Retail ("compare at") pricing and order savings. Built by comparePricing() below;
 		// ComparePricing (comparePricingService.js) does the math. Off unless enabled is true.
 		comparePricing: {
@@ -200,7 +205,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -263,6 +268,42 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			} else if (hasText || entry.linkUrl) {
 				$log.warn('SiteConfig: categoryMessages.' + interopID + ' link needs both linkText and a safe linkUrl, showing the message without it');
 			}
+			output.push(message);
+		});
+		return output;
+	}
+
+	// productMessages.messages: each needs a non-blank message; the link and style work as in
+	// categoryMessages. {link} in the message puts the link there (e.g. please use the
+	// "{link}" form.); without it the link goes at the end. products / categories narrow who sees
+	// it (a category covers its subcategories); neither: every product.
+	function productMessages(value) {
+		var output = [];
+		if (value === undefined) return output;
+		var list = angular.isObject(value) && !angular.isArray(value) ? value.messages : value;
+		if (!angular.isArray(list)) {
+			$log.warn('SiteConfig: productMessages.messages must be a list, ignoring');
+			return output;
+		}
+		angular.forEach(list, function(entry, i) {
+			if (!angular.isObject(entry) || !angular.isString(entry.message) || !entry.message.trim()) return;
+			// A malformed target list skips the message rather than widening it to every product.
+			if ((entry.products !== undefined && !angular.isArray(entry.products)) || (entry.categories !== undefined && !angular.isArray(entry.categories))) {
+				$log.warn('SiteConfig: productMessages.messages[' + i + '] products and categories must be lists, e.g. ["apparel"] - skipping this message');
+				return;
+			}
+			var message = categoryMessageList('productMessages.messages[' + i + ']', entry)[0];
+			if (!message) return;
+			var text = message.message, at = text.indexOf('{link}');
+			if (message.linkUrl && at !== -1) {
+				message.before = text.slice(0, at);
+				message.after = text.slice(at + '{link}'.length);
+			} else {
+				message.before = text.replace(/\{link\}/g, '') + (message.linkUrl ? ' ' : '');
+				message.after = '';
+			}
+			message.products = stringList(entry.products).map(function(id) { return id.toLowerCase(); });
+			message.categories = stringList(entry.categories);
 			output.push(message);
 		});
 		return output;
@@ -1089,6 +1130,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 		settings.categoryMessages = categoryMessages(data && data.categoryMessages);
 		settings.priceNotes = priceNotes(data && data.priceNotes);
+		settings.productMessages = productMessages(data && data.productMessages);
 		settings.comparePricing = comparePricing(data && data.comparePricing);
 		settings.groupHomes = groupHomes(data && data.groupHomes);
 		settings.categoryBanners = categoryBanners(data && data.categoryBanners, 'categoryBanners');

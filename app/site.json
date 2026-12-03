@@ -115,6 +115,14 @@
 		],
 		"notes": []
 	},
+	"productMessages": {
+		"_help": "Message bars on the product page, between the description and the options (size grid or dropdowns), e.g. pointing shoppers to a custom request form. Every message that applies shows, stacked in this order. message: plain text, required (a blank message is skipped). linkText + linkUrl: an optional link - a site page (e.g. page/custom-requests, faq, contactus), a full https:// URL (opens in a new tab), or mailto:. Put {link} in the message where the link goes, e.g. \"please use the “{link}” form.\"; without it the link goes at the end. style: \"tint\" (light wash of the accent colour; the default), \"solid\" (full accent colour with white text) or \"neutral\" (white box with a thin border). Who sees it: leave out products and categories and it shows on every product. categories: [\"category-interopid\"] limits it to products in those categories and every category under them (\"apparel\" covers its subcategories). products: [\"PRODUCT-SKU\"] limits it to those products, by InteropID or SKU. Keys starting with _ are ignored. Reload the page to see a change.",
+		"_example_messages": [
+			{"message": "If you have a logo specific to your location or department, please use the “{link}” form.", "linkText": "Custom Requests", "linkUrl": "page/custom-requests", "style": "solid"},
+			{"message": "Apparel ships in 2-3 weeks.", "categories": ["category-interopid"], "style": "tint"}
+		],
+		"messages": []
+	},
 	"comparePricing": {
 		"_help": "Retail (\"compare at\") pricing. Display only - the real Four51 price is always what's charged. enabled: true or false, without quotes - the master switch; false hides everything below. discountPercent: how far the real price is below retail, as a number from 0 to 90 (0: no site-wide percentage). retail = price / (1 - discountPercent / 100), rounded to the cent, so 15 shows $10.00 against a retail price of $11.76. showRetailPrice: true or false - the retail price struck through next to the real price (product cards, product page, price schedule, quick add, mini-cart, cart lines). showSaleLabel: true or false - saleLabel above the real price on the product page and quick add. showOrderSavings: true or false - savingsText under the totals in the cart, checkout, the cart's print view and the order confirmation page straight after ordering. Savings are each line's retail total minus its real total; shipping, tax and coupons aren't included. Past orders (Order History, the order print view) don't show it, because the figure isn't stored with the order and a later change here would otherwise change what they say. retailLabel (read by screen readers before the struck price), saleLabel, savingsText: wording; {amount} in savingsText becomes the amount. overrides: a different discountPercent for some products - each needs products: [\"PRODUCT-SKU\"] (InteropID or SKU) or categories: [\"category-interopid\"] (each category matched on its own). The most specific wins: a products override beats a categories override, which beats the site-wide discountPercent. 0 turns retail pricing off for those products. productSavings: a fixed per-unit dollar saving for specific products, as { \"PRODUCT-SKU\": 2.24 } (SKU or InteropID, capitals ignored). retail = price + the saving for one unit, + saving x quantity for a cart line or a fixed-quantity pack. A product listed here uses its dollar amount and ignores every percentage (discountPercent and overrides); products not listed keep the percentage rules. Keys starting with _ are ignored. Reload the page to see a change.",
 		"_example": {"enabled": true, "discountPercent": 15, "overrides": [{"discountPercent": 25, "categories": ["category-interopid"]}, {"discountPercent": 0, "products": ["PRODUCT-SKU"]}], "productSavings": {"PRODUCT-SKU": 2.24}},
@@ -141,6 +149,12 @@
 		"logoAlt": "",
 		"columns": [],
 		"bottomLinks": []
+	},
+	"sizeGrid": {
+		"_help": "On product pages, a quantity box for each size instead of the Size dropdown, for products whose only variant-defining spec is the size. enabled: true or false, without quotes. specName: that spec's name (blank: Size). minimumSpec: the name of a product static spec holding a minimum across all sizes, e.g. Minimum Order = 36 (blank: Minimum Order). Keep the price schedule's minimum and first price break at 1 - Four51 applies those to each size on its own.",
+		"enabled": false,
+		"specName": "Size",
+		"minimumSpec": "Minimum Order"
 	},
 	"punchout": {
 		"_help": "Wording for punchout users only (users in a group with the PunchoutUser permission, who come from their company's purchasing system). This doesn't switch punchout on or off - that's set up in Four51 (a punchout template on the buyer company and the PunchoutUser permission) - and the post-back address comes from the punchout session, not from here. submitLabel: the cart's button that sends the cart back (blank: \"Submit cart\"). helpText: the line under it (blank: \"This sends your cart back to your purchasing system, where you finish the order.\"). faq: true or false, without quotes - false hides the FAQ page's two punchout answers (\"How do I place my order?\" and \"How do I pay for my order?\").",

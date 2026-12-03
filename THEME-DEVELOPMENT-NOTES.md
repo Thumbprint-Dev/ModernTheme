@@ -1794,6 +1794,27 @@ Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
 Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
 above the total so the total stays level with the quantity box.
 
+### Product page messages (site.json `productMessages`)
+
+Asked on BSWH (2026-12-03): a bar under the description pointing to the custom requests form,
+controlled in site.json for the whole site or by category. `productMessages.messages` is a list
+of `{ message, linkText, linkUrl, style, products[], categories[] }`; parsing reuses
+`categoryMessageList()` (safe link, tint/solid/neutral). `{link}` in the message splits it into
+`before` / link / `after`, so the link can sit mid-sentence ("please use the "{link}" form.").
+
+- **Who sees it** (`productMessageService.js`): no products/categories = every product; products
+  by InteropID or SKU; categories cover their whole subtree, found in the nav tree (`scope.tree`)
+  and looked up through `CategoryProducts` per category (price notes match only the category
+  itself). A category message stays hidden until the tree and its lookups are in, then appears.
+  Every message that applies shows, stacked. They aren't hidden by HidePricing (they aren't
+  pricing).
+- **No PDT change.** `directives/productMessages.js` is a class directive on `mt-order-panel`
+  (the PDT's `<form>`), which prepends the bars inside the panel: under the description and its
+  divider, above the size grid or dropdowns. In the `:has()` quantity-beside-options layout it's
+  a full-width flex item before the options. Same markup and classes as the category page bars,
+  plus `.mt-product-message`, 496px wide like the grid; a mid-sentence link is `display: inline`
+  (bootstrap-451.css makes links inline-block).
+
 ### Size grid and minimums across sizes (site.json `sizeGrid`)
 
 Asked on BSWH (2026-12-03): apparel needs a quantity per size, with order minimums. Off unless

@@ -408,6 +408,34 @@ window.GUIDE = {
 },` }]
 		},
 		{
+			id: 'product-messages',
+			area: 'pricing',
+			title: 'Product page messages',
+			keys: ['productMessages'],
+			form: ['productMessages.messages'],
+			status: function(f) { var n = f.productMessages && Array.isArray(f.productMessages.messages) ? f.productMessages.messages.length : 0; return n ? n + (n === 1 ? ' message' : ' messages') : ''; },
+			added: '2026-12-03',
+			summary: 'A message bar on the product page, between the description and the options (size grid or dropdowns): e.g. pointing shoppers to a custom request form. For the whole site or by category.',
+			list: [
+				'`message`: plain text, required. Put `{link}` where the link goes, e.g. `please use the “{link}” form.`; without it the link goes at the end.',
+				'`linkText` + `linkUrl`: optional. A site page (`page/custom-requests`, `faq`, `contactus`), a full https:// link (opens in a new tab) or `mailto:`.',
+				'`style`: `"tint"` (light accent wash, the default), `"solid"` (accent color, white text) or `"neutral"` (white with a thin border), the same as category messages.',
+				'Who sees it: leave out `products` and `categories` for every product. `categories: ["bsw_apparel"]` covers the products in that category **and every category under it**. `products: ["PRODUCT-SKU"]` names products by InteropID or SKU.',
+				'Every message that applies shows, stacked in order. Unlike price notes, they show for users who can\'t see pricing too.'
+			],
+			shots: [],
+			tips: ['No PDT change: the theme puts the messages at the top of the product page\'s order panel.'],
+			snippets: [{ label: 'BSWH: custom requests, every product', code: `"productMessages": {
+	"messages": [
+		{"message": "If you have a logo specific to your location or department, or need any additional customization, please use the “{link}” form.", "linkText": "Custom Requests", "linkUrl": "page/custom-requests", "style": "solid", "categories": []}
+	]
+},` }, { label: 'Apparel only', code: `"productMessages": {
+	"messages": [
+		{"message": "Need a different logo? Use the {link}.", "linkText": "custom request form", "linkUrl": "page/custom-requests", "categories": ["bsw_apparel"]}
+	]
+},` }]
+		},
+		{
 			id: 'retail-pricing',
 			area: 'pricing',
 			title: 'Retail pricing and savings',
@@ -813,6 +841,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: 'product-messages', commit: '', text: 'Product page messages (`productMessages`): message bars between the description and the options, with an optional link (placed with `{link}`) and the category-message styles, for every product or by category (subcategories included).' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '4fdf1859', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3b71f59f', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
 		{ date: '2026-12-03', feature: '', commit: '4db8f3eb', text: 'Product page: Order Quantity sits beside the size (or other option) dropdowns instead of under them, on desktop and phones, so Add to Cart comes up a row. Products without options are unchanged.' },
@@ -922,6 +951,7 @@ window.GUIDE = {
 			groupHomes: { array: { obj: { groups: 'list', hero: hero, categories: 'list', categoryBanners: { map: banner } }, need: ['groups'] } },
 			categoryBanners: { map: banner },
 			categoryMessages: { map: { array: { obj: { message: 'string', linkText: 'string', linkUrl: 'url', style: { oneOf: ['tint', 'solid', 'neutral', ''] } }, need: ['message'] }, single: true } },
+			productMessages: { obj: { messages: { array: { obj: { message: 'string', linkText: 'string', linkUrl: 'url', style: { oneOf: ['tint', 'solid', 'neutral', ''] }, products: 'list', categories: 'list' }, need: ['message'] } } } },
 			priceNotes: { obj: { notes: { array: { obj: { message: 'string', placement: { oneOf: ['price', 'button', ''] }, products: 'list', categories: 'list', showInOrderSummary: 'bool' }, need: ['message'] } } } },
 			comparePricing: { obj: {
 				enabled: 'bool', discountPercent: { type: 'number', min: 0, max: 90 },
@@ -941,6 +971,10 @@ window.GUIDE = {
 		pages: 'One entry per page. An entry with a blank url stays hidden until its link is filled in.',
 		insights: 'One entry per dashboard, each with its own tab and address. An entry with a blank url stays hidden until its link is filled in.',
 		'categoryBanners{}': 'The category\'s InteropID, then its banner. Only that exact category shows it.',
+		'productMessages.messages': 'Each message: its wording, an optional link, its style and who sees it. Leave products and categories empty for every product.',
+		'productMessages.messages[].message': 'Put {link} where the link goes; without it the link goes at the end.',
+		'productMessages.messages[].categories': 'Optional. Category InteropIDs, one per line. Each covers its subcategories too.',
+		'productMessages.messages[].products': 'Optional. Product InteropIDs or SKUs, one per line.',
 		'priceNotes.notes': 'Each note: its message, where it shows, and who sees it. Leave products and categories empty for every product.',
 		'comparePricing.overrides': 'A different percentage for some products or categories. Each needs products or categories.',
 		'address.showQuickAddress': 'The Google address lookup on checkout\'s New Address form. Needs a Google Maps key for the site\'s domain, so leave it off until that\'s set up.',
@@ -1022,6 +1056,7 @@ window.GUIDE = {
 		'categoryBanners{}': { eyebrow: '', heading: '', subheading: '' },
 		'groupHomes[].categoryBanners{}': { image: '', showText: false },
 		'priceNotes.notes[]': { message: '', placement: 'price' },
+		'productMessages.messages[]': { message: '', linkText: '', linkUrl: '', style: 'tint', categories: [] },
 		'insights[]': { id: '', label: '', url: '', groups: [], height: 800 },
 		'pages[]': { id: '', title: '', intro: '', url: '', height: 800, allow: '', resizeScript: '' },
 		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },

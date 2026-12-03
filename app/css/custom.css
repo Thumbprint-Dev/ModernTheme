@@ -1209,6 +1209,23 @@ body {
     color: var(--mt-color-text-strong);
 }
 
+/* site.json productMessages - the same bars on the product page, at the top of the order panel
+   (directives/productMessages.js): under the description, above the options. As wide as the
+   size grid and the add button. */
+.mt-product-messages {
+    max-width: 496px;
+    margin: 0 0 20px;
+}
+
+.mt-product-messages .mt-category-message:first-child {
+    margin-top: 0;
+}
+
+/* bootstrap-451.css makes links inline-block, so a link mid-sentence couldn't wrap. */
+.mt-product-message p a {
+    display: inline;
+}
+
 .mt-breadcrumb {
     font-size: 12px;
     color: var(--mt-color-muted);
