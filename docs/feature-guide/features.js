@@ -842,8 +842,8 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: '', commit: '', text: 'Remove / Clear Cart dialog: no button looks pre-selected when it opens (focus starts on the dialog), so Cancel no longer shows a focus ring.' },
-		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'The "Minimum Order" spec works on any product, not just sized ones: the product page and quick-add pop-up start at the minimum and hold Add to Cart below it (cart included), a category card opens the pop-up instead of adding 1, and the cart holds checkout.' },
+		{ date: '2026-12-03', feature: '', commit: '4cd87e6f', text: 'Remove / Clear Cart dialog: no button looks pre-selected when it opens (focus starts on the dialog), so Cancel no longer shows a focus ring.' },
+		{ date: '2026-12-03', feature: 'size-grid', commit: '4cd87e6f', text: 'The "Minimum Order" spec works on any product, not just sized ones: the product page and quick-add pop-up start at the minimum and hold Add to Cart below it (cart included), a category card opens the pop-up instead of adding 1, and the cart holds checkout.' },
 		{ date: '2026-12-03', feature: 'product-messages', commit: '27c6cd94', text: 'A link on a solid message bar (product and category pages) goes lighter on hover instead of darker, so it stays readable on the accent color.' },
 		{ date: '2026-12-03', feature: 'product-messages', commit: '39f7ef1a', text: 'Product page messages (`productMessages`): message bars between the description and the options, with an optional link (placed with `{link}`) and the category-message styles, for every product or by category (subcategories included).' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '4fdf1859', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
