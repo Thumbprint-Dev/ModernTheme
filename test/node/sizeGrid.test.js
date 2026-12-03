@@ -246,3 +246,22 @@ test('any product can have a minimum: one add plus the cart has to reach it', ()
 	assert.match(wiring, /if \(hasVariantOrSpec\(fullProduct\) \|\| SizeGrid\.productMinimum\(fullProduct\) > 1\) \{\s*openQuickAddModal\(fullProduct\);/);
 	assert.match(read('partials/controls/quickAddModal.html'), /mt-order-minimum" ng-if="orderMinimum\(\)"/);
 });
+
+test('quick-add pop-up: a cached user answers at once, and the minimum default still works', () => {
+	let ctrl;
+	const four51 = { app: { controller: (n, deps) => { ctrl = deps[deps.length - 1]; } } };
+	new Function('four51', 'angular', read('js/controllers/quickAddModalCtrl.js'))(four51, angular);
+	const svc = service({ settings: ON });
+	const charger = { InteropID: 'BSW-57799-WHT', Type: 'Static', Specs: {},
+		StaticSpecGroups: { Ordering: { Specs: { MinimumOrder: { Name: 'MinimumOrder', Value: '25' } } } } };
+	const $scope = {};
+	const User = { get: (ok) => ok({ CurrentOrderID: 'O1' }) };   // synchronous, as with a cached user
+	const PDS = {
+		setNewLineItemScope: (s) => { s.LineItem.Specs = {}; s.LineItem.PriceSchedule = { DefaultQuantity: 0, PriceBreaks: [{ Quantity: 1, Price: 12 }] }; },
+		setProductViewScope: () => {}
+	};
+	const order = { LineItems: [{ Product: { InteropID: 'BSW-57799-WHT' }, Quantity: 1 }] };
+	assert.doesNotThrow(() => ctrl($scope, {}, {}, charger, order, PDS, {}, User, svc));
+	assert.equal($scope.LineItem.Quantity, 24, '25 minus the 1 already in the cart');
+	assert.equal($scope.modalLoading, false);
+});

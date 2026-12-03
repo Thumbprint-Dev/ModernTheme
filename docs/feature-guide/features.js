@@ -842,6 +842,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'Fix: the quick-add pop-up opens again on every product. The minimum change stopped it opening (an error while it set the starting quantity).' },
 		{ date: '2026-12-03', feature: '', commit: '5417b099', text: 'Cart and mini-cart: Remove takes the item out at once (no "Remove item?" pop-up) and the "Removed from cart" message offers Undo for 6 seconds. Clear Cart still asks first.' },
 		{ date: '2026-12-03', feature: '', commit: '4cd87e6f', text: 'Remove / Clear Cart dialog: no button looks pre-selected when it opens (focus starts on the dialog), so Cancel no longer shows a focus ring.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '4cd87e6f', text: 'The "Minimum Order" spec works on any product, not just sized ones: the product page and quick-add pop-up start at the minimum and hold Add to Cart below it (cart included), a category card opens the pop-up instead of adding 1, and the cart holds checkout.' },

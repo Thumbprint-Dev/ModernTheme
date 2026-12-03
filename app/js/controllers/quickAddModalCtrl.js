@@ -9,6 +9,15 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 	$scope.LineItem = { Product: product };
 	$scope.modalLoading = true;
 
+	// The product's "Minimum Order" (sizeGridService.js), as on the product page: this add plus
+	// what's in the cart has to reach it. Defined before User.get below: a cached user answers at
+	// once, inside this constructor, and the quantity default there calls it (BSWH 2026-12-03:
+	// defined later, it threw and every quick-add pop-up stopped opening).
+	$scope.orderMinimum = function () {
+		var li = $scope.LineItem;
+		return li && li.Product ? SizeGrid.minimumCheck(li.Product, $scope.currentOrder, li.Quantity) : null;
+	};
+
 	User.get(function (user) {
 		$scope.user = user;
 
@@ -78,12 +87,6 @@ function ($scope, $rootScope, $modalInstance, product, currentOrder, ProductDisp
 		var minimum = $scope.orderMinimum();
 		if (!missing && minimum && minimum.short) missing = MINIMUM_SHORT;
 		return missing;
-	};
-	// The product's "Minimum Order" (sizeGridService.js), as on the product page: this add plus
-	// what's in the cart has to reach it.
-	$scope.orderMinimum = function () {
-		var li = $scope.LineItem;
-		return li && li.Product ? SizeGrid.minimumCheck(li.Product, $scope.currentOrder, li.Quantity) : null;
 	};
 	$scope.selectionPrompt = function () {
 		var spec = $scope.missingSelection();

@@ -1806,7 +1806,11 @@ the cart reaches the minimum** (`minimumCheck` -> `{ minimum, inCart, needed, sh
   panel (same class directive as productMessages), and below it the button's existing
   `missingSelection()` / `selectionPrompt()` say "Minimum order: 25" or "Add at least 24" and stay
   off. `addToOrder()` checks it too.
-- **Quick-add pop-up**: the same default, line and button. A category card's one-click add (a
+- **Quick-add pop-up**: the same default, line and button. `$scope.orderMinimum` is defined
+  *before* `User.get`: a cached user answers synchronously inside the controller, and the first
+  deploy (4cd87e6f) defined it after, so the quantity default threw and **no** quick-add pop-up
+  opened on any product (BSWH, fixed the same day; sizeGrid.test.js builds the controller with
+  a synchronous User.get). A category card's one-click add (a
   plain product) opens the pop-up instead when the product has a minimum, rather than adding 1.
 - **Cart / checkout**: `shortfalls()` now covers every product with the spec (an order's line
   item product carries StaticSpecGroups, so no extra fetch); "across all sizes" only when the
