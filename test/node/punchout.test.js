@@ -355,3 +355,13 @@ test('the account menu calls the messages page "Messages", like the page itself'
 	assert.match(read('partials/messageListView.html'), /\{\{'Messages' \| r \| xlat\}\}/);
 	assert.doesNotMatch(read('partials/faqView.html'), />Notifications</);
 });
+
+test('Security and Conditions pages: current wording and Thumbprint\'s privacy policy', () => {
+	const read = (f) => fs.readFileSync(path.join(__dirname, '../../app/partials', f), 'utf8');
+	for (const f of ['Security/security-en-US.html', 'Security/security-es-MX.html', 'Conditions/conditions-en-US.html']) {
+		const html = read(f);
+		assert.match(html, /href="https:\/\/thumbprint\.com\/privacy\/"/, f);
+		assert.doesNotMatch(html, /sitecore\.com|CISP|Level 2/, f);
+	}
+	assert.match(read('Security/security-en-US.html'), /redirect="checkout"/);
+});

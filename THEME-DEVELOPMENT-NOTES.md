@@ -1830,6 +1830,17 @@ full-width group pushed Save onto its own line under Cancel (BSWH checkout, 2026
 .mt-checkout-shipto-toggle` right-aligns the buttons, Save last - checkout's shipping and billing
 forms and the Addresses page. Found by listing every stylesheet rule that matches the element.
 
+## The Security page's wording lives in the theme
+
+`/security` (checkout's "Concerned About Security?") is `partials/Security/security.html`, which
+loads `security-<culture>.html` (en-US, es-MX) - fixed text, the same on every site, nothing from
+Four51 or site.json. Rewritten 2026-12-03: it cited Visa's retired CISP program, a dated "Four51 is
+Level 2 PCI certified" claim and Sitecore's privacy policy. Now: HTTPS on every page, card payments
+processed in line with PCI DSS, and Thumbprint's privacy policy (https://thumbprint.com/privacy/),
+with a Back to checkout button; the Spanish version says the same in proper Spanish. The Conditions
+of Use page's privacy link points to Thumbprint's policy too. Keep these claims to what holds for
+every store.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
