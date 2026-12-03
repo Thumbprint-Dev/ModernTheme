@@ -208,3 +208,9 @@ test('a mosaic tile without a link does not look clickable', () => {
 	assert.match(css, /\.mt-mosaic-tile:not\(\[href\]\) \{ cursor: default; \}/);
 	assert.match(css, /\.mt-mosaic-tile\[href\]:hover img \{ transform: scale\(1\.04\); \}/, 'the zoom stays for linked tiles');
 });
+
+test('address forms keep Cancel and Save side by side', () => {
+	const css = read('css/custom.css');
+	assert.match(css, /\.mt-checkout-shipto-toggle \.btn-group \{[^}]*width: auto;/);
+	assert.match(css, /addressinput \.mt-checkout-shipto-toggle \{\s*justify-content: flex-end;/);
+});

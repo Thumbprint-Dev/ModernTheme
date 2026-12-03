@@ -4069,6 +4069,14 @@ body.mtv-modal-open {
 .mt-checkout-shipto-toggle .btn-group {
     display: flex;
     gap: 8px;
+    /* bootstrap-451.css makes every .btn-group width: 100%, which pushed the address form's Save
+       onto its own line under Cancel (BSWH checkout, 2026-12-03). */
+    width: auto;
+}
+/* The address forms (addressInput.html - checkout shipping and billing, the Addresses page): Cancel
+   and Save side by side on the right, Save last. */
+addressinput .mt-checkout-shipto-toggle {
+    justify-content: flex-end;
 }
 
 .mt-checkout-shipto-toggle .mt-header-btn.active {

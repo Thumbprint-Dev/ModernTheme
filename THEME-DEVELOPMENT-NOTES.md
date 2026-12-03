@@ -1821,6 +1821,15 @@ give their group the permission in Four51 to show it (BSWH's test account doesn'
 The menu's messages item (`ViewMessaging` permission) is labeled "Messages", matching the page
 (`messageListView.html`) - it used to say "Notifications"; the FAQ answer that mentions it too.
 
+### Address forms: Cancel and Save side by side
+
+`bootstrap-451.css` sets `.btn-group { width: 100% }` (and again under 767px). In
+`addressInput.html` the Delete/Cancel group sits in a wrapping flex row with Save, so the
+full-width group pushed Save onto its own line under Cancel (BSWH checkout, 2026-12-03).
+`.mt-checkout-shipto-toggle .btn-group` is `width: auto` now, and `addressinput
+.mt-checkout-shipto-toggle` right-aligns the buttons, Save last - checkout's shipping and billing
+forms and the Addresses page. Found by listing every stylesheet rule that matches the element.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
