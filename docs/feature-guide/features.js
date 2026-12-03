@@ -813,7 +813,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
+		{ date: '2026-12-03', feature: 'size-grid', commit: '4fdf1859', text: 'Size grid: with "Use cumulative quantity" on the price schedule, the total prices every size at the break the sizes reach together, and what\'s already in the cart counts toward the minimum. The minimum itself stays the "Minimum Order" spec: Four51 holds each size to the price schedule\'s minimum even when cumulative.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3b71f59f', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
 		{ date: '2026-12-03', feature: '', commit: '4db8f3eb', text: 'Product page: Order Quantity sits beside the size (or other option) dropdowns instead of under them, on desktop and phones, so Add to Cart comes up a row. Products without options are unchanged.' },
 		{ date: '2026-12-03', feature: '', commit: '73e426e8', text: 'Cart: the list and the order summary start on the same line, Item ID and Variant ID each get a line, and Quantity and Total are labeled columns with the quantity box and line total level. Unit price sits under the total.' },
