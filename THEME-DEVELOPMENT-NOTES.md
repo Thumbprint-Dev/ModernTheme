@@ -1803,13 +1803,15 @@ shows at all, so a site can't lose the line) renders the line at the bottom of `
 `<copyright>` drops out. The bar's FAQs / Terms of Use / Privacy Policy / Return Policy go with
 it; a site that wants them adds them to `footer.columns` (labels and hrefs are all site.json).
 
-BSWH's colors now follow the Illustrator file (brand CSS): the sign-up band is
-`linear-gradient(100deg, #8962AA 42%, #D0628C 100%)` and the footer a fixed-size Pink glow
-(`radial-gradient(450px 240px at 0% 100%, #CB628E, transparent)`) over Lavender #8962AA - a
-percentage-sized glow became a stripe down the left side on a phone. Sampled against the file:
-within a shade at every corner. The copyright line is right-aligned under the links: on the
-Pink corner white text was 4.1:1, on the Lavender 4.8:1. The file's Yellow sign-up title on
-Lavender is 2.6:1 (under AA); kept as designed and noted in the brand CSS.
+BSWH's colors now follow the Illustrator file (brand CSS), in the brand guidelines' own values:
+the file renders BSW Purple and BSW Red as #8962AA / #D0628C (CMYK converted to screen); the
+guidelines give #8F659C / #D5647A and forbid off-palette colors (p. 26). The sign-up band is
+`linear-gradient(100deg, Purple 42%, Red 100%)` and the footer a fixed-size Red glow
+(`radial-gradient(450px 240px at 0% 100%, Red, transparent)`) over Purple - a percentage-sized
+glow became a stripe down the left side on a phone. The copyright line is right-aligned under
+the links, on Purple (white 4.7:1; the Red corner would be ~3.5:1). The sign-up title is white
+with a Yellow swoosh, not the file's Yellow title: the guidelines say no BSW Yellow headlines,
+and white or Dark Gray for headlines on a color background (p. 26).
 
 ### A minimum on any product, not just sized ones
 
