@@ -2013,6 +2013,16 @@ From the Illustrator mockup, all in `css/brand-bswh.css` (BSWH-Punchout `app/css
 - Contrast held to AA: titles are 24px (large text) so Purple passes on Peach, and the email
   placeholder is #6D6E71 rather than the mockup's pale gray.
 
+### BSWH: Size Chart buttons (brand CSS, 2026-12-03)
+
+Each apparel description links its size chart through a picture of a navy button
+(`admi-sizechart-button.png`, alt "Size Chart", borrowed from another store). The brand stylesheet
+hides the picture and styles the link itself as a Dark Purple button with "Size chart" as
+`::after` text (`a:has(> img[alt="Size Chart" i])`, or the file name), hover #4C1F65. Every
+product matches with no description edits, and each link still opens its own chart. Browsers
+without `:has()` keep the picture. A new product only needs the same picture link in its
+description.
+
 ## Accessibility fixes from the BSWH fork (every site)
 
 - **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without
