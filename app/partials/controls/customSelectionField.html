@@ -1,4 +1,4 @@
-<div class="view-form-icon" ng-class="{'view-form-icon-input-group':((customfield.Prefix && !hideprefix) || (customfield.Suffix && !hidesuffix))}">
+<div class="view-form-icon" ng-if="!grid()" ng-class="{'view-form-icon-input-group':((customfield.Prefix && !hideprefix) || (customfield.Suffix && !hidesuffix))}">
     <div>
         <label ng-class="{required: customfield.Required}">{{customfield.Label || customfield.Name | r}}</label>
         <div ng-class="{'input-group':((customfield.Prefix && !hideprefix) || (customfield.Suffix && !hidesuffix))}">
@@ -11,3 +11,25 @@
         <i class="fa fa-edit"></i>
     </div>
 </div>
+<!-- Size grid (sizeGridService.js, site.json sizeGrid): a quantity box per size in place of the
+     dropdown. Each box's own message (out of stock, only N left) sits under it; the total and the
+     minimum read out below. -->
+<fieldset class="mt-size-grid" ng-if="grid()">
+    <legend class="mt-size-grid-legend">
+        <span>{{'Quantity by' | r | xlat}} {{(customfield.Label || customfield.Name) | r | lowercase}}</span>
+        <span class="mt-size-grid-min" ng-if="grid().minimum">{{'Minimum' | r | xlat}} {{grid().minimum}}</span>
+    </legend>
+    <div class="mt-size-grid-cells">
+        <label class="mt-size-cell" ng-repeat="row in grid().rows" ng-class="{'mt-size-cell--out': row.out, 'mt-size-cell--error': row.error, 'mt-size-cell--filled': row.Quantity && !row.error}">
+            <span class="mt-size-cell-name">{{row.option.Value}}</span>
+            <input class="form-control mt-size-cell-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"
+                   placeholder="0" ng-model="row.Quantity" ng-change="grid().refresh()" ng-disabled="row.out || !grid().ready"
+                   aria-describedby="mt-size-grid-status" />
+            <span class="mt-size-cell-note" ng-if="row.out">{{'Out of stock' | r | xlat}}</span>
+            <span class="mt-size-cell-note" ng-if="!row.out && row.error">{{row.error | r | xlat}}</span>
+            <span class="mt-size-cell-note mt-size-cell-note--muted" ng-if="!row.out && !row.error && row.fewLeft">{{row.available}} {{'left' | r | xlat}}</span>
+        </label>
+    </div>
+    <p class="mt-size-grid-status" id="mt-size-grid-status" aria-live="polite" ng-class="{'mt-size-grid-status--short': grid().total && grid().minimum && grid().total < grid().minimum}">{{grid().status | r | xlat}}</p>
+    <p class="mt-size-grid-status mt-size-grid-status--note" ng-if="grid().perSizeMin">{{'Each size you order needs at least' | r | xlat}} {{grid().perSizeMin}}.</p>
+</fieldset>

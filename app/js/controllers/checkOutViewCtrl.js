@@ -1,6 +1,17 @@
-four51.app.controller('CheckOutViewCtrl', ['$scope', '$routeParams', '$location', '$route', '$filter', '$rootScope', '$451', 'User', 'Order', 'OrderConfig', 'AddressList', 'GoogleAnalytics',
-function ($scope, $routeParams, $location, $route, $filter, $rootScope, $451, User, Order, OrderConfig, AddressList, GoogleAnalytics) {
+four51.app.controller('CheckOutViewCtrl', ['$scope', '$routeParams', '$location', '$route', '$filter', '$rootScope', '$451', 'User', 'Order', 'OrderConfig', 'AddressList', 'GoogleAnalytics', 'SizeGrid',
+function ($scope, $routeParams, $location, $route, $filter, $rootScope, $451, User, Order, OrderConfig, AddressList, GoogleAnalytics, SizeGrid) {
 	$scope.errorSection = 'open';
+
+	// site.json sizeGrid: an order with a product under its size minimum goes back to the cart,
+	// which says what's short (the mini-cart's Checkout link comes straight here).
+	var sizeMinimumMet = true;
+	$scope.$watch(function() { return SizeGrid.quantityKey($scope.currentOrder); }, function(key) {
+		if (!key) return;
+		SizeGrid.shortfalls($scope.currentOrder).then(function(list) {
+			sizeMinimumMet = !list.length;
+			if (!sizeMinimumMet && !$routeParams.id) $location.path('cart');
+		});
+	});
 
 	// Same shadowing hazard as cartCtrl.js: saveChanges() below assigns currentOrder on this
 	// scope, so a mini-cart removal made mid-checkout never reached it, and submitting sent the
@@ -137,6 +148,7 @@ function ($scope, $routeParams, $location, $route, $filter, $rootScope, $451, Us
     };
 
 	$scope.submitOrder = function() {
+		if (!sizeMinimumMet && !$routeParams.id) { $location.path('cart'); return; }
 		$scope.submitAttempted = true;
 		if ($scope.cart_order.$invalid || $scope.cart_shipping.$invalid || $scope.cart_billing.$invalid || ($scope.cart_billaddress && $scope.cart_billaddress.$invalid)) {
 			// Lists what's missing in a modal (checkOutView.html) - the bottom-bar badge it

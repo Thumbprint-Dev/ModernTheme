@@ -455,6 +455,37 @@ window.GUIDE = {
 			]
 		},
 		{
+			id: 'size-grid',
+			area: 'pricing',
+			title: 'Size grid and order minimums',
+			keys: ['sizeGrid'],
+			form: ['sizeGrid'],
+			status: function(f) { var g = f.sizeGrid || {}; return g.enabled ? 'On' + (g.specName && g.specName.toLowerCase() != 'size' ? ' (' + g.specName + ')' : '') : ''; },
+			added: '2026-12-03',
+			summary: 'Products sold by size (apparel) get a quantity box for each size instead of the Size dropdown, and one **Add to Cart** puts every size in the cart as its own line. An optional minimum covers the total across sizes: a 36-piece minimum takes any mix, like 12 S + 14 M + 10 L.',
+			settings: [
+				{ key: 'enabled', does: 'Turns the grid on for the site', def: 'false' },
+				{ key: 'specName', does: 'The variant-defining spec the grid is built from, matched on its name or label (capitals and spaces don\'t matter)', def: '"Size"' },
+				{ key: 'minimumSpec', does: 'The name of the product static spec that holds the minimum', def: '"Minimum Order"' }
+			],
+			listTitle: 'Set up in Four51, not site.json',
+			list: [
+				'**The minimum:** a static spec named **Minimum Order** on the product (any spec group), with a whole number such as `36`. No spec, or 1, means no minimum. Untick "Visible to customer" if it shouldn\'t also show in the spec table; the grid states it either way.',
+				'**The price schedule stays at a Minimum Quantity of 1, with its first price break at 1.** Four51 applies both to each size\'s line on its own, so 36 there means 36 of every size, and a size under the first break can\'t be added at all. Price breaks are also per size, not per total.',
+				'Only products whose one variant-defining spec is the size get the grid. With color and size both defining variants, the dropdowns stay.'
+			],
+			tips: [
+				'Sizes with none in stock are grayed out. When the product displays inventory, sizes with 10 or fewer show "5 left", and a box asking for more than that is flagged.',
+				'The add button says what\'s missing: **Enter quantities**, **Add 3 more**, or **Check the quantities**. Once it\'s right it reads **Add To Cart · $900.00**, and the grid empties after the add.',
+				'The cart checks again: if sizes are lowered or removed below the minimum, the product says how many more and **Proceed to Checkout** (or **Submit cart**) stays off. Checkout sends such an order back to the cart, so the mini-cart\'s Checkout link can\'t skip it.',
+				'A price schedule with set amounts (restricted quantity) keeps the dropdown.'
+			],
+			shots: [],
+			snippets: [{ label: 'BSWH apparel', code: `"sizeGrid": {
+	"enabled": true
+},` }]
+		},
+		{
 			id: 'shipping',
 			area: 'checkout',
 			title: 'Shipping methods at checkout',
@@ -781,6 +812,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
 		{ date: '2026-12-03', feature: '', commit: '4db8f3eb', text: 'Product page: Order Quantity sits beside the size (or other option) dropdowns instead of under them, on desktop and phones, so Add to Cart comes up a row. Products without options are unchanged.' },
 		{ date: '2026-12-03', feature: '', commit: '73e426e8', text: 'Cart: the list and the order summary start on the same line, Item ID and Variant ID each get a line, and Quantity and Total are labeled columns with the quantity box and line total level. Unit price sits under the total.' },
 		{ date: '2026-12-03', feature: '', commit: 'c86f57e6', text: 'Security, Conditions of Use and FAQ: a long link inside a sentence wraps with the text on phones instead of jumping to its own lines.' },
@@ -859,6 +891,7 @@ window.GUIDE = {
 			login: { obj: { createAccountUrl: 'url' } },
 			theme: { obj: { accent: 'color', accentDark: 'color', fontFamily: 'string', fontUrl: 'url', stylesheet: 'url' } },
 			punchout: { obj: { submitLabel: 'string', helpText: 'string', faq: 'bool' } },
+			sizeGrid: { obj: { enabled: 'bool', specName: 'string', minimumSpec: 'string' } },
 			hero: hero,
 			home: { obj: {
 				categoriesHeading: 'string', showCategoryNames: 'bool',
@@ -913,6 +946,9 @@ window.GUIDE = {
 		'punchout.submitLabel': 'The cart button punchout users press to send the cart back. Blank: Submit cart.',
 		'punchout.helpText': 'The line under that button. Blank uses the theme\'s wording.',
 		'punchout.faq': 'Off hides the FAQ page\'s two punchout answers.',
+		'sizeGrid.enabled': 'A quantity box per size instead of the Size dropdown, on products sold by size.',
+		'sizeGrid.specName': 'The size spec\'s name in Four51. Blank: Size.',
+		'sizeGrid.minimumSpec': 'The product static spec holding the minimum across sizes. Blank: Minimum Order.',
 
 		'home.sections': 'The home page, top to bottom. Leave it empty for the standard home page.',
 		'home.sections[].type': 'hero, featuredCarousel, promoBanner, categoryMosaic, signup or categoryRow.',
@@ -968,6 +1004,7 @@ window.GUIDE = {
 		'address.showQuickAddress': true,
 		'home.sections[].showNames': true,
 		'punchout.faq': true,
+		'sizeGrid.enabled': false,
 		'comparePricing.enabled': false, 'comparePricing.showRetailPrice': true, 'comparePricing.showSaleLabel': true, 'comparePricing.showOrderSavings': true,
 		'priceNotes.notes[].showInOrderSummary': false,
 		'groupHomes[].hero.showText': true, 'groupHomes[].hero.showButton': true,

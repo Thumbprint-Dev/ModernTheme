@@ -119,6 +119,15 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// here: it follows the PunchoutUser permission and the Four51 punchout session cookie.
 		// Blank keeps the theme's wording ("Submit cart" and its help line); faq false hides
 		// the two punchout answers on the FAQ page.
+		// Size grid on the product page (sizeGridService.js): a product whose only
+		// variant-defining spec is named specName gets a quantity box per size instead of the
+		// dropdown. A static spec named minimumSpec (e.g. "Minimum Order" = 12) sets a minimum
+		// across all sizes, checked on the product page, in the cart and at checkout.
+		sizeGrid: {
+			enabled: false,
+			specName: 'Size',
+			minimumSpec: 'Minimum Order'
+		},
 		punchout: {
 			submitLabel: '',
 			helpText: '',

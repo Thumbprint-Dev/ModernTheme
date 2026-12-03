@@ -50,6 +50,12 @@
                                     <span class="mt-pdt-sku" ng-if="item.Variant.ExternalID">{{'Variant ID' | r | xlat}}: {{item.Variant.ExternalID}}</span>
                                 </div>
 
+                                <!-- site.json sizeGrid: this product's sizes don't reach its minimum yet. -->
+                                <p class="mt-size-min-note" ng-if="sizeShortfallFor(item)" role="status">
+                                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                    <span>{{'This item has a minimum of' | r | xlat}} {{sizeShortfallFor(item).minimum}} {{'across all sizes' | r | xlat}}. {{'Add' | r | xlat}} {{sizeShortfallFor(item).short}} {{'more to check out.' | r | xlat}}</span>
+                                </p>
+
                                 <div class="mt-cart-item-fields" ng-if="(user.Permissions.contains('DateNeededRequired') || user.Permissions.contains('DateNeededOptional')) || user.Permissions.contains('CostCenterPerLine')">
                                     <div class="mt-field" ng-if="user.Permissions.contains('DateNeededRequired') || user.Permissions.contains('DateNeededOptional')">
                                         <label ng-class="{required: user.Permissions.contains('DateNeededRequired')}">{{'Date' | r | xlat}}</label>
@@ -169,7 +175,7 @@
                             <p>{{note.message}}</p>
                         </div>
 
-                        <button type="button" class="mt-btn-accent mt-cart-checkout-btn" ng-if="!PunchoutUser" ng-click="checkOut()" ng-disabled="cart.$invalid || kitValidation">
+                        <button type="button" class="mt-btn-accent mt-cart-checkout-btn" ng-if="!PunchoutUser" ng-click="checkOut()" ng-disabled="cart.$invalid || kitValidation || sizeMinimumShort()" aria-describedby="mt-size-min-help">
                             <i ng-show="cart.$invalid || kitValidation" class="fa fa-warning"></i>
                             {{'Proceed to Checkout' | r | xlat}}
                         </button>
@@ -177,11 +183,12 @@
                         <!-- Punchout: the cart goes back to the buyer's procurement system, which handles
                              shipping, payment and approval. CartViewCtrl.submitPunchoutOrder saves the order,
                              marks it as a punchout order and posts #punchoutForm below. -->
-                        <button type="button" class="mt-btn-accent mt-cart-checkout-btn" ng-if="PunchoutUser" ng-click="submitPunchoutOrder()" ng-disabled="cart.$invalid || kitValidation || submitClicked" aria-describedby="mt-punchout-help">
+                        <button type="button" class="mt-btn-accent mt-cart-checkout-btn" ng-if="PunchoutUser" ng-click="submitPunchoutOrder()" ng-disabled="cart.$invalid || kitValidation || submitClicked || sizeMinimumShort()" aria-describedby="mt-punchout-help mt-size-min-help">
                             <i ng-show="(cart.$invalid || kitValidation) && !submitClicked" class="fa fa-warning" aria-hidden="true"></i>
                             <span ng-if="!submitClicked">{{(site.punchout.submitLabel || 'Submit cart') | r | xlat}}</span>
                             <span ng-if="submitClicked">{{'Sending your cart…' | r | xlat}}</span>
                         </button>
+                        <p id="mt-size-min-help" class="mt-pdp-meta mt-size-min-help" ng-if="sizeMinimumShort()">{{'An item in your cart is under its minimum. Add more sizes to continue.' | r | xlat}}</p>
                         <p id="mt-punchout-help" class="mt-pdp-meta mt-punchout-help" ng-if="PunchoutUser">{{(site.punchout.helpText || 'This sends your cart back to your purchasing system, where you finish the order.') | r | xlat}}</p>
 
                         <button type="button" neworder ng-if="user.Permissions.contains('MultipleShoppingCart') && currentOrder && !PunchoutUser" class="mt-header-btn mt-cart-neworder-btn" ng-click="newOrderLoadingIndicator = true;startNewOrder()">

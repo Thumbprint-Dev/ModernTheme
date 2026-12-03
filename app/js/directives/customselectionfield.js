@@ -1,4 +1,4 @@
-four51.app.directive('customselectionfield', ['$451', function($451) {
+four51.app.directive('customselectionfield', ['$451', 'SizeGrid', function($451, SizeGrid) {
 	var obj = {
 		scope: {
 			customfield : '=',
@@ -10,6 +10,18 @@ four51.app.directive('customselectionfield', ['$451', function($451) {
 		transclude: true,
 		templateUrl: 'partials/controls/customSelectionField.html',
 		link: function(scope, element, attr) {
+			// Size grid (sizeGridService.js): on a product page that has one for this spec, a
+			// quantity box per size takes the dropdown's place. The order panel around it gets
+			// mt-order-panel--grid, which hides the PDT's single quantity box.
+			scope.grid = function() { return SizeGrid.gridFor(scope.customfield); };
+			scope.$watch(scope.grid, function(grid) {
+				for (var node = element[0].parentNode; node && node.nodeType === 1; node = node.parentNode) {
+					if (/(^|\s)mt-order-panel(\s|$)/.test(node.className)) {
+						angular.element(node).toggleClass('mt-order-panel--grid', !!grid);
+						break;
+					}
+				}
+			});
 			scope.changed = function() {
 				//reset values
 				scope.customfield.isOtherSelected = false;

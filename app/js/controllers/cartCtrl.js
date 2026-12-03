@@ -1,5 +1,5 @@
-four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', '$sce', '$window', 'Order', 'OrderConfig', 'User', 'ConfirmModal', 'Punchout',
-function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $window, Order, OrderConfig, User, ConfirmModal, Punchout) {
+four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', '$sce', '$window', 'Order', 'OrderConfig', 'User', 'ConfirmModal', 'Punchout', 'SizeGrid',
+function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $window, Order, OrderConfig, User, ConfirmModal, Punchout, SizeGrid) {
 	$scope.isEditforApproval = $routeParams.id != null && $scope.user.Permissions.contains('EditApprovalOrder');
 	if ($scope.isEditforApproval) {
 		Order.get($routeParams.id, function(order) {
@@ -179,7 +179,33 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 		}, angular.noop);
 	}
 
+	// site.json sizeGrid: a product whose sizes have to add up to a minimum ("Minimum Order"
+	// static spec). Checked again whenever a quantity or line changes; until each one is met the
+	// cart says how many more on that product and checkout (or Submit cart) stays off.
+	$scope.sizeShortfalls = [];
+	var shortfallCheck = 0;
+	$scope.$watch(function() { return SizeGrid.quantityKey($scope.currentOrder); }, function() {
+		var check = ++shortfallCheck;
+		SizeGrid.shortfalls($scope.currentOrder).then(function(list) {
+			if (check === shortfallCheck) $scope.sizeShortfalls = list;
+		});
+	});
+	// The note goes on the product's first line. Matched by product, not by line object: a save
+	// replaces the order's line objects without changing any quantity, so no new check runs.
+	$scope.sizeShortfallFor = function(item) {
+		if (!item || !item.Product || !$scope.currentOrder) return null;
+		var id = item.Product.InteropID, found = null, first = null;
+		angular.forEach($scope.sizeShortfalls, function(s) { if (!found && s.product.InteropID == id) found = s; });
+		if (!found) return null;
+		angular.forEach($scope.currentOrder.LineItems, function(li) {
+			if (!first && li.Product && li.Product.InteropID == id && !li.IsKitChild) first = li;
+		});
+		return first === item ? found : null;
+	};
+	$scope.sizeMinimumShort = function() { return $scope.sizeShortfalls.length > 0; };
+
 	$scope.checkOut = function() {
+		if ($scope.sizeMinimumShort()) return;
 		$scope.displayLoadingIndicator = true;
 		if (!$scope.isEditforApproval)
 			OrderConfig.address($scope.currentOrder, $scope.user);
@@ -207,7 +233,7 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 		$scope.punchouturl = $sce.trustAsResourceUrl(punchoutSession.PunchOutPostURL);
 	}
 	$scope.submitPunchoutOrder = function() {
-		if ($scope.submitClicked) return;
+		if ($scope.submitClicked || $scope.sizeMinimumShort()) return;
 		if (!$scope.punchouturl) {
 			$scope.errorMessage = Punchout.sessionEndedMessage;
 			return;

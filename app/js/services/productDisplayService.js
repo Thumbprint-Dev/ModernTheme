@@ -129,6 +129,21 @@ four51.app.factory('ProductDisplayService', ['$sce', '$451', 'Variant', 'Product
 			//console.log("set add to order errors")
 			var newErrorList = [];
 
+			// Size grid (sizeGridService.js): its own check stands in for the single quantity and
+			// the size choice; any other required spec still counts.
+			if(scope.sizeGrid){
+				scope.sizeGrid.refresh();
+				if (scope.sizeGrid.prompt) newErrorList.push(scope.sizeGrid.prompt);
+				// The add button's total (PDT) reads LineItem.LineTotal.
+				if (scope.LineItem.LineTotal !== scope.sizeGrid.amount) scope.LineItem.LineTotal = scope.sizeGrid.amount;
+				angular.forEach(scope.LineItem.Specs, function(s){
+					if(s.Required && !s.Value && s !== scope.sizeGrid.spec)
+						newErrorList.push(s.Name + " is a required field");
+				});
+				scope.lineItemErrors = newErrorList;
+				return;
+			}
+
 			if(scope.allowAddFromVariantList){
 				var haveQty = false;
 				var haveQtyError = false;

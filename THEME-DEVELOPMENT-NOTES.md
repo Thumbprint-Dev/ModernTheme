@@ -1794,6 +1794,56 @@ Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
 Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
 above the total so the total stays level with the quantity box.
 
+### Size grid and minimums across sizes (site.json `sizeGrid`)
+
+Asked on BSWH (2026-12-03): apparel needs a quantity per size, with order minimums. Off unless
+`"sizeGrid": { "enabled": true }`.
+
+**What decides it.** `SizeGrid.gridSpec()` (`js/services/sizeGridService.js`): a Static product
+whose only `DefinesVariant` spec is a Selection named like `sizeGrid.specName` ("Size"). With
+color and size both defining variants the dropdowns stay (stock depends on the pair). A
+restricted-quantity price schedule also keeps the dropdown.
+
+**The minimum is a total across sizes.** Each size is its own line item, and Four51's
+price-schedule MinQuantity and price breaks apply per line. So the minimum lives in a product
+static spec named like `sizeGrid.minimumSpec` ("Minimum Order", any group, a whole number above
+1), and the theme checks it. The price schedule must stay at MinQuantity 1 with its first break at
+1. On 2026-12-03 BSWH's "Default - Standard Orders" schedule was set to MinQuantity 36 with its
+only break at 36; that means 36 of *each* size, and the grid flags any size under 36 ("At least
+36") because Four51 would refuse the line.
+
+**No PDT change.** The grid is drawn by `customSelectionField.html` in place of the dropdown when
+`SizeGrid.gridFor(customfield)` returns the grid the product page registered (by spec ID;
+released on the page's `$destroy`). `customselectionfield.js` puts `mt-order-panel--grid` on the
+PDT's form, which hides the single quantity box and its stock/min/max lines. The add button's
+existing `missingSelection()` / `selectionPrompt()` / `outOfInventory()` read the grid in grid
+mode, so it says "Enter quantities", "Add 3 more", "Check the quantities" or "Out of Stock".
+`setAddToOrderErrors()` refreshes the grid and sets `LineItem.LineTotal` to the grid's amount, so
+the button reads "Add To Cart · $300.00". A watch in `productCtrl.js` re-runs it as boxes change.
+
+**Adding.** `grid.lineItems()` makes one line per size with a quantity: a copy of the page's
+specs with the size filled in (anything else in the spec form comes along), the size's variant
+(`Variant.get` by option, once per product per visit; none: the size alone, as a dropdown add),
+and its price schedule. They go through `addOrMergeLineItem()`, so a size already in the cart
+merges. The grid empties after a successful add.
+
+**Stock.** Tracked per size when the product is `IsVariantLevelInventory` with inventory on and
+no overselling; a size at 0 is grayed out, and a box over the available count is flagged. "N
+left" shows for 10 or fewer when the product displays inventory.
+
+**Cart and checkout.** `SizeGrid.shortfalls(order)` adds up each product's lines. An order's line
+item product has StaticSpecGroups but no Specs, so the product is fetched once per visit (a plain
+`$resource`, not `Product.get`, whose variant cache belongs to the product page). `cartCtrl.js`
+re-checks on every quantity/line change (`quantityKey`). The note goes on the product's first line,
+matched by product rather than line object: a save replaces the line objects without changing the
+key. Proceed to Checkout and Submit cart stay off. `checkOutViewCtrl.js` sends an order that's
+short back to the cart (the mini-cart's Checkout link goes straight to checkout). The approver
+edit (`checkout/:id`) is left alone.
+
+Previewed on BSWH with a stand-in 12 minimum (`preview-server.mjs` `productMinimum`), with a real
+add of 4 S + 5 M + 3 L (three lines, the right variants, $300). Then: the cart at 9 of 12, the
+checkout bounce, at 12 again, and phone width. The test lines were cleared afterwards.
+
 ### Product page: quantity beside the options
 
 Asked on BSWH (2026-12-03): Size and Order Quantity stacked, pushing the add button down a row.

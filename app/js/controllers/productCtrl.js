@@ -1,5 +1,5 @@
-four51.app.controller('ProductCtrl', ['$scope', '$rootScope', '$routeParams', '$route', '$location', '$451', 'Product', 'ProductDisplayService', 'Order', 'Variant', 'User', 'AppConst', 'ComingSoon', 'PriceNotes', 'CategoryPath',
-function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, ProductDisplayService, Order, Variant, User, AppConst, ComingSoon, PriceNotes, CategoryPath) {
+four51.app.controller('ProductCtrl', ['$scope', '$rootScope', '$routeParams', '$route', '$location', '$451', 'Product', 'ProductDisplayService', 'Order', 'Variant', 'User', 'AppConst', 'ComingSoon', 'PriceNotes', 'CategoryPath', 'SizeGrid',
+function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, ProductDisplayService, Order, Variant, User, AppConst, ComingSoon, PriceNotes, CategoryPath, SizeGrid) {
     $scope.isEditforApproval = $routeParams.orderID && $scope.user.Permissions.contains('EditApprovalOrder');
     if ($scope.isEditforApproval) {
         Order.get($routeParams.orderID, function(order) {
@@ -60,6 +60,8 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 	// A product with a size or colour to choose: Add To Cart stays off, saying what's missing,
 	// until it's chosen (the PDT and the quick-add pop-up). Returns that spec, or null.
 	$scope.missingSelection = function(){
+		// Size grid: blocked until the quantities are right; its prompt says what's needed.
+		if ($scope.sizeGrid) return $scope.sizeGrid.prompt && !$scope.sizeGrid.allOut ? $scope.sizeGrid.spec : null;
 		var li = $scope.LineItem, missing = null;
 		if (!li || !li.Specs || $scope.allowAddFromVariantList) return null;
 		angular.forEach(li.Specs, function(spec){
@@ -68,6 +70,7 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		return missing;
 	};
 	$scope.selectionPrompt = function(){
+		if ($scope.sizeGrid) return $scope.sizeGrid.prompt;
 		var spec = $scope.missingSelection();
 		if (!spec) return '';
 		var name = (spec.Label || spec.Name || 'option').toLowerCase();
@@ -75,6 +78,7 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 	};
 
 	$scope.outOfInventory = function(){
+		if ($scope.sizeGrid) return $scope.sizeGrid.ready && $scope.sizeGrid.allOut;
 		var li = $scope.LineItem;
 		if ($scope.allowAddFromVariantList || !li.Product || !li.PriceSchedule) return false;
 		if (!(li.Variant || li.Product.Variants.length == 0)) return false;
@@ -113,6 +117,9 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 			ProductDisplayService.setNewLineItemScope($scope);
 			ProductDisplayService.setProductViewScope($scope);
 			setDefaultQty($scope.LineItem);
+			// site.json sizeGrid: a quantity box per size instead of the Size dropdown.
+			if ($scope.sizeGrid) $scope.sizeGrid.release();
+			$scope.sizeGrid = SizeGrid.build($scope);
 			$scope.$broadcast('ProductGetComplete');
 			$scope.loadingIndicator = false;
 			$scope.setAddToOrderErrors();
@@ -153,6 +160,7 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 	// What the "Added to cart" toast shows. The variant-list flow can add several variants at
 	// once, so it reports the product with their combined quantity rather than one variant's.
 	function addedToCartDetails() {
+		if ($scope.sizeGrid) return { product: $scope.LineItem.Product, quantity: $scope.sizeGrid.total };
 		if ($scope.allowAddFromVariantList) {
 			var quantity = 0;
 			angular.forEach($scope.variantLineItems, function(item) {
@@ -173,6 +181,18 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 	// addSimpleProductToCart (see that comment for the full trace - same class of bug, same fix).
 	// Order.save's own event:orderUpdate broadcast (fires on success too) keeps the real,
 	// inherited currentOrder in sync without this controller ever touching it directly.
+	$scope.$on('$destroy', function() {
+		if ($scope.sizeGrid) $scope.sizeGrid.release();
+	});
+	// Typing in the grid changes neither LineItem nor its watch, so the add button's state and
+	// total follow the grid's own figures.
+	$scope.$watch(function() {
+		var g = $scope.sizeGrid;
+		return g ? [g.ready, g.total, g.amount, g.prompt].join('|') : '';
+	}, function(key) {
+		if (key) $scope.setAddToOrderErrors();
+	});
+
 	$scope.addToOrder = function(){
 		// The PDT never shows an add button for these; this is the backstop.
 		if ($scope.isComingSoon() || $scope.comingSoonPending()) return;
@@ -184,7 +204,15 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 		if (!order.LineItems)
 			order.LineItems = [];
 		var pendingAdds = [];
-		if($scope.allowAddFromVariantList){
+		if ($scope.sizeGrid) {
+			// One line per size with a quantity (sizeGridService.js).
+			if ($scope.sizeGrid.prompt) return;
+			angular.forEach($scope.sizeGrid.lineItems(), function(line) {
+				pendingAdds.push(ProductDisplayService.addOrMergeLineItem(order, line));
+				order.Type = line.PriceSchedule.OrderType;
+			});
+		}
+		else if($scope.allowAddFromVariantList){
 			angular.forEach($scope.variantLineItems, function(item){
 				if(item.Quantity > 0){
 					pendingAdds.push(ProductDisplayService.addOrMergeLineItem(order, item));
@@ -203,6 +231,12 @@ function ($scope, $rootScope, $routeParams, $route, $location, $451, Product, Pr
 					$scope.user.CurrentOrderID = o.ID;
 					User.save($scope.user, function(){
 						$scope.addToOrderIndicator = false;
+						// The grid empties once its sizes are in the cart, so a second click can't
+						// add them all again by accident.
+						if ($scope.sizeGrid) {
+							angular.forEach($scope.sizeGrid.rows, function(row) { row.Quantity = ''; });
+							$scope.sizeGrid.refresh();
+						}
 						// Editing a line item on an order already under approval is a "make the
 						// change and go back to reviewing it" flow, not exploratory shopping -
 						// keep sending that case to the order. A normal add-to-cart stays on the

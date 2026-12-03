@@ -2071,6 +2071,171 @@ body {
     max-width: 496px;
 }
 
+/* ===== Size grid (sizeGridService.js, site.json sizeGrid) =====
+   A quantity box per size in place of the Size dropdown (customSelectionField.html). The order
+   panel gets mt-order-panel--grid from customselectionfield.js, which hides the PDT's single
+   quantity box and its per-line stock and min/max notes (the grid shows its own). */
+.mt-order-panel--grid .mt-order-row,
+.mt-order-panel--grid .mt-order-actions > .mt-pdp-meta {
+    display: none;
+}
+
+/* With other options beside it (the :has() row layout above), the grid still takes a full row. */
+.mt-pdt .mt-order-panel--grid > addtoorderspecs {
+    flex-basis: 100%;
+    max-width: 496px;
+}
+
+.mt-order-panel--grid .mt-pdt-add-btn {
+    max-width: 496px;
+}
+
+.mt-size-grid {
+    min-width: 0;
+    max-width: 496px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+/* bootstrap-451.css gives a legend 21px type, a rule under it and a 20px margin. */
+.mt-size-grid-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--mt-color-muted);
+}
+
+.mt-size-grid-min {
+    color: var(--mt-color-text);
+}
+
+.mt-size-grid-cells {
+    display: grid;
+    /* 52px: XS to 4XL (8 sizes) fit one row at 496px; five a row on a phone. */
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 10px 8px;
+}
+
+/* bootstrap-451.css makes every label inline-block and bold. */
+.mt-size-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    font-weight: 400;
+}
+
+.mt-size-cell-name {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--mt-color-text);
+}
+
+.mt-pdt .mt-size-cell-input,
+.mt-size-cell-input {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    padding: 10px 6px;
+    border: 1px solid var(--mt-color-border);
+    border-radius: 8px;
+    background: var(--mt-color-white);
+    box-shadow: none;
+    font-size: 15px;
+    text-align: center;
+    color: var(--mt-color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.mt-size-cell-input:focus {
+    border-color: var(--mt-color-accent);
+    box-shadow: none;
+    outline: none;
+}
+
+.mt-size-cell--filled .mt-size-cell-input {
+    border-color: var(--mt-color-text);
+    font-weight: 600;
+}
+
+.mt-size-cell--out .mt-size-cell-name {
+    color: var(--mt-color-muted);
+    text-decoration: line-through;
+}
+
+.mt-size-cell--out .mt-size-cell-input {
+    background: var(--mt-color-bg);
+    cursor: not-allowed;
+}
+
+.mt-size-cell--error .mt-size-cell-input {
+    border-color: var(--mt-color-danger);
+}
+
+.mt-size-cell-note {
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--mt-color-danger);
+}
+
+.mt-size-cell-note--muted,
+.mt-size-cell--out .mt-size-cell-note {
+    color: var(--mt-color-muted);
+}
+
+.mt-size-grid-status {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--mt-color-text);
+}
+
+.mt-size-grid-status--short {
+    color: var(--mt-color-warning);
+    font-weight: 600;
+}
+
+.mt-size-grid-status--note {
+    margin-top: 2px;
+    color: var(--mt-color-muted);
+}
+
+/* Cart: a product whose sizes are under its minimum (cartView.html). */
+.mt-size-min-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #FCEFD8;
+    font-size: 13px;
+    color: var(--mt-color-text);
+}
+
+.mt-size-min-note .fa {
+    margin-top: 2px;
+    color: var(--mt-color-warning);
+}
+
+.mt-size-min-help {
+    margin: 10px 0 0;
+}
+
 /* Design panel for variable products (js/directives/variableDesigner.js,
    partials/controls/variableDesigner.html). Everything is scoped under .mtv, and the field
    overrides use ".mt-pdt .mtv" so they beat the .mt-pdt .view-form-icon rules above. */
