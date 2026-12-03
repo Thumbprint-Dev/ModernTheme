@@ -348,3 +348,10 @@ test('the account menu shows Profile for regular users and hides it for punchout
 	assert.match(nav, /<li id="451qa_user_link" ng-show="user\.Permissions\.contains\('ViewSelfAdmin'\) && !PunchoutUser" class="admin">\s*<a href="admin">\{\{'Profile' \| r \| xlat\}\}<\/a>/);
 	assert.doesNotMatch(nav, /'User Information'/);
 });
+
+test('the account menu calls the messages page "Messages", like the page itself', () => {
+	const read = (f) => fs.readFileSync(path.join(__dirname, '../../app', f), 'utf8');
+	assert.match(read('partials/controls/nav.html'), /<a href="message">\{\{'Messages' \| r \| xlat\}\}<\/a>/);
+	assert.match(read('partials/messageListView.html'), /\{\{'Messages' \| r \| xlat\}\}/);
+	assert.doesNotMatch(read('partials/faqView.html'), />Notifications</);
+});

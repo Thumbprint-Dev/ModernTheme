@@ -1818,6 +1818,8 @@ The account menu's "User Information" item (`nav.html` `#451qa_user_link`, the u
 belongs to their purchasing system. It still needs Four51's `ViewSelfAdmin` permission:
 `userView.html` shows nothing without it, so a user without the permission sees no Profile item -
 give their group the permission in Four51 to show it (BSWH's test account doesn't have it).
+The menu's messages item (`ViewMessaging` permission) is labeled "Messages", matching the page
+(`messageListView.html`) - it used to say "Notifications"; the FAQ answer that mentions it too.
 
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
