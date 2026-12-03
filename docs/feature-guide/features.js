@@ -812,7 +812,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: 'size-grid', commit: '', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
+		{ date: '2026-12-03', feature: 'size-grid', commit: '3b71f59f', text: 'Size grid: products sold by size can show a quantity box per size instead of the dropdown (`sizeGrid`), with an optional minimum across sizes from a "Minimum Order" static spec, checked on the product page, in the cart and at checkout.' },
 		{ date: '2026-12-03', feature: '', commit: '4db8f3eb', text: 'Product page: Order Quantity sits beside the size (or other option) dropdowns instead of under them, on desktop and phones, so Add to Cart comes up a row. Products without options are unchanged.' },
 		{ date: '2026-12-03', feature: '', commit: '73e426e8', text: 'Cart: the list and the order summary start on the same line, Item ID and Variant ID each get a line, and Quantity and Total are labeled columns with the quantity box and line total level. Unit price sits under the total.' },
 		{ date: '2026-12-03', feature: '', commit: 'c86f57e6', text: 'Security, Conditions of Use and FAQ: a long link inside a sentence wraps with the text on phones instead of jumping to its own lines.' },
