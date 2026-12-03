@@ -781,7 +781,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-03', feature: '', commit: '', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
+		{ date: '2026-12-03', feature: '', commit: '10fa24c3', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: 'a0a35716', text: 'Account menu: "User Information" is now "Profile", and it\'s hidden for punchout users. It still needs the ViewSelfAdmin permission in Four51.' },
 		{ date: '2026-12-03', feature: 'home-sections', commit: '1311b1bc', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: '0bb2c298', text: 'An expired sign-in no longer leaves a half-working page with empty product lists: shoppers are signed out and taken to the login page, and punchout users see a notice to punch in again from their purchasing system.' },
