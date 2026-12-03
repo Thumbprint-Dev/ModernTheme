@@ -83,8 +83,10 @@
                     <li class="visible-xs" ng-if="user.Type == 'Customer'">
                         <a href="order">{{'Order History' | r | xlat}}</a>
                     </li>
-                    <li id="451qa_user_link" ng-show="user.Permissions.contains('ViewSelfAdmin')" class="admin">
-                        <a href="admin">{{'User Information' | r | xlat}}</a>
+                    <!-- Profile (the user's own details, /admin): needs Four51's ViewSelfAdmin permission, and never
+                         for punchout users - their account belongs to the purchasing system. -->
+                    <li id="451qa_user_link" ng-show="user.Permissions.contains('ViewSelfAdmin') && !PunchoutUser" class="admin">
+                        <a href="admin">{{'Profile' | r | xlat}}</a>
                     </li>
                     <li id="451qa_addy_link" ng-show="user.Type == 'Customer' && (user.Permissions.contains('CreateShipToAddress') || user.Permissions.contains('CreateBillToAddress'))" class="addresses">
                         <a href="addresses">{{'Addresses' | r | xlat}}</a>

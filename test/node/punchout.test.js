@@ -342,3 +342,9 @@ test('an expired session: a punchout user is told to punch in again, anyone else
 	const index = fs.readFileSync(path.join(__dirname, '../../app/index.html'), 'utf8');
 	assert.match(index, /<div class="mt-session-ended" ng-if="sessionEnded" role="alertdialog"/);
 });
+
+test('the account menu shows Profile for regular users and hides it for punchout users', () => {
+	const nav = fs.readFileSync(path.join(__dirname, '../../app/partials/controls/nav.html'), 'utf8');
+	assert.match(nav, /<li id="451qa_user_link" ng-show="user\.Permissions\.contains\('ViewSelfAdmin'\) && !PunchoutUser" class="admin">\s*<a href="admin">\{\{'Profile' \| r \| xlat\}\}<\/a>/);
+	assert.doesNotMatch(nav, /'User Information'/);
+});

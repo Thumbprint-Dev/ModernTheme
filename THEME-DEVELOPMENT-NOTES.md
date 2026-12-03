@@ -1811,6 +1811,14 @@ leaves it off), so it isn't a link - but anchors get the hand cursor from the ba
 looked clickable on hover (Baylor, 2026-12-03). `.mt-mosaic-tile:not([href])` now has the default
 cursor; the image zoom was already `[href]`-only.
 
+### Account menu: "Profile", not for punchout users
+
+The account menu's "User Information" item (`nav.html` `#451qa_user_link`, the user's own details at
+`/admin`) is now labeled "Profile" and hidden for punchout users (`!PunchoutUser`), whose account
+belongs to their purchasing system. It still needs Four51's `ViewSelfAdmin` permission:
+`userView.html` shows nothing without it, so a user without the permission sees no Profile item -
+give their group the permission in Four51 to show it (BSWH's test account doesn't have it).
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
