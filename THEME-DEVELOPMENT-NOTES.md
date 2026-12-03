@@ -1784,6 +1784,26 @@ check, or a warning sign for a problem, and no box. A thank-you starts fading at
 clears at 10.6 (`categoryCtrl.js` `clearSignupMessage()`, `.mt-signup-msg--fading`); a new
 attempt cancels the timer. Problems stay until the next try. Reduced motion skips the fade.
 
+## An expired session: sign out properly, or tell a punchout user
+
+Found on BSWH (2026-12-03): every API call came back 401 ("Authorization has been denied") but the
+home page stayed up - menu, banners and tiles from site.json and the saved category/user copies -
+with both product rows empty. `interceptors.js` broadcasts `event:auth-loginRequired` on a 401,
+and `Four51Ctrl.js` `cleanup()` only called `Security.clear()`, whose `$cookieStore.remove` can't
+delete the server's partitioned `user.<app>` cookie (the same reason `Security.logout()` expires
+every path/attribute combination). So the dead session stayed.
+
+`cleanup()` now runs once per page, and only if the page thought it was signed in:
+- **Punchout** (`Punchout.isActive`: the permission or the session cookie) - they can't sign in on
+  the store, so `index.html` shows `.mt-session-ended`, a notice over the page with
+  `Punchout.sessionEndedMessage` ("Return to your purchasing system and punch out again"), focus
+  moved to it.
+- **Everyone else** - `Security.logout()` and a full navigation to `/<app>/login`, like Log Out.
+
+The preview (scratchpad `preview-server.mjs`) stubs `Security.logout` as well as `clear`, so a 401
+inside the preview frame can never sign out the real tab. Tested both paths in the preview: the
+punchout notice, and the redirect to `/BSWH/login` with the real session still signed in.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

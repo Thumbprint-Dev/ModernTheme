@@ -330,3 +330,15 @@ test('Start New Order is hidden for punchout users, in the cart and the account 
 	assert.match(read('partials/cartView.html'), /MultipleShoppingCart'\) && currentOrder && !PunchoutUser" class="mt-header-btn mt-cart-neworder-btn"/);
 	assert.match(read('partials/controls/nav.html'), /MultipleShoppingCart'\) && currentOrder && !PunchoutUser" class="neworder"/);
 });
+
+test('an expired session: a punchout user is told to punch in again, anyone else goes to login', () => {
+	const ctrl = fs.readFileSync(path.join(__dirname, '../../app/js/controllers/Four51Ctrl.js'), 'utf8');
+	const body = ctrl.match(/function cleanup\(\) \{([\s\S]*?)\n\t\}/)[1];
+	assert.match(body, /if \(sessionEndHandled \|\| !Security\.isAuthenticated\(\)\) return;/);
+	assert.match(body, /if \(Punchout\.isActive\(\$scope\.user\)\) \{\s*\$scope\.sessionEnded = \{ message: Punchout\.sessionEndedMessage \};/);
+	assert.match(body, /Security\.logout\(\);\s*\$window\.location\.href = '\/' \+ \$451\.apiName \+ '\/login';/);
+	assert.doesNotMatch(body, /Security\.clear\(\)/, 'clear() cannot remove the partitioned sign-in cookie');
+	assert.match(ctrl, /\$scope\.\$on\('event:auth-loginRequired', cleanup\);/);
+	const index = fs.readFileSync(path.join(__dirname, '../../app/index.html'), 'utf8');
+	assert.match(index, /<div class="mt-session-ended" ng-if="sessionEnded" role="alertdialog"/);
+});

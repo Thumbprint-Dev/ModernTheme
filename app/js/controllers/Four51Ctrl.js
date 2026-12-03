@@ -147,8 +147,27 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 
 	$scope.errorSection = '';
 
+	// A request Four51 refuses as signed out (401, interceptors.js): the session has expired.
+	// This used to call Security.clear() only, which can't remove the server's partitioned sign-in
+	// cookie (see Security.logout), so the browser kept the dead session and the page stayed up on
+	// its saved copies - menu, banners and tiles fine, every product list empty (BSWH, 2026-12-03).
+	// Now, once per page and only if the page thought it was signed in: a punchout user, who can't
+	// sign in on the store, gets a notice to punch in again (index.html .mt-session-ended);
+	// anyone else is signed out properly and taken to the login page.
+	var sessionEndHandled = false;
 	function cleanup() {
-		Security.clear();
+		if (sessionEndHandled || !Security.isAuthenticated()) return;
+		sessionEndHandled = true;
+		if (Punchout.isActive($scope.user)) {
+			$scope.sessionEnded = { message: Punchout.sessionEndedMessage };
+			$timeout(function() {
+				var card = $document[0].getElementById('mt-session-ended-card');
+				if (card) card.focus();
+			}, 0, false);
+			return;
+		}
+		Security.logout();
+		$window.location.href = '/' + $451.apiName + '/login';
 	}
 
 	$scope.$on('event:auth-loginConfirmed', function(){

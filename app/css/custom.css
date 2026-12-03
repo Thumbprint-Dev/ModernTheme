@@ -7221,6 +7221,38 @@ input[datepicker-popup] {
     text-align: center;
 }
 
+/* An expired punchout session (index.html, Four51Ctrl.js cleanup): a notice over the page. */
+.mt-session-ended {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(33, 31, 25, 0.55);
+}
+.mt-session-ended-card {
+    max-width: 440px;
+    padding: 28px 28px 24px;
+    border-radius: 12px;
+    background: var(--mt-color-white);
+    box-shadow: 0 12px 32px rgba(33, 31, 25, 0.25);
+    text-align: center;
+}
+.mt-session-ended-card:focus {
+    outline: none;
+}
+.mt-session-ended-card h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+    color: var(--mt-color-text-strong);
+}
+.mt-session-ended-card p {
+    margin: 0;
+    color: var(--mt-color-text);
+}
+
 /* Insights page (partials/insightsView.html, site.json "insights") */
 .mt-insights {
     padding: 28px 0 48px;

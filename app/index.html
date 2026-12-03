@@ -47,6 +47,14 @@
     <section ng-hide="Four51User.isAuthenticated() || (isAnon && Four51User.isAuthenticated())" class="container">
         <login />
     </section>
+    <!-- An expired punchout session (Four51Ctrl.js cleanup): nothing on the page can load any
+         more, and a punchout user can't sign in here, so say what to do. -->
+    <div class="mt-session-ended" ng-if="sessionEnded" role="alertdialog" aria-modal="true" aria-labelledby="mt-session-ended-title" aria-describedby="mt-session-ended-text">
+        <div class="mt-session-ended-card" id="mt-session-ended-card" tabindex="-1">
+            <h2 id="mt-session-ended-title">{{'Your session has ended' | r | xlat}}</h2>
+            <p id="mt-session-ended-text">{{sessionEnded.message | r | xlat}}</p>
+        </div>
+    </div>
     <section ng-if="Four51User.isAuthenticated()" id="content">
         <section class="hidden-print mt-header-sticky-wrap" ng-if="user.Type != 'TempCustomer'" mt-header-height>
             <navigation />
