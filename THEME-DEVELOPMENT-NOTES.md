@@ -1794,6 +1794,25 @@ Asked on BSWH (2026-12-03): the cart's pieces sat at different heights. Now:
 Phones keep their compact layout: both labels are screen-reader only, and the unit price sits
 above the total so the total stays level with the quantity box.
 
+### Product page: quantity beside the options
+
+Asked on BSWH (2026-12-03): Size and Order Quantity stacked, pushing the add button down a row.
+They now share a row (desktop and phone) - CSS only, no PDT change. The options are Four51's own
+spec form (`addtoorderspecs`, from addToOrderSpecForm.hcf) and the quantity is in the PDT's
+`.mt-order-actions`, so `.mt-order-panel` becomes a wrapping flex row and `.mt-order-actions`
+gets `display: contents`: options (order 1), quantity (order 2), then stock notes, the price note
+and the add button full width (order 3). The add button widens to 496px to span both.
+
+- Keyed on `.mt-order-panel:has(> addtoorderspecs .view-form-icon)`, so a product without options,
+  and browsers without `:has()`, keep the stacked layout. A design product's card foot
+  (`.mtv-card-foot`) is left alone.
+- The options column is `flex: 1 1 200px; max-width: 360px`. A 360px basis wrapped the quantity
+  onto its own line on a phone.
+- The stock 451 CSS floats each option label 20px above its box (absolute, inside a 35px top
+  margin) - 3px off the quantity's label. Here the label is back in the flow, like the design
+  panel's (`.mt-pdt .mtv .view-form-icon`), so both labels and boxes line up.
+- `align-items: flex-end`: with several options the quantity sits beside the last one.
+
 ### The sign-up's answer: on the band, and it fades
 
 Baylor's feedback (2026-12-02): the "Thanks! You're signed up." message sat in a white box on the

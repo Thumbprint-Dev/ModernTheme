@@ -2008,6 +2008,69 @@ body {
     box-shadow: none;
 }
 
+/* Quantity beside the options (BSWH, 2026-12-03): Size and Order Quantity share a row instead of
+   stacking, so the add button comes up a row. The options come from Four51's own spec form
+   (addtoorderspecs) and the quantity from the PDT's .mt-order-actions, so the order panel becomes
+   a wrapping flex row and .mt-order-actions steps aside (display: contents) so its quantity row
+   can sit next to the options: options, then quantity, then everything else (stock notes, price
+   note, the add button) full width below. The quantity lines up with the last option when there
+   are several. Only when the product has options (:has); a design product's card foot
+   (.mtv-card-foot) and browsers without :has() keep the stacked layout. */
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 16px;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > * {
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+/* Grows to 360px; the 200px basis keeps the quantity beside it on a phone too (200 + 16 + 120
+   fits a 342px column) - a 360px basis wrapped the quantity onto its own line there. */
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > addtoorderspecs {
+    flex: 1 1 200px;
+    max-width: 360px;
+    order: 1;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > addtoorderspecs .form-group {
+    margin-bottom: 0;
+}
+
+/* The stock 451 CSS floats each option's label 20px above its box (position: absolute inside a
+   35px top margin), 3px closer than the quantity's 6px. Back in the flow, both labels sit 6px
+   above their boxes. */
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > addtoorderspecs .view-form-icon > div {
+    margin-top: 0;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > addtoorderspecs .view-form-icon label {
+    position: static;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > .mt-order-actions:not(.mtv-card-foot) {
+    display: contents;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > .mt-order-actions:not(.mtv-card-foot) > * {
+    flex: 1 1 100%;
+    order: 3;
+}
+
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) > .mt-order-actions:not(.mtv-card-foot) > .mt-order-row {
+    flex: 0 0 auto;
+    order: 2;
+    margin: 0 0 16px;
+}
+
+/* As wide as the options and quantity together (360 + 16 + 120). */
+.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon) .mt-pdt-add-btn {
+    max-width: 496px;
+}
+
 /* Design panel for variable products (js/directives/variableDesigner.js,
    partials/controls/variableDesigner.html). Everything is scoped under .mtv, and the field
    overrides use ".mt-pdt .mtv" so they beat the .mt-pdt .view-form-icon rules above. */

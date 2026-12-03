@@ -384,3 +384,18 @@ test('cart: count under the title, IDs on their own lines, labeled quantity and 
 	assert.match(css, /\.mt-cart-qty-row \{[^}]*min-height: 40px;/);
 	assert.match(css, /\.mt-cart-item-price \.mt-pdp-price \{[^}]*line-height: 40px;/);
 });
+
+test('product page: quantity sits beside the options, only when there are options', () => {
+	const css = fs.readFileSync(path.join(__dirname, '../../app/css/custom.css'), 'utf8');
+	const P = '.mt-pdt .mt-order-panel:has(> addtoorderspecs .view-form-icon)';
+	const rule = sel => new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}');
+	assert.match(css, rule(P), 'the row layout is keyed to a product with options');
+	assert.match(css.match(rule(P))[1], /display: flex;[^]*flex-wrap: wrap;[^]*align-items: flex-end;/);
+	// .mt-order-actions steps aside so its quantity row can join the options' row; a design card foot doesn't.
+	assert.match(css.match(rule(P + ' > .mt-order-actions:not(.mtv-card-foot)'))[1], /display: contents;/);
+	assert.match(css.match(rule(P + ' > .mt-order-actions:not(.mtv-card-foot) > .mt-order-row'))[1], /order: 2;/);
+	// A basis small enough that a phone keeps both on one line.
+	assert.match(css.match(rule(P + ' > addtoorderspecs'))[1], /flex: 1 1 200px;[^]*max-width: 360px;/);
+	// Option labels back in the flow, so both labels sit the same distance above their boxes.
+	assert.match(css.match(rule(P + ' > addtoorderspecs .view-form-icon label'))[1], /position: static;/);
+});
