@@ -189,7 +189,7 @@ window.GUIDE = {
 			snippets: [{ label: 'BSWH', code: `"sections": [
 	{"type": "hero", "buttonPosition": "right"},
 	{"type": "featuredCarousel", "id": "featured", "heading": "featured products", "showNames": false},
-	{"type": "promoBanner", "id": "brand-spotlights", "image": "https://thumbprint.com/four51_images/BSWH/bswh-brand-spotlights.jpg", "heading": "Brand Spotlights", "text": "Authentic goods", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
+	{"type": "promoBanner", "id": "brand-spotlights", "image": "https://thumbprint.com/four51_images/BSWH/bswh-brand-spotlights.jpg", "heading": "Limited Launch", "text": "More Products Coming Soon!", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
 	{"type": "categoryMosaic", "id": "shop-by-category", "heading": "The power to live better\u2122", "tiles": [
 		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-in-season.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "normal", "overlay": "#8F659C"},
 		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-best-sellers.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "wide", "overlay": "#8F659C"},
