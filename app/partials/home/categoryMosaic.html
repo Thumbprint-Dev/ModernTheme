@@ -1,15 +1,16 @@
 <!-- home.sections "categoryMosaic": a heading over a mosaic of link tiles, each normal, wide
      (2 columns) or tall (2 rows). Tiles are links set in site.json, not Four51 categories. A tile
-     without a link yet shows but isn't clickable. -->
+     without a link yet shows but isn't clickable. A tile can be a picture alone (no label): its
+     alt text, if set, names the picture and the link. -->
 <div class="mt-hs mt-mosaic-section" ng-style="sectionStyle(section)">
     <div class="mt-container">
         <h2 class="mt-hs-title" ng-if="section.heading"><span>{{section.heading | r | xlat}}</span></h2>
         <ul class="mt-mosaic">
             <li class="mt-mosaic-item" ng-repeat="tile in section.tiles" ng-class="mosaicTileClass(tile)">
                 <a class="mt-mosaic-tile" ng-href="{{tile.href || undefined}}" ng-attr-style="{{tile.overlay ? '--mt-tile-overlay: ' + tile.overlay : undefined}}">
-                    <img ng-if="tile.image" ng-src="{{tile.image}}" alt="" />
+                    <img ng-if="tile.image" ng-src="{{tile.image}}" alt="{{tile.alt ? (tile.alt | r | xlat) : ''}}" />
                     <span class="mt-mosaic-shade" aria-hidden="true"></span>
-                    <span class="mt-mosaic-label">{{tile.label | r | xlat}}</span>
+                    <span class="mt-mosaic-label" ng-if="tile.label">{{tile.label | r | xlat}}</span>
                 </a>
             </li>
         </ul>

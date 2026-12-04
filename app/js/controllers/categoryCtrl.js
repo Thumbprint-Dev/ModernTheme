@@ -300,7 +300,7 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 		return (product.Type == 'Kit' ? 'kit' : 'product') + '/' + product.InteropID;
 	};
 	$scope.mosaicTileClass = function(tile) {
-		return 'mt-mosaic-tile--' + tile.size + ' mt-mosaic-tile--label-' + tile.labelPosition;
+		return 'mt-mosaic-tile--' + tile.size + (tile.label ? ' mt-mosaic-tile--label-' + tile.labelPosition : ' mt-mosaic-tile--no-label');
 	};
 	$scope.sectionStyle = function(section) {
 		return section.background ? { 'background-color': section.background } : {};

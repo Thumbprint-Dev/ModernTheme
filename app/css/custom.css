@@ -8197,6 +8197,11 @@ input[datepicker-popup] {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 .mt-mosaic-tile--label-right .mt-mosaic-label { text-align: right; }
+/* A picture-only tile (no label in site.json): no dark band at the top, which is only there to
+   keep the label readable; the overlay tint stays. */
+.mt-mosaic-tile--no-label .mt-mosaic-shade {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--mt-tile-overlay, var(--mt-color-accent)) 55%, transparent) 0%, transparent 70%);
+}
 
 /* signup */
 .mt-signup {

@@ -847,11 +847,14 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			angular.forEach(angular.isArray(value.tiles) ? value.tiles : [], function(tile, t) {
 				var w = where + '.tiles[' + t + ']';
 				if (!angular.isObject(tile)) return;
+				// A tile needs a label or a picture; a picture-only tile can name its link in alt.
 				var label = text(tile.label, w + '.label');
-				if (!label) return;
+				var image = link(tile.image, w + '.image');
+				if (!label && !image) return;
 				section.tiles.push({
 					label: label,
-					image: link(tile.image, w + '.image'),
+					alt: label ? '' : text(tile.alt, w + '.alt'),
+					image: image,
 					href: link(tile.href, w + '.href'),
 					size: oneOf(tile.size, TILE_SIZES, 'normal', w + '.size'),
 					labelPosition: oneOf(tile.labelPosition, ['left', 'right'], 'left', w + '.labelPosition'),

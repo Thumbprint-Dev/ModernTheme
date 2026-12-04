@@ -2132,6 +2132,23 @@ Rules that drove the rest:
   session-ended and embed-card rules. The hand-written Clear Cart rules moved out of the block,
   because the generator overwrites it.
 
+### Category mosaic: picture-only tiles (2026-12-04)
+
+A `categoryMosaic` tile no longer needs a `label`. Before, a tile without one was dropped, so
+taking the titles off the BSWH tiles would have removed the whole section.
+
+- `siteConfigService.js` keeps a tile that has a `label` or an `image` (neither: dropped, as before).
+- A tile without a label gets the class `mt-mosaic-tile--no-label` (on the `<li>`, beside the size
+  class) in place of `mt-mosaic-tile--label-left/right`, and the label span isn't rendered.
+- The theme drops the dark band at the top of the shade on such a tile (it's only there to keep the
+  label readable); the `overlay` tint stays. BSWH's shade is only that band, so the BSWH brand CSS
+  hides the shade on a picture-only tile (`display: none`).
+- New optional `alt` on a tile: the image's alt text, used only when there's no label. Leave it
+  blank while the tile has no `href` (the picture is decorative); set it once the tile links
+  somewhere, or the link has no name for screen readers.
+- BSWH: the six tile labels (and their `labelPosition`) are out of site.json. **Deploy the theme
+  before pasting that site.json** - the old theme drops label-less tiles.
+
 ## Accessibility fixes from the BSWH fork (every site)
 
 - **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without

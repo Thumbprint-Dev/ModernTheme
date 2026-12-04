@@ -176,7 +176,7 @@ window.GUIDE = {
 				{ key: 'hero', does: 'The `hero` above, full width. With `hero.showText` false and `showButton` true, its button sits over the photo; `buttonPosition` is left, center or right', def: 'right' },
 				{ key: 'featuredCarousel', does: 'A swipeable row of the Featured category\'s products (or `category`, an InteropID). `limit` 1-24, `showNames`, `buttonText` (over the photo on hover and keyboard focus)', def: '12 products, names on, "Order now"' },
 				{ key: 'promoBanner', does: 'A full-width photo with `heading`, `text` and a button (`buttonText`, `buttonHref`). `image`, `mobileImage`, `textPosition` left or right. On phones the text sits under the photo', def: 'Text on the left' },
-				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint color). Not Four51 categories', def: 'A tile with no href shows but isn\'t a link' },
+				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint color). Not Four51 categories. Leave out `label` for a picture-only tile, and give it `alt` text once it has a link', def: 'A tile with no href shows but isn\'t a link. A tile needs a label or an image' },
 				{ key: 'signup', does: 'Heading, email field and button. Hidden until `provider` is `"form"` and `action` is the https:// address to post to (`fieldName`, default email). `placeholder`, `buttonText`, `successText`, `errorText`', def: 'Hidden' },
 				{ key: 'categoryRow', does: 'The product row for one `category` (required), with the same options as featuredCarousel', def: '' }
 			],
@@ -862,6 +862,7 @@ window.GUIDE = {
 		{ date: '2026-12-03', feature: '', commit: 'dbe472a1', text: 'Address forms (checkout shipping and billing, the Addresses page): Cancel and Save sit side by side on the right instead of Save dropping below Cancel.' },
 		{ date: '2026-12-03', feature: '', commit: '10fa24c3', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: 'a0a35716', text: 'Account menu: "User Information" is now "Profile", and it\'s hidden for punchout users. It still needs the ViewSelfAdmin permission in Four51.' },
+		{ date: '2026-12-04', feature: 'home-sections', commit: '', text: 'Category mosaic: a tile can be a picture alone. Leave out its `label` and it keeps its image, with no label and no dark band at the top; `alt` names the picture once the tile has a link.' },
 		{ date: '2026-12-03', feature: 'home-sections', commit: '1311b1bc', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: '0bb2c298', text: 'An expired sign-in no longer leaves a half-working page with empty product lists: shoppers are signed out and taken to the login page, and punchout users see a notice to punch in again from their purchasing system.' },
 		{ date: '2026-12-02', feature: 'home-sections', commit: 'eb93d4c5', text: 'Sign-up: the thank-you shows as white text with a check mark on the band (no white box) and fades away after 10 seconds.' },
@@ -947,7 +948,7 @@ window.GUIDE = {
 					buttonPosition: { oneOf: ['left', 'center', 'right', ''] },
 					category: 'string', limit: { type: 'number', min: 1, max: 24 }, showNames: 'bool', buttonText: 'string',
 					image: 'url', mobileImage: 'url', text: 'string', buttonHref: 'url', textPosition: { oneOf: ['left', 'right', ''] },
-					tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color' }, need: ['label'] } },
+					tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color', alt: 'string' } } },
 					provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
 				}, need: ['type'] } }
 			} },
