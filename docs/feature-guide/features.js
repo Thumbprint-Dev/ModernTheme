@@ -11,7 +11,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-12-02',
+	updated: '2026-12-04',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -845,6 +845,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-04', feature: '', commit: '', text: 'BSWH brought into line with its brand guidelines: BSW Purple header, links and buttons (was Dark Purple), Dark Gray #4D4D4F text, Light Gray panels and borders, Semibold headlines, Shop by Category on white, and errors in Dark Gray marked in BSW Red. Brand stylesheet and site.json only.' },
 		{ date: '2026-12-03', feature: 'site-footer', commit: '83dc34f8', text: '`footer.copyrightInside`: the "Powered by Thumbprint \u00b7 Copyright" line moves into the site footer and the gray copyright bar (with its FAQs, Terms, Privacy and Return Policy links) goes.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3d73d97c', text: 'Fix: the quick-add pop-up opens again on every product. The minimum change stopped it opening (an error while it set the starting quantity).' },
 		{ date: '2026-12-03', feature: '', commit: '5417b099', text: 'Cart and mini-cart: Remove takes the item out at once (no "Remove item?" pop-up) and the "Removed from cart" message offers Undo for 6 seconds. Clear Cart still asks first.' },

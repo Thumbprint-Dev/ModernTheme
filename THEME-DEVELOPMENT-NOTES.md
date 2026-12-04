@@ -2100,6 +2100,38 @@ product matches with no description edits, and each link still opens its own cha
 without `:has()` keep the picture. A new product only needs the same picture link in its
 description.
 
+### BSWH: brand-standards pass (brand CSS + site.json, 2026-12-04)
+
+The brand stylesheet was first built from an older guide (v1.0, 2023). The user then supplied the
+June 2017 guidelines PDF, and the CSS was audited against it (p. 22 palette, p. 26 misuse rules,
+p. 29 typography). Everything now uses only palette colours:
+
+| Was | Now | Where |
+|---|---|---|
+| Dark Gray `#364248` | `#4D4D4F` | all text, buttons, the path triangles |
+| muted `#5B666B` | Dark Gray | breadcrumbs, SKUs, counts (Medium Gray `#949598` is 3:1, too light for text) |
+| Dark Purple `#5F277E` (header gradient to `#74408F`, accent, promo, buttons) | BSW Purple `#8F659C` | header, links, Brand Spotlights, Size Chart and sign-up buttons, message bar, arrows. It also matches the Illustrator header (`#8862A9`) |
+| `#F5F6F6` / `#D7DADB` / `#E5E5E5` | Light Gray `#ECEDED` / `#D6D7D8` | panels, borders |
+| Dark Red / Dark Orange text | Dark Gray text, marked in BSW Red | errors, warnings, the Clear Cart button (Dark Gray, Black on hover) |
+| peach `#FDE6C6` band | white | Shop by Category (tertiary colours aren't allowed as backgrounds) |
+| warm shadows `#211F19` | Dark Gray tints | cards, pop-ups |
+
+Rules that drove the rest:
+- **White on BSW Purple is only 4.7:1.** A white wash on hover would drop it below 4.5, so the
+  header buttons fill white with Purple text. Yellow on Purple is 2.7:1, so the current nav link
+  is white with a Yellow underline, and the header's focus rings are white.
+- **Dark Gray on Orange is 3.9:1**, so every yellow button goes Orange with **Black** text (9.6:1)
+  on hover.
+- **Headlines and eyebrows are Semibold (600)**, not Bold. The FAQ group labels are eyebrows, so
+  they're Dark Gray, not the accent.
+- **site.json `theme.accent` / `accentDark` override the CSS tokens.** BSWH's are now `#8F659C` /
+  `#4D4D4F`. The Shop by Category `background` is blank so the CSS decides. The "on brand" tile
+  overlay is BSW Red.
+- The GENERATED block was rebuilt with `tools/brand_overrides.py`, after updating its colour map to
+  the new values, against the current ModernTheme `custom.css`. That picked up the size grid,
+  session-ended and embed-card rules. The hand-written Clear Cart rules moved out of the block,
+  because the generator overwrites it.
+
 ## Accessibility fixes from the BSWH fork (every site)
 
 - **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without
