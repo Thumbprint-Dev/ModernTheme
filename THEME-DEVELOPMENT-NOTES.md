@@ -2203,6 +2203,9 @@ started!** Stay tuned for an expanded product selection soon!").
   `mix-blend-mode: multiply`: white takes the wash and the product stays as shot. A white product
   (e.g. the water bottle) picks up a little color where it crosses the wash; transparent PNG
   cutouts would avoid that.
+  **Removed the same day** after a live look: the multiply blend dulled the products' own colors.
+  The featured row is back to plain photos. If it comes back, it needs transparent cutouts
+  (no blend), not white-background JPEGs.
 
 ## Accessibility fixes from the BSWH fork (every site)
 
