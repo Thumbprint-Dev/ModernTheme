@@ -186,20 +186,20 @@ window.GUIDE = {
 				'An unknown `type`, or a categoryRow with no `category`, is skipped with a warning in the browser console; the rest of the page still shows.'
 			],
 			shots: [{ src: 'img/13-home-sections-bswh.jpg', kind: 'mockup', caption: 'BSWH\'s home page (preview, 2026-12-02): hero, featured products, Brand Spotlights, shop by category, Insulated mugs and the site footer. Tile and promo images still to come; the product rows use stand-in categories.' }],
-			snippets: [{ label: 'BSWH (images and links still to fill in)', code: `"sections": [
+			snippets: [{ label: 'BSWH', code: `"sections": [
 	{"type": "hero", "buttonPosition": "right"},
 	{"type": "featuredCarousel", "id": "featured", "heading": "featured products", "showNames": false},
-	{"type": "promoBanner", "id": "brand-spotlights", "image": "", "heading": "Brand Spotlights", "text": "Authentic goods", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
-	{"type": "categoryMosaic", "id": "shop-by-category", "heading": "shop by category", "tiles": [
-		{"label": "in season", "image": "", "href": "", "size": "normal", "overlay": "#8F659C"},
-		{"label": "best sellers", "image": "", "href": "", "size": "wide", "labelPosition": "right", "overlay": "#8F659C"},
-		{"label": "premium collection", "image": "", "href": "", "size": "wide", "overlay": "#3F9F90"},
-		{"label": "design lab", "image": "", "href": "", "size": "tall", "labelPosition": "right", "overlay": "#5F277E"},
-		{"label": "the finishing touch", "image": "", "href": "", "size": "normal", "overlay": "#FF9527"},
-		{"label": "logo compatibility", "image": "", "href": "", "size": "normal", "overlay": "#FF9527"}
+	{"type": "promoBanner", "id": "brand-spotlights", "image": "https://thumbprint.com/four51_images/BSWH/bswh-brand-spotlights.jpg", "heading": "Brand Spotlights", "text": "Authentic goods", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
+	{"type": "categoryMosaic", "id": "shop-by-category", "heading": "The power to live better\u2122", "tiles": [
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-in-season.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "normal", "overlay": "#8F659C"},
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-best-sellers.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "wide", "overlay": "#8F659C"},
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-premium-collection.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "wide", "overlay": "#3F9F90"},
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-design-lab.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "tall", "overlay": "#D5647A"},
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-the-finishing-touch.jpg", "alt": "Shop promotional products", "href": "catalog/bsw_promo", "size": "normal", "overlay": "#FF9527"},
+		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-logo-compatibility.jpg", "alt": "Shop apparel", "href": "catalog/bsw_apparel", "size": "normal", "overlay": "#FF9527"}
 	]},
-	{"type": "signup", "id": "signup", "heading": "Sign-up for product launches", "provider": "", "action": ""},
-	{"type": "categoryRow", "id": "insulated-mugs", "heading": "Insulated mugs", "category": "insulated-mugs"}
+	{"type": "signup", "id": "signup", "heading": "Sign-up for product launches", "placeholder": "E-mail Address", "buttonText": "Sign-up", "provider": "form", "action": "https://thumbprint.com/four51_forms/BSWH/mailgun-signup.php"},
+	{"type": "categoryRow", "id": "insulated-mugs", "heading": "promotional products", "category": "bsw_promo", "buttonText": "Order now"}
 ]` }]
 		},
 		{

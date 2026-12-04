@@ -2190,6 +2190,11 @@ started!** Stay tuned for an expanded product selection soon!").
   same address as the copyright bar's Return Policy); then Privacy Policy, Terms of Service,
   Contact Us. Every label and `href` is in site.json, so any link can point at a category
   (`catalog/<InteropID>`), a store page (`faq`, `contactus`, `page/<id>`) or a full https:// address.
+- Tile links (site.json only): BSWH has two shopping categories, so the fleece "logo
+  compatibility" tile goes to Apparel (`catalog/bsw_apparel`, alt "Shop apparel") and the other five
+  (tote, speaker, bottle, pins, gift box - all promo items) to Promo (`catalog/bsw_promo`, alt "Shop
+  promotional products"). The tiles have no labels, so the alt text is each link's name. Repoint any
+  tile when more categories exist. The Brand Spotlights "Shop Premium" `buttonHref` is still blank.
 
 ## Accessibility fixes from the BSWH fork (every site)
 
