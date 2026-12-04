@@ -221,8 +221,7 @@ window.GUIDE = {
 	"homeLink": "home",
 	"categoriesMenu": "products",
 	"links": [
-		{"label": "custom requests", "href": "page/custom-requests"},
-		{"label": "faq", "href": "faq"}
+		{"label": "custom requests", "href": "page/custom-requests"}
 	]
 },` }]
 		},
@@ -244,11 +243,10 @@ window.GUIDE = {
 			tips: ['Every link\'s wording and address is yours: change a label or an `href` (a site page such as `catalog/bsw_apparel`, `faq`, `contactus`, `page/custom-requests`, or a full https:// link, which opens in a new tab).', 'The footer\'s colors come from the site\'s brand stylesheet (`--mt-site-footer-bg`).'],
 			shots: [],
 			snippets: [{ label: 'BSWH', code: `"footer": {
-	"logo": "css/images/bsw-logo.png",
+	"logo": "https://thumbprint.com/four51_images/BSWH/bsw-logo.png",
 	"logoAlt": "Baylor Scott & White Health home",
 	"columns": [
-		{"heading": "", "links": [{"label": "Home", "href": "catalog"}, {"label": "Drinkware", "href": "catalog"}, {"label": "Apparel", "href": "catalog"}]},
-		{"heading": "", "links": [{"label": "Technology", "href": "catalog"}, {"label": "Bags", "href": "catalog"}, {"label": "Home & Office", "href": "catalog"}]},
+		{"heading": "", "links": [{"label": "Apparel", "href": "catalog/bsw_apparel"}, {"label": "Promo", "href": "catalog/bsw_promo"}, {"label": "FAQ", "href": "faq"}, {"label": "Returns & Exchanges", "href": "https://thumbprint.com/return-policy-and-limited-warranty/"}]},
 		{"heading": "", "links": [{"label": "Privacy Policy", "href": "https://thumbprint.com/privacy/"}, {"label": "Terms of Service", "href": "https://thumbprint.com/terms-of-use/"}, {"label": "Contact Us", "href": "contactus"}]}
 	],
 	"bottomLinks": [],

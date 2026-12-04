@@ -2184,6 +2184,12 @@ started!** Stay tuned for an expanded product selection soon!").
   fills buttons white (right for text buttons), but the icons are `::before` glyphs hard-set to
   white. Icon buttons now get the open menu's Dark Gray wash (`rgba(77,77,79,0.35)`) on hover and
   focus, with the icon white.
+- Footer and nav links (site.json only): "faq" is out of `nav.links` (the bar is home, products,
+  custom requests). The footer is two columns: Apparel (`catalog/bsw_apparel`), Promo
+  (`catalog/bsw_promo`), FAQ (`faq`), Returns & Exchanges (Thumbprint's return policy page, the
+  same address as the copyright bar's Return Policy); then Privacy Policy, Terms of Service,
+  Contact Us. Every label and `href` is in site.json, so any link can point at a category
+  (`catalog/<InteropID>`), a store page (`faq`, `contactus`, `page/<id>`) or a full https:// address.
 
 ## Accessibility fixes from the BSWH fork (every site)
 
