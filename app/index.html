@@ -56,6 +56,15 @@
         </div>
     </div>
     <section ng-if="Four51User.isAuthenticated()" id="content">
+        <!-- site.json announcement: a bar above the header on every page. Outside the sticky
+             header, so it scrolls away and the header still sticks at the top. -->
+        <aside class="hidden-print mt-announcement" ng-if="user.Type != 'TempCustomer' && (site.announcement.heading || site.announcement.text)" ng-style="site.announcement.style" aria-label="{{'Announcement' | r | xlat}}">
+            <p class="mt-container">
+                <strong ng-if="site.announcement.heading">{{site.announcement.heading | r | xlat}}</strong>
+                <span ng-if="site.announcement.text">{{site.announcement.text | r | xlat}}</span>
+                <a ng-if="site.announcement.linkUrl" ng-href="{{site.announcement.linkUrl}}" ng-attr-target="{{site.announcement.external ? '_blank' : undefined}}" ng-attr-rel="{{site.announcement.external ? 'noopener' : undefined}}">{{site.announcement.linkText | r | xlat}}</a>
+            </p>
+        </aside>
         <section class="hidden-print mt-header-sticky-wrap" ng-if="user.Type != 'TempCustomer'" mt-header-height>
             <navigation />
         </section>

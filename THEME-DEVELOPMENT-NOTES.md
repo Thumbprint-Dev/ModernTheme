@@ -2149,6 +2149,26 @@ taking the titles off the BSWH tiles would have removed the whole section.
 - BSWH: the six tile labels (and their `labelPosition`) are out of site.json. **Deploy the theme
   before pasting that site.json** - the old theme drops label-less tiles.
 
+### Announcement bar above the header (site.json `announcement`, 2026-12-04)
+
+A slim bar above the header on every page, for BSWH's limited launch ("**We're just getting
+started!** Stay tuned for an expanded product selection soon!").
+
+- `"announcement": { "heading", "text", "linkText", "linkUrl", "newTab", "background", "color" }`.
+  No heading and no text: no bar. A `linkUrl` without `linkText` says "Learn more"; full https://
+  links open in a new tab, as in the footer.
+- Parsed by `announcement()` in `siteConfigService.js` (a CUSTOM_SECTION). `background` / `color`
+  go through the colour check and onto the bar as `ng-style`; blank keeps the theme's
+  `--mt-color-text-strong` bar with white text.
+- Markup in `index.html`: an `<aside class="mt-announcement" aria-label="Announcement">` *before*
+  `.mt-header-sticky-wrap`, so it scrolls away and the sticky header still sticks at `top: 0`
+  (checked). `mt-header-height` measures the sticky wrap only, so the bar doesn't change
+  `--mt-header-height`. Hidden for TempCustomer users and in print, like the header.
+- Styles in `custom.css` (`.mt-announcement`): 13px, centered, `text-wrap: balance`, 9px top and
+  bottom padding inside `.mt-container`. 36px tall on desktop; wraps to two lines (54px) at 390px.
+- BSWH: BSW Yellow `#FFB71B` with Dark Gray `#4D4D4F` text (4.84:1), chosen from three mockups
+  (Dark Gray with a Yellow tag, Yellow, Light Gray). No link.
+
 ## Accessibility fixes from the BSWH fork (every site)
 
 - **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without

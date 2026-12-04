@@ -257,6 +257,25 @@ window.GUIDE = {
 },` }]
 		},
 		{
+			id: 'announcement',
+			area: 'brand',
+			title: 'Announcement bar above the header',
+			keys: ['announcement'],
+			form: ['announcement'],
+			status: function(f) { var a = f.announcement || {}; return (a.heading || a.text) ? 'On' : ''; },
+			added: '2026-12-04',
+			summary: '`announcement` puts a slim bar above the header on every page, for news such as a limited launch: a bold lead, a sentence and an optional link. It scrolls away with the page; the header still sticks at the top. Sites without it get no bar.',
+			settings: [
+				{ key: 'heading', does: 'The bold words at the start', def: 'None' },
+				{ key: 'text', does: 'The rest of the message', def: 'None' },
+				{ key: 'linkUrl, linkText', does: 'An optional link after the text: a site page (`faq`, `page/custom-requests`) or a full https:// link (opens in a new tab)', def: 'No link. A link with no linkText says "Learn more"' },
+				{ key: 'background, color', does: 'The bar\'s color and its text color. Set both, and check they contrast (at least 4.5:1)', def: 'The theme\'s darkest text color, with white text' }
+			],
+			tips: ['Leave out `heading` and `text` (or the whole block) to take the bar down.', 'On phones the message wraps to two lines.'],
+			shots: [{ src: 'img/14-announcement-bswh.png', kind: 'mockup', caption: 'BSWH (preview, 2026-12-04): BSW Yellow with Dark Gray text, above the purple header.' }],
+			snippets: [{ label: 'BSWH', code: `"announcement": {"heading": "We\u2019re just getting started!", "text": "Stay tuned for an expanded product selection soon!", "background": "#FFB71B", "color": "#4D4D4F"},` }]
+		},
+		{
 			id: 'group-homes',
 			area: 'home',
 			title: 'Group home pages (sub-brands)',
@@ -862,6 +881,7 @@ window.GUIDE = {
 		{ date: '2026-12-03', feature: '', commit: 'dbe472a1', text: 'Address forms (checkout shipping and billing, the Addresses page): Cancel and Save sit side by side on the right instead of Save dropping below Cancel.' },
 		{ date: '2026-12-03', feature: '', commit: '10fa24c3', text: 'Account menu: "Notifications" is now "Messages", matching the page it opens. The FAQ answer that mentions it says Messages too.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: 'a0a35716', text: 'Account menu: "User Information" is now "Profile", and it\'s hidden for punchout users. It still needs the ViewSelfAdmin permission in Four51.' },
+		{ date: '2026-12-04', feature: 'announcement', commit: '', text: '`announcement`: a slim bar above the header on every page (bold lead, text, optional link, its own colors). First used by BSWH for its limited launch.' },
 		{ date: '2026-12-04', feature: 'home-sections', commit: '80b38f1b', text: 'Category mosaic: a tile can be a picture alone. Leave out its `label` and it keeps its image, with no label and no dark band at the top; `alt` names the picture once the tile has a link.' },
 		{ date: '2026-12-03', feature: 'home-sections', commit: '1311b1bc', text: 'Category mosaic: a tile without a link yet shows the normal pointer on hover, so it no longer looks clickable.' },
 		{ date: '2026-12-03', feature: 'punchout', commit: '0bb2c298', text: 'An expired sign-in no longer leaves a half-working page with empty product lists: shoppers are signed out and taken to the login page, and punchout users see a notice to punch in again from their purchasing system.' },
@@ -953,6 +973,7 @@ window.GUIDE = {
 				}, need: ['type'] } }
 			} },
 			nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } },
+			announcement: { obj: { heading: 'string', text: 'string', linkText: 'string', linkUrl: 'url', newTab: 'bool', background: 'color', color: 'color' } },
 			footer: { obj: {
 				logo: 'url', logoAlt: 'string',
 				columns: { array: { obj: { heading: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } } },
@@ -1008,6 +1029,7 @@ window.GUIDE = {
 		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
 		'nav.links': 'Extra links after the categories, e.g. orders, custom requests, faq.',
+		'announcement.background': 'The bar\'s color. Set color too, so the text stays readable.',
 		'footer.columns': 'One entry per column of links.',
 		'footer.copyrightInside': 'The copyright line inside this footer, and no gray bar with its links under it.',
 		'login.createAccountUrl': 'Where "Need an account?" goes: the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page.',

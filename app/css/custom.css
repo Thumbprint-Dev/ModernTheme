@@ -749,6 +749,34 @@ body {
    also worked immediately and is the minimal-diff fix (keeps the header in-flow, no compensating
    padding needed elsewhere, unlike a switch to fixed). Do not move this back onto .mt-header without
    re-verifying live - the failure was exact and reproducible, not a one-off. */
+/* site.json announcement: a slim bar above the header (index.html). site.json background/color
+   override these. */
+.mt-announcement {
+    background: var(--mt-color-text-strong);
+    color: #fff;
+}
+.mt-announcement p {
+    margin: 0;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+}
+.mt-announcement strong { font-weight: 600; }
+.mt-announcement a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.mt-announcement a:hover { text-decoration-thickness: 2px; }
+.mt-announcement a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .mt-header-sticky-wrap {
     position: sticky;
     top: 0;

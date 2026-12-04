@@ -196,6 +196,10 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// top-level categories in one dropdown under this label, instead of one item each) and
 		// links ([{ label, href }] after the categories). Built by nav() below.
 		nav: { homeLink: '', categoriesMenu: '', links: [] },
+		// A bar above the header on every page (BSWH's "Limited product launch", 2026-12-04):
+		// { heading (bold, first), text, linkText, linkUrl, background, color }. Built by
+		// announcement() below. No heading or text: no bar.
+		announcement: { heading: '', text: '', linkText: '', linkUrl: '', external: false, style: {} },
 		// Applied to the hero element by ngStyle; recomputed whenever the file lands.
 		heroStyle: {}
 	};
@@ -205,7 +209,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages', 'announcement'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -926,6 +930,28 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		return out;
 	}
 
+	function announcement(value) {
+		var out = { heading: '', text: '', linkText: '', linkUrl: '', external: false, style: {} };
+		if (value === undefined) return out;
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: announcement must be an object, ignoring');
+			return out;
+		}
+		out.heading = text(value.heading, 'announcement.heading');
+		out.text = text(value.text, 'announcement.text');
+		out.linkUrl = link(value.linkUrl, 'announcement.linkUrl');
+		// A link needs both; a URL alone gets "Learn more".
+		out.linkText = out.linkUrl ? (text(value.linkText, 'announcement.linkText') || 'Learn more') : '';
+		out.external = /^https?:\/\//i.test(out.linkUrl) && value.newTab !== false;
+		// Blank colors: the theme's own (Dark text-strong bar, white text). Set both together so
+		// the text stays readable.
+		var bg = color(value.background, 'announcement.background');
+		var fg = color(value.color, 'announcement.color');
+		if (bg) out.style['background-color'] = bg;
+		if (fg) out.style.color = fg;
+		return out;
+	}
+
 	function nav(value) {
 		var out = { homeLink: '', categoriesMenu: '', links: [] };
 		if (value === undefined) return out;
@@ -1148,6 +1174,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.home.sections = homeSections(data && data.home && data.home.sections);
 		settings.footer = footer(data && data.footer);
 		settings.nav = nav(data && data.nav);
+		settings.announcement = announcement(data && data.announcement);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }
