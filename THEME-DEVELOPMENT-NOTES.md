@@ -2195,6 +2195,14 @@ started!** Stay tuned for an expanded product selection soon!").
   (tote, speaker, bottle, pins, gift box - all promo items) to Promo (`catalog/bsw_promo`, alt "Shop
   promotional products"). The tiles have no labels, so the alt text is each link's name. Repoint any
   tile when more categories exist. The Brand Spotlights "Shop Premium" `buttonHref` is still blank.
+- Featured-product washes (brand CSS only): in the mockup each featured card's photo sits on a
+  soft corner gradient in a brand color. Cards cycle by `nth-child(3n+1/3n+2/3n)`: Orange to the
+  bottom right, Yellow to the top right, Green to the top left, each from white at 45%. Scoped to
+  `#home-featured` (the section's id), so the Promotional Products row, category pages and product
+  pages keep plain photos. The product photos are JPEGs on white, so the `<img>` gets
+  `mix-blend-mode: multiply`: white takes the wash and the product stays as shot. A white product
+  (e.g. the water bottle) picks up a little color where it crosses the wash; transparent PNG
+  cutouts would avoid that.
 
 ## Accessibility fixes from the BSWH fork (every site)
 

@@ -861,6 +861,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-04', feature: '', commit: '', text: 'BSWH featured products: each photo sits on a soft corner wash from the mockup (Orange, Yellow, Green in turn). The featured row only; other rows, category and product pages keep plain photos. Brand stylesheet only.' },
 		{ date: '2026-12-04', feature: '', commit: '9cf7675f', text: 'BSWH brought into line with its brand guidelines: BSW Purple header, links and buttons (was Dark Purple), Dark Gray #4D4D4F text, Light Gray panels and borders, Semibold headlines, Shop by Category on white, and errors in Dark Gray marked in BSW Red. Brand stylesheet and site.json only.' },
 		{ date: '2026-12-03', feature: 'site-footer', commit: '83dc34f8', text: '`footer.copyrightInside`: the "Powered by Thumbprint \u00b7 Copyright" line moves into the site footer and the gray copyright bar (with its FAQs, Terms, Privacy and Return Policy links) goes.' },
 		{ date: '2026-12-03', feature: 'size-grid', commit: '3d73d97c', text: 'Fix: the quick-add pop-up opens again on every product. The minimum change stopped it opening (an error while it set the starting quantity).' },
