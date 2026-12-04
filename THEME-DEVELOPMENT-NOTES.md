@@ -2168,6 +2168,22 @@ started!** Stay tuned for an expanded product selection soon!").
   bottom padding inside `.mt-container`. 36px tall on desktop; wraps to two lines (54px) at 390px.
 - BSWH: BSW Yellow `#FFB71B` with Dark Gray `#4D4D4F` text (4.84:1), chosen from three mockups
   (Dark Gray with a Yellow tag, Yellow, Light Gray). No link.
+- Fixed the same day: the `<p>` is also the `.mt-container`, and `.mt-announcement p { margin: 0 }`
+  beat the container's `margin: 0 auto`, so above 1200px the text sat in a column against the left
+  edge. It's `margin: 0 auto` now. Watch for this wherever a rule sets margin on an element that is
+  also `.mt-container`.
+
+### BSWH: Orders in the account menu, icon hover (brand CSS + site.json, 2026-12-04)
+
+- "orders" is out of `nav.links`. Orders are under the person icon as **Order History** (the
+  theme's own item). In the theme that item is `visible-xs`, because on wider screens the header has
+  its own Order History button - which BSWH hides. The brand CSS shows the item at every width:
+  `.mt-header .mt-account .dropdown-menu > li.visible-xs:has(> a[href="order"]) { display: list-item !important; }`
+  (`!important` to beat Bootstrap's `.visible-xs { display: none !important }`).
+- Hovering the cart or person icon showed a blank white block: `.mt-header .mt-header-btn:hover`
+  fills buttons white (right for text buttons), but the icons are `::before` glyphs hard-set to
+  white. Icon buttons now get the open menu's Dark Gray wash (`rgba(77,77,79,0.35)`) on hover and
+  focus, with the icon white.
 
 ## Accessibility fixes from the BSWH fork (every site)
 

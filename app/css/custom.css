@@ -756,7 +756,8 @@ body {
     color: #fff;
 }
 .mt-announcement p {
-    margin: 0;
+    /* margin auto, not 0: the p is also the .mt-container, centered by its own margin. */
+    margin: 0 auto;
     padding-top: 9px;
     padding-bottom: 9px;
     font-size: 13px;
