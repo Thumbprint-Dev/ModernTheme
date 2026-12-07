@@ -1526,9 +1526,10 @@ page, and owners of several brands get a page of all their brands. Everything is
 ### Feature guide: `docs/feature-guide/` (the team's site.json reference)
 
 The internal guide to every site.json feature is an artifact built from `docs/feature-guide/`:
-https://claude.ai/artifact/395Jrbdt5Gz2anVCpLWJck. It has four tabs: Features (searchable,
+https://claude.ai/artifact/395Jrbdt5Gz2anVCpLWJck. It has five tabs: Features (searchable,
 with screenshots and copyable snippets), Build a site.json (forms that write a site's whole
-file), Check a file (finds JSON mistakes and ignored settings before pasting) and What's new.
+file), Check a file (finds JSON mistakes and ignored settings before pasting), What's new
+and Changelog.
 `docs/` sits outside `app/`, so none of it is deployed with the theme.
 
 - `features.js` is all the content. `index.html` is the page and has no content of its own.
@@ -1537,6 +1538,13 @@ file), Check a file (finds JSON mistakes and ignored settings before pasting) an
   `status` for "what this file turns on"), its keys in `schema` (or the checker calls the
   setting unknown), a `changelog` line and `updated`. New screenshots go in `img/`, with no
   customer names or order details in them.
+- **Changelog vs What's new** (split 2026-12-07): every `changelog` line has a `kind`:
+  `new` (a feature or setting), `improved`, `fixed`, `site` (one store's own update, e.g.
+  BSWH brand CSS) or `guide`. The Changelog tab lists every line by day, filterable by kind.
+  A line with a `headline` is also a highlight on What's new (a card under its month), so
+  give one only to bigger additions or changes that reach every site or open a new option:
+  a new setting area, a new flow, a visible redesign. Small fixes, renames, wording and
+  single-site updates get no headline. Lines from the same day keep their written order.
 - **Features set up outside site.json** (area `four51`, "Set up outside site.json", added
   2026-12-01 from a read of the "New Site Repo Chat" Slack group DM): the `featured-…` and
   `all-products-…` categories, Coming Soon, stock counts, favorites (`FavoriteSKUs`), the

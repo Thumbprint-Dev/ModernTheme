@@ -235,11 +235,38 @@ textarea.code { width: 100%; min-height: 160px; font: 13px/1.55 var(--mono); tab
 .privacy { font-size: 13.5px; color: var(--muted); }
 
 /* What's new */
+.news { max-width: 900px; display: grid; gap: 28px; }
+.news > header p { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+.news h3.month { font: 600 12.5px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.news ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.news article { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; display: grid; gap: 6px; }
+.news article .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--muted); }
+.news article h4 { margin: 0; font-size: 19px; line-height: 1.3; text-wrap: balance; }
+.news article p { margin: 0; max-width: 75ch; }
+.news article .more { font-weight: 600; font-size: 15px; text-decoration: none; }
+.news article .more:hover { text-decoration: underline; }
+
+/* Changelog */
+.pill.k-new { background: var(--accent-soft); color: var(--accent); }
+.pill.k-improved { background: var(--ok-soft); color: var(--ok); }
+.pill.k-fixed { background: var(--warn-soft); color: var(--warn); }
+.pill.k-site { background: var(--mock-soft); color: var(--mock); }
+.pill.k-guide { background: var(--surface-2); color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.chips button { font: 600 14px var(--body); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.chips button:hover { color: var(--ink); border-color: var(--muted); }
+.chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chips .n { font: 500 12px var(--mono); margin-left: 4px; opacity: .75; font-variant-numeric: tabular-nums; }
 .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; max-width: 860px; }
-.log li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.log > li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .log time { font: 500 13px var(--mono); color: var(--muted); padding-top: 2px; }
+.log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.log ul li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.log ul li .pill { justify-self: start; }
 .log a.f { font-weight: 600; }
 .log .c { font: 12px var(--mono); color: var(--muted); }
+.log .star { color: var(--accent); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.log-empty { color: var(--muted); padding: 14px 0; }
 
 dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
 dialog::backdrop { background: rgba(8, 14, 13, .78); }
@@ -265,7 +292,9 @@ dialog form { position: absolute; top: 8px; right: 8px; }
 	main { padding: 20px 16px 64px; }
 	.feat, .intro, .panel { padding: 18px 16px; }
 	.feat-head h2 { font-size: 22px; }
-	.log li { grid-template-columns: 1fr; gap: 2px; }
+	.log > li { grid-template-columns: 1fr; gap: 6px; }
+	.log ul li { grid-template-columns: 1fr; gap: 4px; }
+	.news article { padding: 14px 16px; }
 	code { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
@@ -288,6 +317,7 @@ dialog form { position: absolute; top: 8px; right: 8px; }
 			<a href="#build" data-tab="build">Build a site.json</a>
 			<a href="#check" data-tab="check">Check a file</a>
 			<a href="#new" data-tab="new">What's new</a>
+			<a href="#changelog" data-tab="changelog">Changelog</a>
 		</nav>
 	</div>
 </header>
@@ -297,6 +327,7 @@ dialog form { position: absolute; top: 8px; right: 8px; }
 	<section id="view-build" hidden></section>
 	<section id="view-check" hidden></section>
 	<section id="view-new" hidden></section>
+	<section id="view-changelog" hidden></section>
 </main>
 
 <dialog id="zoom">
@@ -1066,12 +1097,62 @@ function useSnippet(ref) {
 // =====================================================================
 // WHAT'S NEW
 // =====================================================================
+var KINDS = [
+	{ id: 'new', label: 'New' },
+	{ id: 'improved', label: 'Improved' },
+	{ id: 'fixed', label: 'Fixed' },
+	{ id: 'site', label: 'Site update' },
+	{ id: 'guide', label: 'Guide' }
+];
+function kindLabel(k) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === k) return KINDS[i].label; return 'Change'; }
+function kindPill(k) { return '<span class="pill k-' + esc(k || 'improved') + '">' + esc(kindLabel(k)) + '</span>'; }
+// Newest first; lines from the same day keep the order they're written in.
+function sortedLog() {
+	return G.changelog.map(function(c, i) { return { c: c, i: i }; })
+		.sort(function(a, b) { return a.c.date < b.c.date ? 1 : a.c.date > b.c.date ? -1 : a.i - b.i; })
+		.map(function(x) { return x.c; });
+}
+function commitTag(c) { return c.commit ? ' <span class="c">' + esc(c.commit) + '</span>' : ''; }
+
 function renderNew() {
-	$('#view-new').innerHTML = '<div class="panel" style="max-width:900px"><h2>What\'s new</h2><p>Theme changes that added or changed a site.json setting, newest first.</p><ol class="log">' +
-		G.changelog.map(function(c) {
-			var f = featureById(c.feature);
-			return '<li><time datetime="' + esc(c.date) + '">' + esc(fmtDate(c.date)) + '</time><div>' + (f ? '<a class="f" href="#features/' + f.id + '">' + esc(f.title) + '</a><br>' : '') + inline(c.text) + (c.commit ? ' <span class="c">' + esc(c.commit) + '</span>' : '') + '</div></li>';
-		}).join('') + '</ol></div>';
+	var months = [], byMonth = {};
+	sortedLog().filter(function(c) { return c.headline; }).forEach(function(c) {
+		var m = c.date.slice(0, 7);
+		if (!byMonth[m]) { byMonth[m] = []; months.push(m); }
+		byMonth[m].push(c);
+	});
+	var names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+	$('#view-new').innerHTML = '<div class="news"><header class="panel"><h2>What\'s new</h2><p>The bigger additions and changes to the theme, newest first. Every change, small fixes and single-site updates included, is in the <a href="#changelog">Changelog</a>.</p></header>' +
+		months.map(function(m) {
+			return '<section><h3 class="month">' + names[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</h3><ol>' +
+				byMonth[m].map(function(c) {
+					var f = featureById(c.feature);
+					return '<li><article><div class="meta"><time datetime="' + esc(c.date) + '">' + esc(fmtDate(c.date)) + '</time>' + kindPill(c.kind) + '</div>' +
+						'<h4>' + inline(c.headline) + '</h4><p>' + inline(c.text) + '</p>' +
+						(f ? '<a class="more" href="#features/' + f.id + '">' + esc(f.title) + ' in the guide \u2192</a>' : '') + '</article></li>';
+				}).join('') + '</ol></section>';
+		}).join('') + '</div>';
+}
+
+var logFilter = 'all';
+function renderChangelog() {
+	var all = sortedLog();
+	var chips = [{ id: 'all', label: 'All', n: all.length }].concat(KINDS.map(function(k) {
+		return { id: k.id, label: k.label, n: all.filter(function(c) { return c.kind === k.id; }).length };
+	})).filter(function(k) { return k.n; });
+	var shown = logFilter === 'all' ? all : all.filter(function(c) { return c.kind === logFilter; });
+	var days = [], byDay = {};
+	shown.forEach(function(c) { if (!byDay[c.date]) { byDay[c.date] = []; days.push(c.date); } byDay[c.date].push(c); });
+	$('#view-changelog').innerHTML = '<div class="panel" style="max-width:900px"><h2>Changelog</h2><p>Every change to the theme and its sites, small ones included, newest first. The bigger ones are also on <a href="#new">What\'s new</a>.</p>' +
+		'<div class="chips" role="group" aria-label="Show">' + chips.map(function(k) {
+			return '<button type="button" data-log="' + k.id + '" aria-pressed="' + (k.id === logFilter) + '">' + esc(k.label) + '<span class="n">' + k.n + '</span></button>';
+		}).join('') + '</div>' +
+		(days.length ? '<ol class="log">' + days.map(function(d) {
+			return '<li><time datetime="' + esc(d) + '">' + esc(fmtDate(d)) + '</time><ul>' + byDay[d].map(function(c) {
+				var f = featureById(c.feature);
+				return '<li>' + kindPill(c.kind) + '<div>' + (f ? '<a class="f" href="#features/' + f.id + '">' + esc(f.title) + '</a>' + (c.headline ? ' <span class="star">\u2605 What\'s new</span>' : '') + '<br>' : (c.headline ? '<span class="star">\u2605 What\'s new</span><br>' : '')) + inline(c.text) + commitTag(c) + '</div></li>';
+			}).join('') + '</ul></li>';
+		}).join('') + '</ol>' : '<p class="log-empty">Nothing of this type yet.</p>') + '</div>';
 }
 
 // =====================================================================
@@ -1081,8 +1162,9 @@ var rendered = {};
 function route() {
 	var h = location.hash.replace(/^#/, '') || 'features';
 	var parts = h.split('/'), tab = parts[0], sub = parts[1];
-	if (['features', 'build', 'check', 'new'].indexOf(tab) === -1) tab = 'features';
-	['features', 'build', 'check', 'new'].forEach(function(t) {
+	var tabs = ['features', 'build', 'check', 'new', 'changelog'];
+	if (tabs.indexOf(tab) === -1) tab = 'features';
+	tabs.forEach(function(t) {
 		$('#view-' + t).hidden = t !== tab;
 		var a = document.querySelector('[data-tab="' + t + '"]');
 		if (t === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1096,6 +1178,7 @@ function route() {
 	if (tab === 'build') { renderBuilder(sub || null); if (!sub) window.scrollTo(0, 0); }
 	if (tab === 'check') { renderChecker(); window.scrollTo(0, 0); }
 	if (tab === 'new') { if (!rendered.new) { renderNew(); rendered.new = true; } window.scrollTo(0, 0); }
+	if (tab === 'changelog') { if (!rendered.changelog) { renderChangelog(); rendered.changelog = true; } window.scrollTo(0, 0); }
 }
 
 $('#stamp').textContent = 'Updated ' + fmtDate(G.updated) + ' · ' + G.features.length + ' features';
@@ -1112,6 +1195,8 @@ document.addEventListener('keydown', function(e) {
 	if (e.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; applySearch(); }
 });
 document.addEventListener('click', function(e) {
+	var lf = e.target.closest('[data-log]');
+	if (lf) { logFilter = lf.dataset.log; renderChangelog(); var b = document.querySelector('[data-log="' + logFilter + '"]'); if (b) b.focus(); return; }
 	var t = e.target.closest('[data-copy],[data-use],[data-zoom]');
 	if (!t) return;
 	if (t.dataset.copy) { var p = t.dataset.copy.split(':'); copyText(featureById(p[0]).snippets[+p[1]].code, 'Copied the snippet'); }
