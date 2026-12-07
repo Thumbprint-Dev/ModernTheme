@@ -864,7 +864,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-07', kind: 'guide', feature: '', commit: '', text: 'The guide\'s What\'s new now shows only the bigger additions and changes. Every change is in the new Changelog tab, each marked New, Improved, Fixed, Site update or Guide, with a filter for each.' },
+		{ date: '2026-12-07', kind: 'guide', feature: '', commit: '17d2d2ea', text: 'The guide\'s What\'s new now shows only the bigger additions and changes. Every change is in the new Changelog tab, each marked New, Improved, Fixed, Site update or Guide, with a filter for each.' },
 		{ date: '2026-12-04', kind: 'site', feature: '', commit: '39287a33', text: 'BSWH featured products: the corner washes are off again - blended onto white-background photos, they dulled the products\' colors.' },
 		{ date: '2026-12-04', kind: 'site', feature: '', commit: '93520d81', text: 'BSWH featured products: each photo sits on a soft corner wash from the mockup (Orange, Yellow, Green in turn). The featured row only; other rows, category and product pages keep plain photos. Brand stylesheet only.' },
 		{ date: '2026-12-04', kind: 'site', feature: '', commit: '9cf7675f', text: 'BSWH brought into line with its brand guidelines: BSW Purple header, links and buttons (was Dark Purple), Dark Gray #4D4D4F text, Light Gray panels and borders, Semibold headlines, Shop by Category on white, and errors in Dark Gray marked in BSW Red. Brand stylesheet and site.json only.' },
