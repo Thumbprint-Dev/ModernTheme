@@ -1583,6 +1583,9 @@ and Changelog.
   to match.
 - The builder starts from the theme template, which the page fetches as
   `site-template.json`. That file is `app/site.json`, published alongside the page.
+- No `window.confirm`/`alert` in the guide: the artifact viewer blocks them, so a confirm
+  silently answers "Cancel". Questions go through `ask(msg, choices, done)`, an on-page
+  `<dialog id="ask">` (Undo all, Start over, and restarting from a template or pasted file).
 - Republish with all of its files, so the template and screenshots stay current: the page
   `docs/feature-guide/index.html`, plus `features.js`, `site-template.json` (from
   `app/site.json`) and each `img/` file at the same path.

@@ -273,6 +273,10 @@ dialog::backdrop { background: rgba(8, 14, 13, .78); }
 dialog img { display: block; max-width: 96vw; max-height: 86vh; border-radius: 8px; }
 dialog p { color: #fff; margin: 10px 4px 0; font-size: 15px; }
 dialog form { position: absolute; top: 8px; right: 8px; }
+dialog.ask { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; width: min(460px, 92vw); box-shadow: var(--shadow); }
+dialog.ask::backdrop { background: rgba(8, 14, 13, .55); }
+dialog.ask p { color: var(--ink); margin: 0 0 16px; font-size: 16px; }
+dialog.ask .startrow { justify-content: flex-end; }
 
 @media (max-width: 1080px) {
 	.builder { grid-template-columns: 1fr; }
@@ -335,6 +339,7 @@ dialog form { position: absolute; top: 8px; right: 8px; }
 	<img id="zoom-img" alt="">
 	<p id="zoom-cap"></p>
 </dialog>
+<dialog id="ask" class="ask" aria-labelledby="ask-msg"><p id="ask-msg"></p><div class="startrow" id="ask-btns"></div></dialog>
 
 <script src="features.js"></script>
 <script>
@@ -374,6 +379,21 @@ function toast(text) {
 	if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
 	t.textContent = text; t.hidden = false;
 	clearTimeout(toastTimer); toastTimer = setTimeout(function() { t.hidden = true; }, 1800);
+}
+// On-page question box. The artifact viewer blocks window.confirm, so it silently answered "Cancel".
+function ask(msg, choices, done) {
+	var d = $('#ask'), row = $('#ask-btns');
+	$('#ask-msg').textContent = msg; row.innerHTML = '';
+	function shut() { if (d.close) d.close(); else d.removeAttribute('open'); }
+	choices.concat([{ label: 'Cancel', value: null }]).forEach(function(c) {
+		var b = document.createElement('button'); b.type = 'button';
+		b.className = 'btn' + (c.primary ? ' primary' : '');
+		b.textContent = c.label;
+		b.addEventListener('click', function() { shut(); if (c.value !== null) done(c.value); });
+		row.appendChild(b);
+	});
+	if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+	var first = row.querySelector('.primary') || row.firstChild; if (first) first.focus();
 }
 function copyText(text, done) {
 	function fallback() {
@@ -812,7 +832,7 @@ function drawBuilder() {
 		G.features.filter(function(f) { return f.area === a.id && f.form.length; }).forEach(function(f) { html += builderFeature(f); });
 	});
 	html += '</div></div></div>';
-	html += '<aside class="outpanel"><div class="panel"><div class="outhead"><h2>site.json</h2><div class="startrow"><button class="btn primary" type="button" id="copyout">Copy the whole file</button><button class="btn" type="button" id="resetdraft" title="Undo every change since you started">Undo all</button></div></div>' +
+	html += '<aside class="outpanel"><div class="panel"><div class="outhead"><h2>site.json</h2><div class="startrow"><button class="btn primary" type="button" id="copyout">Copy the whole file</button><button class="btn" type="button" id="resetdraft" title="Undo every change since you started">Undo all</button><button class="btn" type="button" id="wipedraft" title="Wipe the draft and start a new file">Start over</button></div></div>' +
 		'<div class="healthline" id="health"></div><div class="outpre"><pre id="outjson"></pre></div>' +
 		'<div><p class="sub-h" style="margin:4px 0">Changes from ' + esc(B.startLabel) + '</p><div class="changes" id="changes"></div></div></div></aside></div>';
 	view.innerHTML = html;
@@ -822,22 +842,34 @@ function drawBuilder() {
 		b.addEventListener('click', function() {
 			var kind = b.dataset.start;
 			if (kind === 'paste') { $('#pastebox').hidden = !$('#pastebox').hidden; if (!$('#pastebox').hidden) $('#pastein').focus(); return; }
-			if (!confirmRestart()) return;
-			startBuilder(kind === 'template' ? B.template : {}, kind === 'template' ? 'the theme template' : 'an empty file');
-			drawBuilder();
+			confirmRestart(function() {
+				startBuilder(kind === 'template' ? B.template : {}, kind === 'template' ? 'the theme template' : 'an empty file');
+				drawBuilder();
+			});
 		});
 	});
 	$('#pasteload').addEventListener('click', function() {
 		var res = checkText($('#pastein').value);
 		if (!res.file) { $('#pasteerr').textContent = 'That isn\'t a readable site.json' + (res.parse && res.parse.line ? ' (around line ' + res.parse.line + ')' : '') + '. Check a file shows what\'s wrong.'; return; }
-		if (!confirmRestart()) return;
-		startBuilder(res.file, 'the site\'s current file');
-		drawBuilder();
+		confirmRestart(function() {
+			startBuilder(res.file, 'the site\'s current file');
+			drawBuilder();
+		});
 	});
 	$('#copyout').addEventListener('click', function() { copyText(outText(), 'Copied the whole site.json'); });
 	$('#resetdraft').addEventListener('click', function() {
-		if (!window.confirm('Undo every change since you started from ' + B.startLabel + '?')) return;
-		B.file = clone(B.start); saveDraft(); drawBuilder();
+		ask('Undo every change since you started from ' + B.startLabel + '?', [{ label: 'Undo all', value: 1, primary: true }], function() {
+			B.file = clone(B.start); saveDraft(); drawBuilder(); toast('Undid every change');
+		});
+	});
+	$('#wipedraft').addEventListener('click', function() {
+		var choices = [{ label: 'Empty file', value: 'empty', primary: !B.template }];
+		if (B.template) choices.unshift({ label: 'Theme template', value: 'template', primary: true });
+		ask('Wipe this draft and start a new site.json? Everything in it now will be cleared.', choices, function(kind) {
+			B.open = null;
+			startBuilder(kind === 'template' ? B.template : {}, kind === 'template' ? 'the theme template' : 'an empty file');
+			drawBuilder(); window.scrollTo(0, 0); toast('Started a fresh site.json');
+		});
 	});
 	view.querySelectorAll('.bfeat-head').forEach(function(h) {
 		h.addEventListener('click', function() {
@@ -851,8 +883,9 @@ function drawBuilder() {
 	if (openEl) buildForm(featureById(B.open), openEl);
 	refreshOutput();
 }
-function confirmRestart() {
-	return JSON.stringify(B.file) === JSON.stringify(B.start) || window.confirm('Start over? The changes you\'ve made so far will be lost.');
+function confirmRestart(go) {
+	if (JSON.stringify(B.file) === JSON.stringify(B.start)) { go(); return; }
+	ask('Start over? The changes you\'ve made so far will be lost.', [{ label: 'Start over', value: 1, primary: true }], go);
 }
 function builderFeature(f) {
 	var s = ''; try { s = f.status(B.file) || ''; } catch (e) {}
