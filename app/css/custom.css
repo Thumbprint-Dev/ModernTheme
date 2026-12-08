@@ -2869,6 +2869,83 @@ body.mtv-modal-open {
     border-radius: 0 8px 8px 0;
 }
 
+/* A Four51 prefix/suffix (e.g. "@fairwinds.org") reads as fixed text, not part of what's typed:
+   accent tint, a lock, and a hint under the field (.mtv-field-help). */
+.mt-pdt .mtv-modal .input-group-addon {
+    border-color: color-mix(in srgb, var(--mt-color-accent) 35%, var(--mt-color-border));
+    background: color-mix(in srgb, var(--mt-color-accent) 8%, var(--mt-color-white));
+    color: var(--mt-color-accent);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.mt-pdt .mtv-modal .input-group-addon:before {
+    content: "\f023";
+    font-family: FontAwesome;
+    font-weight: 400;
+    margin-right: 6px;
+    opacity: 0.8;
+}
+
+.mtv-field-help,
+.mtv-field-fixed,
+.mtv-field-error {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.mtv-field-help {
+    color: var(--mt-color-muted);
+}
+
+.mtv-field-fixed {
+    color: #1E7B45;
+}
+
+.mtv-field-error {
+    color: var(--mt-color-danger);
+}
+
+.mtv-affix {
+    color: var(--mt-color-muted);
+}
+
+/* After Add to Cart (variableDesigner.js design.added): the bar and next steps replace the proof
+   checkbox, and the PDT's quantity + Add To Cart foot (a later sibling) hides until "Order more". */
+variabledesigner.mtv-is-added ~ .mt-order-actions.mtv-card-foot {
+    display: none !important;
+}
+
+.mtv-added-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #E6F4EC;
+    color: #1E7B45;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.mtv-added-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mtv-added-actions .mtv-primary {
+    flex: 1 1 100%;
+    min-height: 50px;
+}
+
+.mtv-added-actions .mtv-btn {
+    flex: 1 1 200px;
+    min-height: 44px;
+}
+
 .mt-pdt .mtv .input-group .form-control:not(:last-child) {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;

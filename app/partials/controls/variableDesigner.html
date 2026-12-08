@@ -34,30 +34,44 @@
 
     <!-- STEP 2: a saved design is loaded. Review it and add to cart; the PDT's quantity + Add To Cart
          follow as this card's foot. -->
-    <div class="mtv-card" ng-class="{'mtv-card--joined': allowAddToOrder}" ng-if="LineItem.Variant">
+    <div class="mtv-card" ng-class="{'mtv-card--joined': allowAddToOrder && !design.added}" ng-if="LineItem.Variant">
         <div class="mtv-top">
             <div>
                 <p class="mtv-eyebrow">{{'Your design' | r | xlat}}</p>
                 <h2 class="mtv-title">{{LineItem.Variant.ExternalID || ('Saved design' | r | xlat)}}</h2>
             </div>
-            <span class="mtv-pill"><i class="fa fa-check" aria-hidden="true"></i> {{'Saved' | r | xlat}}</span>
+            <span class="mtv-pill" ng-if="!design.added"><i class="fa fa-check" aria-hidden="true"></i> {{'Saved' | r | xlat}}</span>
+            <span class="mtv-pill" ng-if="design.added"><i class="fa fa-check" aria-hidden="true"></i> {{'In your cart' | r | xlat}}</span>
         </div>
         <ol class="mtv-steps mtv-steps--row">
             <li ng-class="design.step(1)"><span class="mtv-step-n">1</span>{{'Design' | r | xlat}}</li>
             <li ng-class="design.step(2)"><span class="mtv-step-n">2</span>{{'Review & add to cart' | r | xlat}}</li>
         </ol>
         <dl class="mtv-summary" ng-if="design.summary.length">
-            <div ng-repeat="row in design.summary"><dt>{{row.label}}</dt><dd>{{row.value}}</dd></div>
+            <!-- A Four51 prefix/suffix (e.g. "@fairwinds.org") shows with the value, as it prints. -->
+            <div ng-repeat="row in design.summary"><dt>{{row.label}}</dt><dd><span class="mtv-affix" ng-if="row.prefix">{{row.prefix}}</span>{{row.value}}<span class="mtv-affix" ng-if="row.suffix">{{row.suffix}}</span></dd></div>
         </dl>
-        <div class="mtv-summary-actions">
+        <div class="mtv-summary-actions" ng-if="!design.added">
             <span>{{'Something wrong? Change it and save again.' | r | xlat}}</span>
             <span class="mtv-summary-links">
                 <button type="button" class="mtv-link" ng-click="design.edit($event)">{{'Edit design' | r | xlat}}</button>
                 <button type="button" class="mtv-link" ng-if="canCreateVariant" redirect="/product/{{LineItem.Product.InteropID}}">{{'Start a new design' | r | xlat}}</button>
             </span>
         </div>
-        <mtvorderspecs ng-if="design.hasOrderSpecs && allowAddToOrder && !isComingSoon()"></mtvorderspecs>
-        <label class="mtv-ack" ng-if="design.proof && allowAddToOrder && !isComingSoon()" ng-class="{'mtv-ack--checked': design.proofChecked}">
+        <!-- After Add to Cart: what went in, and what to do next. The PDT's order foot hides meanwhile. -->
+        <div class="mtv-added" ng-if="design.added">
+            <p class="mtv-added-bar" role="status">
+                <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                <span>{{'Added to your cart' | r | xlat}}<span ng-if="design.added.quantity"> &middot; {{'Qty' | r | xlat}} {{design.added.quantity}}</span><span ng-if="design.added.total > 0 && !(user.Permissions.contains('HidePricing'))"> &middot; {{design.added.total | culturecurrency}}</span></span>
+            </p>
+            <div class="mtv-added-actions">
+                <button type="button" class="mtv-primary" ng-click="design.viewCart()">{{'View cart' | r | xlat}}</button>
+                <button type="button" class="mtv-btn" ng-if="canCreateVariant" ng-click="design.another()">{{'Create another design' | r | xlat}}</button>
+                <button type="button" class="mtv-btn" ng-click="design.orderMore()">{{'Order more of this design' | r | xlat}}</button>
+            </div>
+        </div>
+        <mtvorderspecs ng-if="design.hasOrderSpecs && allowAddToOrder && !isComingSoon() && !design.added"></mtvorderspecs>
+        <label class="mtv-ack" ng-if="design.proof && allowAddToOrder && !isComingSoon() && !design.added" ng-class="{'mtv-ack--checked': design.proofChecked}">
             <input type="checkbox" ng-model="design.proofChecked" ng-change="design.setProof(design.proofChecked)" />
             <span class="mtv-ack-text">
                 <strong>{{'I\'ve reviewed my proof and everything is correct' | r | xlat}}<span class="mtv-req" aria-hidden="true">*</span></strong>
@@ -97,6 +111,9 @@
                             <div class="mtv-cell mtv-w-{{f.wide}} mtv-s-{{f.small}}" ng-repeat="f in row">
                                 <span class="mtv-counter" ng-if="f.counter">{{(design.working.Specs[f.name].Value || '').length}}/{{f.counter}}</span>
                                 <div mtvfield="f"></div>
+                                <p class="mtv-field-error" ng-if="design.affixError[f.name]"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{'Type only the part before the @.' | r | xlat}}</p>
+                                <p class="mtv-field-fixed" ng-if="design.tidiedNote(f)"><i class="fa fa-check" aria-hidden="true"></i> {{'Removed the extra' | r | xlat}} {{f.suffix || f.prefix}}. {{'It\'s already added.' | r | xlat}}</p>
+                                <p class="mtv-field-help" ng-if="f.help && !design.affixError[f.name] && !design.tidiedNote(f)">{{f.help | r | xlat}}</p>
                             </div>
                         </div>
                     </div>

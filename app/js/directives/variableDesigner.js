@@ -22,6 +22,16 @@
 // characters or fewer show a character counter. A dropdown with one real option hides Four51's
 // automatic "Other" choice (Allow Other Value), since there's nothing to choose between.
 //
+// A text field with a prefix or suffix set in Four51 (e.g. "@fairwinds.org" on Email) says so under
+// the box, and the box's add-on reads as fixed. Shoppers often type the whole address anyway, so
+// on leaving the field (and before saving) a typed copy of the suffix or prefix is taken off again,
+// with a note; with an "@" suffix, any other "@address" is flagged instead. The review step shows
+// such values whole (prefix + value + suffix), as they print.
+//
+// After Add to Cart (event:addedToCart for this design) step 2 shows as done, the card says "In
+// your cart" and offers View cart, Create another design and Order more of this design; the PDT's
+// quantity + Add To Cart foot hides until "Order more" (CSS: variabledesigner.mtv-is-added).
+//
 // Saving creates the design (Variant.save) and opens /product/:id/:variantID, the same page the
 // old spec form went to. Used by the ModernTheme PDT only where ProductCtrl.useDesigner() says so;
 // cart and approval edits keep the old spec-form page.
@@ -96,6 +106,26 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 		return field.tag === 'customtextfield' && spec.ControlType === 'Text' && !(spec.Lines > 1);
 	}
 
+	// A text spec's prefix and suffix from Four51 (blank when it has none). A saved design's spec
+	// may come back without them, so the product's own spec fills in.
+	function affixes(spec, productSpec) {
+		var from = function(key) {
+			var v = spec && spec[key];
+			if (!v && productSpec) v = productSpec[key];
+			return v && String(v) !== 'null' ? String(v) : '';
+		};
+		if (!spec || spec.ControlType !== 'Text') return { prefix: '', suffix: '' };
+		return { prefix: from('Prefix'), suffix: from('Suffix') };
+	}
+
+	function endsWithText(value, end) {
+		return value.length >= end.length && value.slice(-end.length).toLowerCase() === end.toLowerCase();
+	}
+
+	function startsWithText(value, start) {
+		return value.slice(0, start.length).toLowerCase() === start.toLowerCase();
+	}
+
 	return {
 		restrict: 'E',
 		scope: false,
@@ -123,7 +153,13 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 				proof: null,
 				proofChecked: false,
 				orderSpecs: {},
-				hasOrderSpecs: false
+				hasOrderSpecs: false,
+				// Per field name: the value a typed prefix/suffix was taken off ('tidied'), or that
+				// still holds another "@address" ('affixError').
+				tidied: {},
+				affixError: {},
+				// { quantity, total } once this design has gone into the cart from this page.
+				added: null
 			};
 			var templateFields = null;
 			var templateFor = null;
@@ -176,6 +212,60 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 				return variant;
 			}
 
+			function productSpec(name) {
+				var p = product();
+				return p && p.Specs ? p.Specs[name] : null;
+			}
+
+			function affixHelp(fix) {
+				if (fix.suffix && fix.suffix.charAt(0) === '@')
+					return 'Type only the part before the @. We add ' + fix.suffix + ' for you.';
+				if (fix.prefix && fix.suffix)
+					return 'We add \u201c' + fix.prefix + '\u201d before and \u201c' + fix.suffix + '\u201d after what you type.';
+				if (fix.suffix) return 'We add \u201c' + fix.suffix + '\u201d after what you type.';
+				if (fix.prefix) return 'We add \u201c' + fix.prefix + '\u201d before what you type.';
+				return '';
+			}
+
+			// Takes a typed copy of each field's suffix/prefix off its value, and flags any other
+			// "@address" in a field whose suffix starts with "@". Returns the labels still flagged.
+			design.tidy = function() {
+				var flagged = [];
+				if (!design.working) return flagged;
+				angular.forEach(design.fields, function(f) {
+					if (!f.prefix && !f.suffix) return;
+					var spec = design.working.Specs[f.name];
+					if (!spec || spec.Value == null) return;
+					var value = String(spec.Value), trimmed = value.trim(), changed = false;
+					if (f.suffix && trimmed.length > f.suffix.length && endsWithText(trimmed, f.suffix)) {
+						trimmed = trimmed.slice(0, -f.suffix.length).trim();
+						changed = true;
+					}
+					if (f.prefix && trimmed.length > f.prefix.length && startsWithText(trimmed, f.prefix)) {
+						trimmed = trimmed.slice(f.prefix.length).trim();
+						changed = true;
+					}
+					if (changed) {
+						spec.Value = trimmed;
+						design.tidied[f.name] = trimmed;
+					}
+					design.affixError[f.name] = !!(f.suffix && f.suffix.charAt(0) === '@' && trimmed.indexOf('@') > -1);
+					if (design.affixError[f.name]) flagged.push(f.label);
+				});
+				return flagged;
+			};
+
+			design.tidiedNote = function(f) {
+				var spec = design.working && design.working.Specs[f.name];
+				return !!(spec && design.tidied[f.name] !== undefined && design.tidied[f.name] === spec.Value && !design.affixError[f.name]);
+			};
+
+			element.on('focusout', function(e) {
+				var t = e.target;
+				if (!design.modal || !t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+				scope.$evalAsync(function() { design.tidy(); });
+			});
+
 			function render() {
 				if (!templateFields) return;
 				var fields = [], rows = [], rowOf = {};
@@ -191,6 +281,10 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 							small: f.small,
 							counter: isShortText(f, spec) && spec.MaxLength > 0 && spec.MaxLength <= 100 ? spec.MaxLength : 0
 						};
+						var fix = affixes(spec, productSpec(f.name));
+						field.prefix = fix.prefix;
+						field.suffix = fix.suffix;
+						field.help = affixHelp(fix);
 						fields.push(field);
 						if (!rowOf[f.row]) rows.push(rowOf[f.row] = []);
 						rowOf[f.row].push(field);
@@ -204,8 +298,10 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 				if (saved && saved.Specs) {
 					angular.forEach(templateFields, function(f) {
 						var spec = saved.Specs[f.name];
-						if (spec && spec.Value && String(spec.Value) !== 'null' && summary.length < 8)
-							summary.push({ label: labelOf(f, spec), value: spec.Value });
+						if (spec && spec.Value && String(spec.Value) !== 'null' && summary.length < 8) {
+							var fix = affixes(spec, productSpec(f.name));
+							summary.push({ label: labelOf(f, spec), value: spec.Value, prefix: fix.prefix, suffix: fix.suffix });
+						}
 					});
 				}
 				design.summary = summary;
@@ -328,6 +424,8 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 			design.open = function(kind, $event) {
 				opener = $event && $event.currentTarget || document.activeElement;
 				design.error = null;
+				design.tidied = {};
+				design.affixError = {};
 				design.submitted = false;
 				design.confirmDelete = null;
 				if (kind === 'previous') loadPreviews();
@@ -377,6 +475,11 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 			design.save = function(asNew) {
 				design.submitted = true;
 				design.error = null;
+				var flagged = design.tidy();
+				if (flagged.length) {
+					design.error = 'Type only the part before the @ in: ' + flagged.join(', ') + '.';
+					return;
+				}
 				var missing = [];
 				angular.forEach(design.fields, function(f) {
 					var s = design.working.Specs[f.name];
@@ -451,7 +554,40 @@ function($http, $templateCache, $location, $route, $timeout, $document, Variant)
 			design.step = function(n) {
 				var designing = !scope.LineItem.Variant;
 				if (n === 1) return designing ? 'on' : 'done';
-				return designing ? '' : 'on';
+				if (designing) return '';
+				return design.added ? 'done' : 'on';
+			};
+
+			// This design just went into the cart from this page (productCtrl.js addToOrder).
+			scope.$on('event:addedToCart', function(e, details) {
+				var saved = scope.LineItem && scope.LineItem.Variant;
+				if (!design.active || !saved || !details || !details.variant) return;
+				if (details.variant !== saved && details.variant.InteropID !== saved.InteropID) return;
+				design.added = { quantity: details.quantity, total: scope.LineItem.LineTotal };
+			});
+
+			scope.$watch('design.added', function(added) {
+				element.toggleClass('mtv-is-added', !!added);
+			});
+
+			design.viewCart = function() {
+				$location.path('/cart');
+			};
+
+			// Back to step 1 with the new-design pop-up open.
+			design.another = function() {
+				remembered.product = product().InteropID;
+				remembered.reopen = 'new';
+				design.added = null;
+				go(productPath());
+			};
+
+			design.orderMore = function() {
+				design.added = null;
+				$timeout(function() {
+					var qty = $document[0].querySelector('.mtv-card-foot select, .mtv-card-foot input');
+					if (qty) qty.focus();
+				});
 			};
 
 			scope.$watch('LineItem.Product', function(p) {

@@ -14,7 +14,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-12-07',
+	updated: '2026-12-08',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -864,6 +864,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-08', kind: 'improved', headline: 'Design panel: clearer email suffix and an in-cart step', feature: '', commit: '', text: 'Design panel on variable products (e.g. Fairwinds business cards): a Four51 prefix or suffix such as "@fairwinds.org" shows as fixed text with a hint under the box, a typed copy of it is taken off again (another @address is flagged), and the review step shows the email whole. After Add to Cart, step 2 turns green with "In your cart", View cart, Create another design and Order more of this design. Built in, nothing to set.' },
 		{ date: '2026-12-07', kind: 'guide', feature: '', commit: '17d2d2ea', text: 'The guide\'s What\'s new now shows only the bigger additions and changes. Every change is in the new Changelog tab, each marked New, Improved, Fixed, Site update or Guide, with a filter for each.' },
 		{ date: '2026-12-04', kind: 'site', feature: '', commit: '39287a33', text: 'BSWH featured products: the corner washes are off again - blended onto white-background photos, they dulled the products\' colors.' },
 		{ date: '2026-12-04', kind: 'site', feature: '', commit: '93520d81', text: 'BSWH featured products: each photo sits on a soft corner wash from the mockup (Orange, Yellow, Green in turn). The featured row only; other rows, category and product pages keep plain photos. Brand stylesheet only.' },

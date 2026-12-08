@@ -751,6 +751,29 @@ the panel, because a stock rule below 768px (`.view-form-icon.view-form-icon-inp
 `design.editing` is always false now (editing happens in the pop-up); it stays because the PDT
 reads it. The pop-up has no section headings - the fields run in spec-form order.
 
+**Prefixes and suffixes (2026-12-08, from Fairwinds feedback).** A text spec with a Four51 Prefix
+or Suffix (Fairwinds' Email has Suffix `@fairwinds.org`) used to look like a grey label, and
+shoppers typed the whole address anyway, so it printed `first.last@fairwinds.org@fairwinds.org`.
+Now, in the pop-up only (`.mtv-modal .input-group-addon`), the add-on is accent-tinted with a lock,
+and a hint sits under the box ("Type only the part before the @. We add @fairwinds.org for you.",
+or "We add "X" after what you type" for other affixes). On leaving a field (`focusout`) and again
+on save, `design.tidy()` takes a typed copy of the suffix/prefix off the value (any case, outer
+spaces ignored) and shows "Removed the extra @fairwinds.org. It's already added." With an `@`
+suffix, any other `@address` left in the value is flagged under the box and blocks saving. Only
+an exact copy of the affix is ever removed. The review step shows such values whole
+(`first.last` + muted `@fairwinds.org`), as they print. The affixes come from the design's spec,
+or the product's spec when a saved design's spec lacks them.
+
+**After Add to Cart.** `productCtrl.addToOrder` already broadcasts `event:addedToCart` with the
+variant; the panel listens, and for its own design sets `design.added` ({quantity, total}).
+Step 2 turns done, "Saved" becomes "In your cart", the proof checkbox and order specs make way
+for a green "Added to your cart - Qty 250 - $39.35" bar (price hidden with HidePricing) and
+three buttons: View cart, Create another design (back to step 1 with the New design pop-up
+open, via `remembered.reopen = 'new'`) and Order more of this design (clears `design.added`
+and focuses the quantity). The PDT's quantity + Add To Cart foot hides meanwhile through
+`variabledesigner.mtv-is-added ~ .mt-order-actions.mtv-card-foot` in custom.css, so the PDT
+didn't need to change. The cart toast still shows as well.
+
 - **Fields still come from the product's spec form in admin.** The panel fetches `specform.hcf` for
   the product and lifts out its field elements (`customtextfield`, `customselectionfield`,
   `ocmaskfield`, anything with `customfield`/`spec1="Variant.Specs.X"`), then compiles each against a
