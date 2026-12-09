@@ -69,8 +69,7 @@ const TREE = [
 test('off unless enabled, with the documented defaults', () => {
 	const { config, warnings } = siteConfig({});
 	assert.equal(config.enabled, false);
-	assert.equal(config.scope, 'branch');
-	assert.equal(config.allLabel, 'All {category}');
+	assert.equal(config.scope, 'all');
 	assert.equal(config.showIcons, true);
 	assert.equal(config.hideSubcategoryTiles, true);
 	assert.deepEqual(warnings, []);
@@ -116,55 +115,51 @@ test('a quoted "true" does not switch it on', () => {
 	assert.equal(warnings.length, 1);
 });
 
-test('branch: the top-level category\'s subcategories under All <category>, the open one expanded', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true, icons: { mens: 'fa-male' } } });
+test('all (default): every top-level category, the open one with its subcategories nested under it', () => {
+	const { config } = siteConfig({ categorySidebar: { enabled: true } });
 	const menu = sidebar().build(TREE, 'MENS-POLOS', config);
-	assert.equal(menu.root.name, 'All Apparel');
-	assert.equal(menu.root.active, false);
-	assert.deepEqual(menu.items.map((i) => i.id), ['mens', 'womens', 'headwear']);
-	const mens = menu.items[0];
-	assert.equal(mens.active, true);
-	assert.equal(mens.current, false);
-	assert.deepEqual(mens.icon, { type: 'fa', value: 'fa-male' });
-	assert.deepEqual(mens.children.map((i) => [i.id, i.current]), [['mens-polos', true], ['mens-jackets', false]]);
-	assert.equal(mens.children[0].icon, null);
-	// No icon set: the category's own image, else its first letter.
-	assert.deepEqual(menu.items[1].icon, { type: 'photo', value: 'https://img.example.com/womens.jpg' });
-	assert.deepEqual(menu.items[2].icon, { type: 'letter', value: 'H' });
+	// Utility categories left out; Print still listed below Apparel.
+	assert.deepEqual(menu.items.map((i) => [i.id, i.active, i.current]), [['apparel', true, false], ['print', false, false]]);
+	assert.deepEqual(menu.items[0].icon, { type: 'letter', value: 'A' });
+	const subs = menu.items[0].children;
+	assert.deepEqual(subs.map((i) => [i.id, i.depth, i.active]), [['mens', 1, true], ['womens', 1, false], ['headwear', 1, false]]);
+	// No site.json icon: the category's Four51 image, else its first letter.
+	assert.deepEqual(subs.map((i) => i.icon), [
+		{ type: 'letter', value: 'M' },
+		{ type: 'photo', value: 'https://img.example.com/womens.jpg' },
+		{ type: 'letter', value: 'H' }
+	]);
+	assert.equal(subs[0].children[0].icon, null);
+	assert.deepEqual(subs[0].children.map((i) => [i.id, i.depth, i.current]), [['mens-polos', 2, true], ['mens-jackets', 2, false]]);
+	assert.equal(subs[1].children.length, 0);
 	assert.equal(menu.items[1].children.length, 0);
 	assert.equal(menu.current.InteropID, 'mens-polos');
 });
 
-test('branch: on the top-level category itself, All <category> is current', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true, allLabel: 'Everything in {category}' } });
+test('a site.json icon wins on a subcategory; deeper levels never get one', () => {
+	const { config } = siteConfig({ categorySidebar: { enabled: true, icons: { mens: 'fa-male', 'mens-polos': 'fa-star' } } });
+	const subs = sidebar().build(TREE, 'mens-polos', config).items[0].children;
+	assert.deepEqual(subs[0].icon, { type: 'fa', value: 'fa-male' });
+	// Siblings without one: their own image, else their first letter, so the column lines up.
+	assert.deepEqual(subs[1].icon, { type: 'photo', value: 'https://img.example.com/womens.jpg' });
+	assert.deepEqual(subs[2].icon, { type: 'letter', value: 'H' });
+	assert.equal(subs[0].children[0].icon, null);
+});
+
+test('on a top-level category it is current and open; a closed one stays shut', () => {
+	const { config } = siteConfig({ categorySidebar: { enabled: true, showIcons: false } });
 	const menu = sidebar().build(TREE, 'apparel', config);
-	assert.equal(menu.root.name, 'Everything in Apparel');
-	assert.equal(menu.root.current, true);
-	assert.ok(menu.items.every((i) => !i.active));
-});
-
-test('branch falls back to every top-level category when the category has no subcategories', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true } });
-	const menu = sidebar().build(TREE, 'print', config);
-	assert.equal(menu.root, null);
-	assert.deepEqual(menu.items.map((i) => [i.id, i.current]), [['apparel', false], ['print', true]]);
-});
-
-test('all: every top-level category, utility ones left out, the open branch expanded', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true, scope: 'all', showIcons: false } });
-	const menu = sidebar().build(TREE, 'womens', config);
-	assert.equal(menu.root, null);
-	assert.deepEqual(menu.items.map((i) => i.id), ['apparel', 'print']);
+	assert.deepEqual(menu.items.map((i) => [i.id, i.current, i.children.length]), [['apparel', true, 3], ['print', false, 0]]);
 	assert.equal(menu.items[0].icon, null);
-	assert.deepEqual(menu.items[0].children.map((i) => [i.id, i.current]), [['mens', false], ['womens', true], ['headwear', false]]);
+	assert.ok(menu.items[0].children.every((i) => !i.active));
 });
 
-test('the All item is left out when a real subcategory already has that name', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true } });
-	const tree = [cat('ds_ap', 'Apparel', [cat('ds_ap_all', 'All  Apparel'), cat('ds_ap_mens', 'Mens')])];
-	const menu = sidebar().build(tree, 'ds_ap', config);
-	assert.equal(menu.root, null);
-	assert.deepEqual(menu.items.map((i) => i.id), ['ds_ap_all', 'ds_ap_mens']);
+test('branch: only the open top-level category, with its subcategories under it', () => {
+	const { config } = siteConfig({ categorySidebar: { enabled: true, scope: 'branch' } });
+	const menu = sidebar().build(TREE, 'womens', config);
+	assert.deepEqual(menu.items.map((i) => i.id), ['apparel']);
+	assert.deepEqual(menu.items[0].children.map((i) => [i.id, i.current]), [['mens', false], ['womens', true], ['headwear', false]]);
+	assert.deepEqual(sidebar().build(TREE, 'print', config).items.map((i) => i.id), ['print']);
 });
 
 test('back goes to the parent category, or to all categories from a top-level one; showBack false hides it', () => {
@@ -176,9 +171,8 @@ test('back goes to the parent category, or to all categories from a top-level on
 	assert.equal(sidebar().build(TREE, 'mens', off).back, null);
 });
 
-test('a blank allLabel leaves the item out; an unknown category gives no menu', () => {
-	const { config } = siteConfig({ categorySidebar: { enabled: true, allLabel: '' } });
-	assert.equal(sidebar().build(TREE, 'mens', config).root, null);
+test('an unknown category or a missing tree gives no menu', () => {
+	const { config } = siteConfig({ categorySidebar: { enabled: true } });
 	assert.equal(sidebar().build(TREE, 'nope', config), null);
 	assert.equal(sidebar().build(null, 'mens', config), null);
 });

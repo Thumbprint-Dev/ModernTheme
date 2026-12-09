@@ -1716,11 +1716,18 @@ Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
 - **Recursion in Angular 1.2 templates**: `categorySidebarLevel.html` includes itself via
   `<ul ng-if ng-init="level = item.children" ng-include>`. The `ng-if` is what makes this safe:
   its new scope receives the `ng-init`, so the parent's `level` isn't overwritten.
+- **It's a tree** (changed 2026-12-10 after DataSpring review): `scope: "all"` (default) lists
+  every top-level category, and the open one's subcategories sit indented under it on a guide
+  line, so other sections (Promo...) stay one click away. `"branch"` lists only the open
+  top-level category, its subcategories under it. The first version listed a branch's
+  subcategories as top-level rows under a generated "All {category}" item; that read as flat,
+  hid the other sections and duplicated sites' own "All Apparel" subcategories, so `allLabel` is
+  gone (an old site.json key is just ignored) - the parent row itself links to everything in it.
+- **Subcategory icons**: depth 0 and depth 1 get icons (depth 1 smaller, 28px), from the same
+  chain - site.json `icons`, the category's Four51 image, `defaultIcon`, its first letter (W for
+  Womens). Deeper levels are plain text.
 - **Back link** (`showBack`, default on): to the parent category, or `catalog` (home) from a
-  top-level one. Added after DataSpring testing (2026-12-10): in `branch` the menu shows only
-  the current top-level category, so without it the only way out was the top nav.
-- **No duplicate "All" item**: when the top-level category has a real subcategory named the same
-  as `allLabel` (DataSpring's Apparel > "All Apparel", `ds_ap_all`), the generated item is dropped.
+  top-level one.
 - With the menu on, the subcategory tiles are hidden only when the category has products
   (`hideSubcategoryTiles()`); a parent category with none keeps its tiles so the page isn't empty.
 

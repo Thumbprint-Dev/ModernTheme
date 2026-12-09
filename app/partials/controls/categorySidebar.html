@@ -21,16 +21,11 @@
         </a>
         <h2 class="mt-catnav-heading">{{(site.categorySidebar.heading || 'Categories') | r | xlat}}</h2>
         <ul class="mt-catnav-list">
-            <li ng-if="sidebar.root" class="mt-catnav-item mt-catnav-item--all" ng-class="{'is-active': sidebar.root.active}">
-                <a ng-href="{{sidebar.root.href}}" class="mt-catnav-link" ng-attr-aria-current="{{sidebar.root.current ? 'page' : undefined}}" ng-click="sidebarUi.open = false">
-                    <span ng-init="icon = sidebar.root.icon" ng-include="'partials/controls/categorySidebarIcon.html'"></span>
-                    <span class="mt-catnav-label" ng-bind-html="sidebar.root.name"></span>
-                </a>
-            </li>
             <li ng-repeat="item in sidebar.items" class="mt-catnav-item" ng-class="{'is-active': item.active, 'is-current': item.current}">
                 <a ng-href="{{item.href}}" class="mt-catnav-link" ng-attr-aria-current="{{item.current ? 'page' : undefined}}" ng-click="sidebarUi.open = false">
                     <span ng-init="icon = item.icon" ng-include="'partials/controls/categorySidebarIcon.html'"></span>
-                    <span class="mt-catnav-label" ng-bind-html="item.name"></span>                </a>
+                    <span class="mt-catnav-label" ng-bind-html="item.name"></span>
+                </a>
                 <ul ng-if="item.children.length" class="mt-catnav-sub" ng-init="level = item.children" ng-include="'partials/controls/categorySidebarLevel.html'"></ul>
             </li>
         </ul>

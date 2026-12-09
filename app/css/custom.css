@@ -1547,8 +1547,7 @@ body {
 }
 
 /* The current category itself gets a soft tint behind the row as well. */
-.mt-catnav-item.is-current > .mt-catnav-link,
-.mt-catnav-item--all.is-active > .mt-catnav-link {
+.mt-catnav-item.is-current > .mt-catnav-link {
     background: var(--mt-color-divider);
     background: color-mix(in srgb, var(--mt-color-accent) 9%, transparent);
 }
@@ -1621,37 +1620,46 @@ body {
     box-shadow: 0 0 0 2px var(--mt-color-accent);
 }
 
-/* Deeper levels: an indented list on a guide line under the open item's icon. */
+/* Subcategories: indented under their parent, on a guide line that drops from the parent's icon,
+   so the list reads as Apparel > (Mens, Womens, ...) with the next top-level category below. */
 .mt-catnav-sub {
-    margin: 2px 0 8px 29px;
-    padding-left: 12px;
-    border-left: 1px solid var(--mt-color-border);
+    margin: 4px 0 10px 30px;
+    padding-left: 14px;
+    border-left: 2px solid var(--mt-color-border);
 }
 
 .mt-catnav-sub .mt-catnav-sub {
-    margin-left: 4px;
-    margin-bottom: 2px;
+    margin: 2px 0 4px 12px;
 }
 
 .mt-catnav--no-icons .mt-catnav-sub {
-    margin-left: 10px;
+    margin-left: 12px;
+}
+
+.mt-catnav-subitem + .mt-catnav-subitem {
+    margin-top: 1px;
 }
 
 .mt-catnav-sublink {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     position: relative;
-    padding: 8px 10px;
+    min-height: 36px;
+    padding: 6px 10px;
     border-radius: 8px;
     font-size: 14px;
     line-height: 1.3;
-    color: var(--mt-color-muted);
+    color: var(--mt-color-text-soft);
     text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .mt-catnav-sublink:hover,
 .mt-catnav-sublink:focus {
     color: var(--mt-color-text-strong);
     background: var(--mt-color-divider);
+    background: color-mix(in srgb, var(--mt-color-accent) 7%, transparent);
     text-decoration: none;
 }
 
@@ -1660,16 +1668,63 @@ body {
     font-weight: 600;
 }
 
+.mt-catnav-subitem.is-current > .mt-catnav-sublink {
+    background: var(--mt-color-divider);
+    background: color-mix(in srgb, var(--mt-color-accent) 9%, transparent);
+}
+
 /* A marker on the guide line beside the current subcategory. */
 .mt-catnav-subitem.is-current > .mt-catnav-sublink::before {
     content: '';
     position: absolute;
-    left: -13px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
+    left: -16px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
     border-radius: 2px;
     background: var(--mt-color-accent);
+}
+
+/* Smaller icons on subcategories (only when site.json gives them icons). */
+.mt-catnav-sublink .mt-catnav-icon {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+}
+
+.mt-catnav-sublink .mt-catnav-glyph {
+    width: 16px;
+    height: 16px;
+}
+
+.mt-catnav-sublink .mt-catnav-icon .fa {
+    font-size: 13px;
+}
+
+.mt-catnav-sublink .mt-catnav-icon--img img {
+    width: 18px;
+    height: 18px;
+}
+
+.mt-catnav-sublink .mt-catnav-letter {
+    font-size: 12px;
+}
+
+.mt-catnav-sublink:hover .mt-catnav-icon {
+    border-color: var(--mt-color-accent);
+    color: var(--mt-color-accent);
+}
+
+.mt-catnav-subitem.is-active > .mt-catnav-sublink .mt-catnav-icon {
+    background: var(--mt-color-accent);
+    border-color: var(--mt-color-accent);
+    color: var(--mt-color-white);
+}
+
+.mt-catnav-subitem.is-active > .mt-catnav-sublink .mt-catnav-icon--img,
+.mt-catnav-subitem.is-active > .mt-catnav-sublink .mt-catnav-icon--photo {
+    background: var(--mt-color-white);
+    box-shadow: 0 0 0 2px var(--mt-color-accent);
 }
 
 /* Phones/tablets toggle - hidden on desktop, where the panel always shows. */
@@ -1765,6 +1820,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .mt-catnav-link,
+    .mt-catnav-sublink,
     .mt-catnav-icon,
     .mt-catnav-toggle-chevron {
         transition: none;

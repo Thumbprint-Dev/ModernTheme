@@ -1,18 +1,17 @@
 // The category menu beside the products on a category page (site.json categorySidebar, drawn by
 // partials/controls/categorySidebar.html). Works out, from the nav tree ($scope.tree), what the
-// menu lists for the category being viewed:
+// menu lists for the category being viewed. It's a tree:
 //
-//   scope "branch" (default): the current top-level category's subcategories, under an
-//     "All <category>" item for the top-level category itself - e.g. on Apparel > Mens:
-//     All Apparel, Mens (active), Womens, Headwear. A top-level category with no subcategories
-//     falls back to "all", so the menu always has somewhere to go.
-//   scope "all": every top-level category.
+//   scope "all" (default): every top-level category; the open one shows its subcategories
+//     indented under it - e.g. on Apparel > Mens: Apparel, then Mens (current), Womens, Hats
+//     under it, then Promo and the rest below.
+//   scope "branch": only the top-level category being browsed, with its subcategories under it.
 //
-// The item on the way to the current category is open, showing its own subcategories, however
-// deep the catalog goes. Only the first level carries icons; deeper levels are a plain indented
-// list. Returns null when the category isn't in the tree (or the tree hasn't loaded), and the
-// page then lays out without a menu. The Featured and All Products utility categories are left
-// out, as in the nav.
+// Each item on the way to the current category is open, however deep the catalog goes. Top-level
+// categories and their subcategories carry an icon (site.json, else the category's Four51 image,
+// else defaultIcon, else its first letter - "W" for Womens); deeper levels are plain text. Returns null when the category
+// isn't in the tree (or the tree hasn't loaded), and the page then lays out without a menu. The
+// Featured and All Products utility categories are left out, as in the nav.
 four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppConst, CategoryPath) {
 	function startsWith(id, prefix) {
 		return !!id && !!prefix && id.toLowerCase().indexOf(prefix.toLowerCase()) === 0;
@@ -55,6 +54,8 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 
 	// path: the categories from this list's level down to the current one (path[0] sits in list).
 	function items(list, path, depth, config) {
+		// Icons on the top level and the first sublevel (smaller there), never deeper.
+		var withIcons = depth <= 1;
 		return realCategories(list).map(function(cat) {
 			var onPath = !!path.length && sameID(cat.InteropID, path[0].InteropID);
 			var current = onPath && path.length === 1;
@@ -67,7 +68,7 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 				active: onPath,
 				current: current,
 				depth: depth,
-				icon: depth === 0 ? iconFor(cat, config) : null,
+				icon: withIcons ? iconFor(cat, config) : null,
 				children: children
 			};
 		});
@@ -78,37 +79,14 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 		var path = CategoryPath.get(tree, interopID);
 		if (!path.length) return null;
 
-		var root = path[0];
 		// back: a link out of this part of the catalog, above the list - to the parent category,
 		// or from a top-level category to the home page's category tiles (name null).
 		var parent = path.length > 1 ? path[path.length - 2] : null;
 		var menu = {
-			root: null, items: [], current: path[path.length - 1],
+			items: config.scope === 'branch' ? items([path[0]], path, 0, config) : items(tree, path, 0, config),
+			current: path[path.length - 1],
 			back: config.showBack ? (parent ? { href: 'catalog/' + parent.InteropID, name: parent.Name } : { href: 'catalog', name: null }) : null
 		};
-		if (config.scope === 'branch' && realCategories(root.SubCategories).length) {
-			menu.items = items(root.SubCategories, path.slice(1), 0, config);
-			var allName = config.allLabel ? config.allLabel.replace(/\{category\}/g, root.Name) : '';
-			// A site whose top-level category already has a subcategory of that name (DataSpring's
-			// Apparel has a real "All Apparel") would list it twice: the real one is enough.
-			var clash = allName && realCategories(root.SubCategories).some(function(cat) {
-				return plainName(cat.Name).toLowerCase() === plainName(allName).toLowerCase();
-			});
-			if (allName && !clash) {
-				menu.root = {
-					id: root.InteropID,
-					name: allName,
-					href: 'catalog/' + root.InteropID,
-					active: path.length === 1,
-					current: path.length === 1,
-					depth: 0,
-					icon: iconFor(root, config),
-					children: []
-				};
-			}
-		} else {
-			menu.items = items(tree, path, 0, config);
-		}
 		return menu.items.length ? menu : null;
 	}
 

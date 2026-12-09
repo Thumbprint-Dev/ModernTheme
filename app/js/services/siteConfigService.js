@@ -201,8 +201,8 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// announcement() below. No heading or text: no bar.
 		announcement: { heading: '', text: '', linkText: '', linkUrl: '', external: false, style: {} },
 		// A category menu beside the products on category pages: { enabled, heading, scope
-		// ('branch': the current top-level category's subcategories; 'all': every top-level
-		// category), allLabel, showBack, showIcons, useCategoryImages, hideSubcategoryTiles, defaultIcon,
+		// ('all': every top-level category, the open one's subcategories under it; 'branch': only
+		// the open top-level category and its subcategories), showBack, showIcons, useCategoryImages, hideSubcategoryTiles, defaultIcon,
 		// icons: { interopid: icon } }. Built by categorySidebar() below; CategorySidebar
 		// (categorySidebarService.js) works out the menu for a category.
 		categorySidebar: categorySidebar(undefined),
@@ -1003,7 +1003,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	}
 
 	function categorySidebar(value) {
-		var out = { enabled: false, heading: '', scope: 'branch', allLabel: 'All {category}', showBack: true, showIcons: true,
+		var out = { enabled: false, heading: '', scope: 'all', showBack: true, showIcons: true,
 			useCategoryImages: true, hideSubcategoryTiles: true, defaultIcon: null, icons: {} };
 		if (value === undefined) return out;
 		if (!angular.isObject(value) || angular.isArray(value)) {
@@ -1012,9 +1012,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		}
 		out.enabled = bool(value.enabled, false, 'categorySidebar.enabled');
 		out.heading = text(value.heading, 'categorySidebar.heading');
-		out.scope = oneOf(value.scope, ['branch', 'all'], 'branch', 'categorySidebar.scope');
-		// allLabel: the first item, the top-level category itself. "" leaves it out.
-		if (value.allLabel !== undefined) out.allLabel = text(value.allLabel, 'categorySidebar.allLabel');
+		out.scope = oneOf(value.scope, ['all', 'branch'], 'all', 'categorySidebar.scope');
 		// showBack: a link above the list to the parent category (or all categories).
 		out.showBack = bool(value.showBack, true, 'categorySidebar.showBack');
 		out.showIcons = bool(value.showIcons, true, 'categorySidebar.showIcons');

@@ -14,7 +14,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-12-09',
+	updated: '2026-12-10',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -376,12 +376,11 @@ window.GUIDE = {
 			form: ['categorySidebar'],
 			status: function(f) { var c = f.categorySidebar; if (!c || c.enabled !== true) return ''; var n = window.GUIDE.idKeys(c.icons).length; return 'On' + (n ? ', ' + n + ' icon' + (n === 1 ? '' : 's') : ''); },
 			added: '2026-12-09',
-			summary: 'A category menu on the left of a category page\'s products, with a round icon per category. The open category\'s icon fills with the brand color and its subcategories open under it. Off unless `enabled` is `true`.',
+			summary: 'A category menu on the left of a category page\'s products, with a round icon per category. It lists every top-level category; the open one\'s icon fills with the brand color and its subcategories show indented under it. Off unless `enabled` is `true`.',
 			settings: [
 				{ key: 'categorySidebar.enabled', does: 'Shows the menu on every category page', def: 'false' },
 				{ key: 'categorySidebar.heading', does: 'The menu\'s title', def: 'Categories' },
-				{ key: 'categorySidebar.scope', does: '`"branch"`: the subcategories of the top-level category being browsed (Apparel > Mens lists Mens, Womens, Headwear...). A top-level category without subcategories lists every top-level category instead. `"all"`: every top-level category, always', def: 'branch' },
-				{ key: 'categorySidebar.allLabel', does: 'The first item in branch, the top-level category itself. `{category}` becomes its name. Blank leaves the item out', def: 'All {category}' },
+				{ key: 'categorySidebar.scope', does: '`"all"`: every top-level category, the open one with its subcategories under it (on Apparel > Mens: Apparel, then Mens, Womens, Hats under it, then Promo...). `"branch"`: only the top-level category being browsed, with its subcategories under it', def: 'all' },
 				{ key: 'categorySidebar.showBack', does: 'A link above the list: "Back to <parent category>", or "All categories" (the home page) from a top-level category, so shoppers can leave this part of the catalog without the top nav', def: 'true' },
 				{ key: 'categorySidebar.showIcons', does: 'Off gives a plain text list', def: 'true' },
 				{ key: 'categorySidebar.icons', does: 'An icon per category, keyed by InteropID. A theme icon file (`images/category-icons/apparel.svg`), a Font Awesome 4 name (`fa-shopping-bag`) or a full `https://` image', def: 'None' },
@@ -390,12 +389,11 @@ window.GUIDE = {
 				{ key: 'categorySidebar.hideSubcategoryTiles', does: 'Hides the subcategory tiles above the products, which repeat the menu. A category with no products of its own keeps them', def: 'true' }
 			],
 			list: [
-				'Only the first level has icons. Deeper levels are an indented list, opened along the way to the category being viewed, however deep the catalog goes.',
+				'Top-level categories always have icons. Subcategories are indented under their parent on a guide line, with smaller icons: the one in `icons`, else the category\'s Four51 image, else its first letter (W for Womens). Deeper levels are plain, opened along the way to the category being viewed, however deep the catalog goes.',
 				'Theme icon files are one-color SVGs in the repo\'s `app/images/category-icons/` folder (all, apparel, mens, womens, outerwear, headwear, bags, accessories, drinkware, tech, promo, print). They take the site\'s colors: gray, the brand color on hover, white on the brand-color circle when open.',
 				'A full `https://` image keeps its own colors, with a brand-color ring when open. Use that for a client\'s own artwork, such as a logo per brand.',
 				'On desktop the menu stays in view as the products scroll. On phones it\'s a Categories button above the products, showing the current category, that opens the same list.',
-				'Beside the menu the product grid goes to three cards a row (two on tablets).',
-				'If the top-level category already has a subcategory with the same name as `allLabel` (DataSpring\'s Apparel has a real "All Apparel"), the theme leaves its own item out so it isn\'t listed twice.'
+				'Beside the menu the product grid goes to three cards a row (two on tablets).'
 			],
 			tips: [
 				'Key icons by InteropID, not the category name: names get renamed in the admin, InteropIDs don\'t.',
@@ -412,9 +410,9 @@ window.GUIDE = {
 		"accessories": "images/category-icons/accessories.svg"
 	}
 },` },
-				{ label: 'Every top-level category, no icons', code: `"categorySidebar": {
+				{ label: 'Only the open category, no icons', code: `"categorySidebar": {
 	"enabled": true,
-	"scope": "all",
+	"scope": "branch",
 	"showIcons": false
 },` }
 			]
@@ -915,6 +913,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-10', kind: 'improved', headline: 'Category sidebar: every category, subcategories nested', feature: 'category-sidebar', commit: '', text: 'The category sidebar now lists every top-level category (so Promo and the rest stay one click away) and shows the open one\'s subcategories indented under it on a guide line, with smaller icons (from `icons`, else the category\'s Four51 image, else its first letter). `scope` now defaults to `"all"`; `"branch"` shows only the open top-level category. `allLabel` is gone: the parent category itself is the link to all of its products.' },
 		{ date: '2026-12-09', kind: 'new', headline: 'Category sidebar with icons', feature: 'category-sidebar', commit: '4db47174', text: 'Category sidebar (`categorySidebar`): a menu on the left of a category page\'s products with a round icon per category, the open one in the brand color with its subcategories under it. Icons by InteropID: a theme SVG from the new `images/category-icons/` set (painted in the site\'s colors), a Font Awesome name or an image link. On phones it\'s a Categories button above the products. Off unless `enabled` is true. A back link above the list goes to the parent category, or to all categories from a top-level one.' },
 		{ date: '2026-12-08', kind: 'guide', feature: '', commit: '73ca806f', text: 'Build a site.json: a Start over button wipes the draft and starts again from the theme template or an empty file, and Undo all and Start over ask on the page itself (the artifact viewer blocked the browser\'s own confirm box, so they silently did nothing).' },
 		{ date: '2026-12-08', kind: 'improved', headline: 'Design panel: clearer email suffix and an in-cart step', feature: '', commit: 'af9cbd0a', text: 'Design panel on variable products (e.g. Fairwinds business cards): a Four51 prefix or suffix such as "@fairwinds.org" shows as fixed text with a hint under the box, a typed copy of it is taken off again (another @address is flagged), and the review step shows the email whole. After Add to Cart, step 2 turns green with "In your cart", View cart, Create another design and Order more of this design. Built in, nothing to set.' },
@@ -1031,7 +1030,7 @@ window.GUIDE = {
 				}, need: ['type'] } }
 			} },
 			categorySidebar: { obj: {
-				enabled: 'bool', heading: 'string', scope: { oneOf: ['branch', 'all', ''] }, allLabel: 'string', showBack: 'bool',
+				enabled: 'bool', heading: 'string', scope: { oneOf: ['all', 'branch', ''] }, showBack: 'bool',
 				showIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
 				defaultIcon: 'string', icons: { map: 'string' }
 			} },
@@ -1091,8 +1090,7 @@ window.GUIDE = {
 		'home.sections[].tiles[].size': 'normal, wide (2 columns) or tall (2 rows).',
 		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
-		'categorySidebar.scope': 'branch: the subcategories of the top-level category being browsed. all: every top-level category.',
-		'categorySidebar.allLabel': 'The first item in branch. {category} becomes the top-level category\'s name. Blank leaves it out.',
+		'categorySidebar.scope': 'all: every top-level category, the open one\'s subcategories under it. branch: only the open top-level category.',
 		'categorySidebar.icons{}': 'The category\'s InteropID, then its icon: images/category-icons/<name>.svg, a fa- name or a full https:// image.',
 		'categorySidebar.defaultIcon': 'Optional. The icon for categories not listed. Blank: their Four51 image, else their first letter.',
 		'categorySidebar.hideSubcategoryTiles': 'Hide the subcategory tiles above the products, which repeat the menu.',
