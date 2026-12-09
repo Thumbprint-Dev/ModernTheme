@@ -1,5 +1,5 @@
-four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig', '$timeout', 'SizeGrid',
-function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig, $timeout, SizeGrid) {
+four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig', '$timeout', 'SizeGrid', 'CategorySidebar',
+function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig, $timeout, SizeGrid, CategorySidebar) {
 	$scope.isHome = !$routeParams.categoryInteropID;
 	// Most products the home page shows for a one-category user (site.json home.singleBrandProducts).
 	// Declared up here because computeHomeCategoryLists() can fetch before the code below runs.
@@ -18,6 +18,21 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	// isn't in the nav - the template then shows just the category's own name after Home.
 	$scope.categoryPath = function() {
 		return CategoryPath.get($scope.tree, $routeParams.categoryInteropID);
+	};
+
+	// site.json categorySidebar: the category menu beside the products (categorySidebarService.js).
+	// Worked out again when the tree or site.json lands, not on every digest; null leaves the page
+	// laid out without it. sidebarUi.open is the phone/tablet disclosure (on desktop it's always open).
+	$scope.sidebar = null;
+	$scope.sidebarUi = { open: false };
+	function refreshSidebar() {
+		if ($scope.isHome) return;
+		$scope.sidebar = CategorySidebar.build($scope.tree, $routeParams.categoryInteropID, SiteConfig.settings.categorySidebar);
+	}
+	// With the menu on, the subcategory tiles above the products repeat it - hidden then, unless
+	// the category has no products of its own (a parent category), where the tiles are the page.
+	$scope.hideSubcategoryTiles = function() {
+		return !!($scope.sidebar && SiteConfig.settings.categorySidebar.hideSubcategoryTiles && $scope.productCount > 0);
 	};
 
 	// Dummy feature flag `test` -- the controller-side example (see "Feature flags" in
@@ -178,6 +193,7 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 
 	SiteConfig.loaded.then(function() {
 		siteLoaded = true;
+		refreshSidebar();
 		$scope.siteReady = true;
 		loadSectionProducts();
 		refreshForUser();
@@ -574,9 +590,11 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	else if($scope.tree){
 		$scope.currentCategory ={SubCategories:$scope.tree};
 	}
+	refreshSidebar();
 
 
 	$scope.$on("treeComplete", function(data){
+		refreshSidebar();
 		if (!$routeParams.categoryInteropID) {
 			$scope.currentCategory ={SubCategories:$scope.tree};
 		}

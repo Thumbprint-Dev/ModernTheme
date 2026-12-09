@@ -1,0 +1,38 @@
+<!-- site.json categorySidebar: the category menu beside a category page's products
+     (categoryView.html; the menu itself comes from categorySidebarService.js). Desktop: a sticky
+     column. Phones and tablets: a "Categories" button that opens the same list above the
+     products. Icons (categorySidebarIcon.html) only on the first level. -->
+<nav class="mt-catnav" ng-class="{'mt-catnav--open': sidebarUi.open, 'mt-catnav--no-icons': !site.categorySidebar.showIcons}" aria-label="{{(site.categorySidebar.heading || 'Categories') | r | xlat}}">
+    <button type="button" class="mt-catnav-toggle" ng-click="sidebarUi.open = !sidebarUi.open" aria-expanded="{{sidebarUi.open}}" aria-controls="mt-catnav-panel">
+        <span class="mt-catnav-toggle-label">
+            <span class="mt-catnav-toggle-eyebrow">{{(site.categorySidebar.heading || 'Categories') | r | xlat}}</span>
+            <span class="mt-catnav-toggle-current" ng-bind-html="sidebar.current.Name"></span>
+        </span>
+        <i class="fa fa-chevron-down mt-catnav-toggle-chevron" aria-hidden="true"></i>
+    </button>
+
+    <div class="mt-catnav-panel" id="mt-catnav-panel">
+        <!-- site.json categorySidebar.showBack: out of this part of the catalog - to the parent
+             category, or from a top-level one to the home page's categories. -->
+        <a ng-if="sidebar.back" ng-href="{{sidebar.back.href}}" class="mt-catnav-back" ng-click="sidebarUi.open = false">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i>
+            <span ng-if="sidebar.back.name">{{'Back to' | r | xlat}} <span ng-bind-html="sidebar.back.name"></span></span>
+            <span ng-if="!sidebar.back.name">{{'All categories' | r | xlat}}</span>
+        </a>
+        <h2 class="mt-catnav-heading">{{(site.categorySidebar.heading || 'Categories') | r | xlat}}</h2>
+        <ul class="mt-catnav-list">
+            <li ng-if="sidebar.root" class="mt-catnav-item mt-catnav-item--all" ng-class="{'is-active': sidebar.root.active}">
+                <a ng-href="{{sidebar.root.href}}" class="mt-catnav-link" ng-attr-aria-current="{{sidebar.root.current ? 'page' : undefined}}" ng-click="sidebarUi.open = false">
+                    <span ng-init="icon = sidebar.root.icon" ng-include="'partials/controls/categorySidebarIcon.html'"></span>
+                    <span class="mt-catnav-label" ng-bind-html="sidebar.root.name"></span>
+                </a>
+            </li>
+            <li ng-repeat="item in sidebar.items" class="mt-catnav-item" ng-class="{'is-active': item.active, 'is-current': item.current}">
+                <a ng-href="{{item.href}}" class="mt-catnav-link" ng-attr-aria-current="{{item.current ? 'page' : undefined}}" ng-click="sidebarUi.open = false">
+                    <span ng-init="icon = item.icon" ng-include="'partials/controls/categorySidebarIcon.html'"></span>
+                    <span class="mt-catnav-label" ng-bind-html="item.name"></span>                </a>
+                <ul ng-if="item.children.length" class="mt-catnav-sub" ng-init="level = item.children" ng-include="'partials/controls/categorySidebarLevel.html'"></ul>
+            </li>
+        </ul>
+    </div>
+</nav>

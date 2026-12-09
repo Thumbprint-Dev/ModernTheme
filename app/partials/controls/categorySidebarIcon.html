@@ -1,0 +1,10 @@
+<!-- One category's icon in the category sidebar (categorySidebar.html), from site.json
+     categorySidebar (siteConfigService.js sidebarIcon). fa: a Font Awesome 4 icon. mask: a
+     one-colour SVG tinted with the theme's colours. img: an image in its own colours. photo: the
+     category's own Four51 image, filling the circle. letter: no icon set - the name's first letter. -->
+<span ng-if="icon" class="mt-catnav-icon mt-catnav-icon--{{icon.type}}" aria-hidden="true">
+    <i ng-if="icon.type == 'fa'" class="fa {{icon.value}}"></i>
+    <span ng-if="icon.type == 'mask'" class="mt-catnav-glyph" ng-style="icon.style"></span>
+    <img ng-if="icon.type == 'img' || icon.type == 'photo'" ng-src="{{icon.value}}" alt="" />
+    <span ng-if="icon.type == 'letter'" class="mt-catnav-letter">{{icon.value}}</span>
+</span>

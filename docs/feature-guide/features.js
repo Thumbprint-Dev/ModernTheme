@@ -14,7 +14,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-12-08',
+	updated: '2026-12-09',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -366,6 +366,57 @@ window.GUIDE = {
 				{ label: 'Finished banner for one group (inside its groupHomes entry)', builder: false, code: `"categoryBanners": {
 	"MM_OnDemand": {"image": "https://thumbprint.com/four51_images/neighborly/images/mm-ondemand-banner.png", "showText": false}
 }` }
+			]
+		},
+		{
+			id: 'category-sidebar',
+			area: 'category',
+			title: 'Category sidebar with icons',
+			keys: ['categorySidebar'],
+			form: ['categorySidebar'],
+			status: function(f) { var c = f.categorySidebar; if (!c || c.enabled !== true) return ''; var n = window.GUIDE.idKeys(c.icons).length; return 'On' + (n ? ', ' + n + ' icon' + (n === 1 ? '' : 's') : ''); },
+			added: '2026-12-09',
+			summary: 'A category menu on the left of a category page\'s products, with a round icon per category. The open category\'s icon fills with the brand color and its subcategories open under it. Off unless `enabled` is `true`.',
+			settings: [
+				{ key: 'categorySidebar.enabled', does: 'Shows the menu on every category page', def: 'false' },
+				{ key: 'categorySidebar.heading', does: 'The menu\'s title', def: 'Categories' },
+				{ key: 'categorySidebar.scope', does: '`"branch"`: the subcategories of the top-level category being browsed (Apparel > Mens lists Mens, Womens, Headwear...). A top-level category without subcategories lists every top-level category instead. `"all"`: every top-level category, always', def: 'branch' },
+				{ key: 'categorySidebar.allLabel', does: 'The first item in branch, the top-level category itself. `{category}` becomes its name. Blank leaves the item out', def: 'All {category}' },
+				{ key: 'categorySidebar.showBack', does: 'A link above the list: "Back to <parent category>", or "All categories" (the home page) from a top-level category, so shoppers can leave this part of the catalog without the top nav', def: 'true' },
+				{ key: 'categorySidebar.showIcons', does: 'Off gives a plain text list', def: 'true' },
+				{ key: 'categorySidebar.icons', does: 'An icon per category, keyed by InteropID. A theme icon file (`images/category-icons/apparel.svg`), a Font Awesome 4 name (`fa-shopping-bag`) or a full `https://` image', def: 'None' },
+				{ key: 'categorySidebar.defaultIcon', does: 'The icon for categories not in `icons`', def: 'The category\'s Four51 image, else its first letter' },
+				{ key: 'categorySidebar.useCategoryImages', does: 'A category with no icon uses its image from the Four51 admin, in a circle. Off: its first letter', def: 'true' },
+				{ key: 'categorySidebar.hideSubcategoryTiles', does: 'Hides the subcategory tiles above the products, which repeat the menu. A category with no products of its own keeps them', def: 'true' }
+			],
+			list: [
+				'Only the first level has icons. Deeper levels are an indented list, opened along the way to the category being viewed, however deep the catalog goes.',
+				'Theme icon files are one-color SVGs in the repo\'s `app/images/category-icons/` folder (all, apparel, mens, womens, outerwear, headwear, bags, accessories, drinkware, tech, promo, print). They take the site\'s colors: gray, the brand color on hover, white on the brand-color circle when open.',
+				'A full `https://` image keeps its own colors, with a brand-color ring when open. Use that for a client\'s own artwork, such as a logo per brand.',
+				'On desktop the menu stays in view as the products scroll. On phones it\'s a Categories button above the products, showing the current category, that opens the same list.',
+				'Beside the menu the product grid goes to three cards a row (two on tablets).',
+				'If the top-level category already has a subcategory with the same name as `allLabel` (DataSpring\'s Apparel has a real "All Apparel"), the theme leaves its own item out so it isn\'t listed twice.'
+			],
+			tips: [
+				'Key icons by InteropID, not the category name: names get renamed in the admin, InteropIDs don\'t.',
+				'Need an icon the set doesn\'t have? Add a one-color SVG to `app/images/category-icons/` (see the README there), named after what it shows, so every site can use it.'
+			],
+			snippets: [
+				{ label: 'Apparel with theme icons', code: `"categorySidebar": {
+	"enabled": true,
+	"icons": {
+		"apparel": "images/category-icons/apparel.svg",
+		"mens": "images/category-icons/mens.svg",
+		"womens": "images/category-icons/womens.svg",
+		"headwear": "images/category-icons/headwear.svg",
+		"accessories": "images/category-icons/accessories.svg"
+	}
+},` },
+				{ label: 'Every top-level category, no icons', code: `"categorySidebar": {
+	"enabled": true,
+	"scope": "all",
+	"showIcons": false
+},` }
 			]
 		},
 		{
@@ -864,6 +915,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-09', kind: 'new', headline: 'Category sidebar with icons', feature: 'category-sidebar', commit: '', text: 'Category sidebar (`categorySidebar`): a menu on the left of a category page\'s products with a round icon per category, the open one in the brand color with its subcategories under it. Icons by InteropID: a theme SVG from the new `images/category-icons/` set (painted in the site\'s colors), a Font Awesome name or an image link. On phones it\'s a Categories button above the products. Off unless `enabled` is true. A back link above the list goes to the parent category, or to all categories from a top-level one.' },
 		{ date: '2026-12-08', kind: 'guide', feature: '', commit: '73ca806f', text: 'Build a site.json: a Start over button wipes the draft and starts again from the theme template or an empty file, and Undo all and Start over ask on the page itself (the artifact viewer blocked the browser\'s own confirm box, so they silently did nothing).' },
 		{ date: '2026-12-08', kind: 'improved', headline: 'Design panel: clearer email suffix and an in-cart step', feature: '', commit: 'af9cbd0a', text: 'Design panel on variable products (e.g. Fairwinds business cards): a Four51 prefix or suffix such as "@fairwinds.org" shows as fixed text with a hint under the box, a typed copy of it is taken off again (another @address is flagged), and the review step shows the email whole. After Add to Cart, step 2 turns green with "In your cart", View cart, Create another design and Order more of this design. Built in, nothing to set.' },
 		{ date: '2026-12-07', kind: 'guide', feature: '', commit: '17d2d2ea', text: 'The guide\'s What\'s new now shows only the bigger additions and changes. Every change is in the new Changelog tab, each marked New, Improved, Fixed, Site update or Guide, with a filter for each.' },
@@ -978,6 +1030,11 @@ window.GUIDE = {
 					provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
 				}, need: ['type'] } }
 			} },
+			categorySidebar: { obj: {
+				enabled: 'bool', heading: 'string', scope: { oneOf: ['branch', 'all', ''] }, allLabel: 'string', showBack: 'bool',
+				showIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
+				defaultIcon: 'string', icons: { map: 'string' }
+			} },
 			nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } },
 			announcement: { obj: { heading: 'string', text: 'string', linkText: 'string', linkUrl: 'url', newTab: 'bool', background: 'color', color: 'color' } },
 			footer: { obj: {
@@ -1034,6 +1091,11 @@ window.GUIDE = {
 		'home.sections[].tiles[].size': 'normal, wide (2 columns) or tall (2 rows).',
 		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
+		'categorySidebar.scope': 'branch: the subcategories of the top-level category being browsed. all: every top-level category.',
+		'categorySidebar.allLabel': 'The first item in branch. {category} becomes the top-level category\'s name. Blank leaves it out.',
+		'categorySidebar.icons{}': 'The category\'s InteropID, then its icon: images/category-icons/<name>.svg, a fa- name or a full https:// image.',
+		'categorySidebar.defaultIcon': 'Optional. The icon for categories not listed. Blank: their Four51 image, else their first letter.',
+		'categorySidebar.hideSubcategoryTiles': 'Hide the subcategory tiles above the products, which repeat the menu.',
 		'nav.links': 'Extra links after the categories, e.g. orders, custom requests, faq.',
 		'announcement.background': 'The bar\'s color. Set color too, so the text stays readable.',
 		'footer.columns': 'One entry per column of links.',
@@ -1072,6 +1134,7 @@ window.GUIDE = {
 		categoryBanners: 'Category InteropID',
 		'groupHomes[].categoryBanners': 'Category InteropID',
 		categoryMessages: 'Category InteropID',
+		'categorySidebar.icons': 'Category InteropID',
 		'comparePricing.productSavings': 'Product SKU or InteropID'
 	},
 
@@ -1079,6 +1142,7 @@ window.GUIDE = {
 	boolDefaults: {
 		'hero.showButton': true, 'hero.showText': true,
 		'footer.copyrightInside': false,
+		'categorySidebar.enabled': false, 'categorySidebar.showBack': true, 'categorySidebar.showIcons': true, 'categorySidebar.useCategoryImages': true, 'categorySidebar.hideSubcategoryTiles': true,
 		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 		'address.showQuickAddress': true,
 		'home.sections[].showNames': true,
@@ -1105,6 +1169,7 @@ window.GUIDE = {
 		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },
 		'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
 		'nav.links[]': { label: '', href: '' },
+		'categorySidebar.icons{}': 'images/category-icons/apparel.svg',
 		'footer.columns[]': { heading: '', links: [] },
 		'footer.columns[].links[]': { label: '', href: '' },
 		'footer.bottomLinks[]': { label: '', href: '' },

@@ -200,6 +200,12 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// { heading (bold, first), text, linkText, linkUrl, background, color }. Built by
 		// announcement() below. No heading or text: no bar.
 		announcement: { heading: '', text: '', linkText: '', linkUrl: '', external: false, style: {} },
+		// A category menu beside the products on category pages: { enabled, heading, scope
+		// ('branch': the current top-level category's subcategories; 'all': every top-level
+		// category), allLabel, showBack, showIcons, useCategoryImages, hideSubcategoryTiles, defaultIcon,
+		// icons: { interopid: icon } }. Built by categorySidebar() below; CategorySidebar
+		// (categorySidebarService.js) works out the menu for a category.
+		categorySidebar: categorySidebar(undefined),
 		// Applied to the hero element by ngStyle; recomputed whenever the file lands.
 		heroStyle: {}
 	};
@@ -209,7 +215,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages', 'announcement'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages', 'announcement', 'categorySidebar'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -965,6 +971,68 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		return out;
 	}
 
+	// ---- Category sidebar (categorySidebar) ---------------------------------------------------
+
+	// An icon, as written in site.json, made into what the template draws:
+	//   "fa-shopping-bag"                -> { type: 'fa', value: 'fa-shopping-bag' } (Font Awesome 4)
+	//   "images/category-icons/x.svg"    -> { type: 'mask', ... } a one-colour SVG in this repo,
+	//                                       tinted with the theme's colours by a CSS mask
+	//   "https://cdn.../x.png" (or .svg)  -> { type: 'img', ... } drawn as it is, in its own colours
+	//   { "src": "...", "tint": true }   -> forces either way (tint needs the host to allow CORS)
+	// The address lands inside a CSS url(), so quotes, brackets, backslashes and spaces are refused.
+	var ICON_URL = /^[^\s'"()\\<>]+$/;
+	var FA_ICON = /^fa-[a-z0-9-]+$/;
+	function sidebarIcon(value, where) {
+		var src = value, tint;
+		if (angular.isObject(value) && !angular.isArray(value)) {
+			src = value.src;
+			if (typeof value.tint === 'boolean') tint = value.tint;
+		}
+		src = text(src, where);
+		if (!src) return null;
+		var fa = src.replace(/^fa\s+/, '');
+		if (FA_ICON.test(fa)) return { type: 'fa', value: fa };
+		if (!isSafeUrl(src) || !ICON_URL.test(src) || /^data:/i.test(src)) {
+			$log.warn('SiteConfig: ' + where + ' is not a usable icon (a fa- name or an image address), ignoring -- ' + src);
+			return null;
+		}
+		var remote = /^(https?:)?\/\//i.test(src);
+		if (tint === undefined) tint = !remote && /\.svg(\?.*)?$/i.test(src);
+		return tint ? { type: 'mask', value: src, style: { '-webkit-mask-image': 'url(' + src + ')', 'mask-image': 'url(' + src + ')' } }
+			: { type: 'img', value: src };
+	}
+
+	function categorySidebar(value) {
+		var out = { enabled: false, heading: '', scope: 'branch', allLabel: 'All {category}', showBack: true, showIcons: true,
+			useCategoryImages: true, hideSubcategoryTiles: true, defaultIcon: null, icons: {} };
+		if (value === undefined) return out;
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: categorySidebar must be an object, ignoring');
+			return out;
+		}
+		out.enabled = bool(value.enabled, false, 'categorySidebar.enabled');
+		out.heading = text(value.heading, 'categorySidebar.heading');
+		out.scope = oneOf(value.scope, ['branch', 'all'], 'branch', 'categorySidebar.scope');
+		// allLabel: the first item, the top-level category itself. "" leaves it out.
+		if (value.allLabel !== undefined) out.allLabel = text(value.allLabel, 'categorySidebar.allLabel');
+		// showBack: a link above the list to the parent category (or all categories).
+		out.showBack = bool(value.showBack, true, 'categorySidebar.showBack');
+		out.showIcons = bool(value.showIcons, true, 'categorySidebar.showIcons');
+		out.useCategoryImages = bool(value.useCategoryImages, true, 'categorySidebar.useCategoryImages');
+		out.hideSubcategoryTiles = bool(value.hideSubcategoryTiles, true, 'categorySidebar.hideSubcategoryTiles');
+		out.defaultIcon = sidebarIcon(value.defaultIcon, 'categorySidebar.defaultIcon');
+		if (value.icons !== undefined && (!angular.isObject(value.icons) || angular.isArray(value.icons))) {
+			$log.warn('SiteConfig: categorySidebar.icons must be { "category-interopid": "icon" }, ignoring');
+		} else {
+			angular.forEach(value.icons, function(icon, key) {
+				if (key.charAt(0) === '_') return;
+				var parsed = sidebarIcon(icon, 'categorySidebar.icons.' + key);
+				if (parsed) out.icons[key.toLowerCase()] = parsed;
+			});
+		}
+		return out;
+	}
+
 	function darken(hex, amount) {
 		if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
 
@@ -1175,6 +1243,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.footer = footer(data && data.footer);
 		settings.nav = nav(data && data.nav);
 		settings.announcement = announcement(data && data.announcement);
+		settings.categorySidebar = categorySidebar(data && data.categorySidebar);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }

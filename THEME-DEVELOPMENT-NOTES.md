@@ -1690,6 +1690,40 @@ company content goes in site.json and company colours in the site's brand styles
   give it the content height only with `body section { min-height: 0 }`, or vh-based
   min-heights stretch with it.
 
+## Category sidebar: `categorySidebar` (added 2026-12-09)
+
+A category menu left of a category page's products, with a round icon per first-level category.
+Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
+
+- **Files**: `siteConfigService.js` `categorySidebar()`/`sidebarIcon()` parse the block;
+  `categorySidebarService.js` (`CategorySidebar.build(tree, interopID, config)`) works out the
+  menu from the nav tree; `CategoryCtrl.refreshSidebar()` rebuilds it on `treeComplete` and when
+  site.json lands (never per digest); `partials/controls/categorySidebar*.html` draw it;
+  `custom.css` `.mt-catnav-*` / `.mt-plp-aside` style it. Tests: `test/node/categorySidebar.test.js`.
+- **`$scope.sidebar` null means no menu** (off, or the category isn't in the tree, e.g. a stale
+  bookmark), and `categoryView.html` keeps the old full-width layout.
+- **Icons are keyed by InteropID**, never display name. Four kinds: a theme SVG
+  (`images/category-icons/x.svg`), drawn through a CSS `mask-image` with `background-color:
+  currentColor` so one file follows the accent colour and the active/hover states; a Font
+  Awesome **4.1** class (the theme's version - no newer icon names); a full `https://` image, drawn
+  as an `<img>` in its own colours; and fallbacks (the category's Four51 image, else its first
+  letter). **Masks fetch with CORS**: a mask from another host that doesn't send
+  `Access-Control-Allow-Origin` silently draws nothing, so remote SVGs default to `<img>` and
+  only tint with an explicit `{ "src": ..., "tint": true }`. The URL lands inside CSS `url()`, so
+  the parser refuses quotes, brackets, backslashes and spaces in it.
+- **New icons** go in `app/images/category-icons/` (one colour, 24x24 viewBox, named after what
+  they show, not a client) - see its README.
+- **Recursion in Angular 1.2 templates**: `categorySidebarLevel.html` includes itself via
+  `<ul ng-if ng-init="level = item.children" ng-include>`. The `ng-if` is what makes this safe:
+  its new scope receives the `ng-init`, so the parent's `level` isn't overwritten.
+- **Back link** (`showBack`, default on): to the parent category, or `catalog` (home) from a
+  top-level one. Added after DataSpring testing (2026-12-10): in `branch` the menu shows only
+  the current top-level category, so without it the only way out was the top nav.
+- **No duplicate "All" item**: when the top-level category has a real subcategory named the same
+  as `allLabel` (DataSpring's Apparel > "All Apparel", `ds_ap_all`), the generated item is dropped.
+- With the menu on, the subcategory tiles are hidden only when the category has products
+  (`hideSubcategoryTiles()`); a parent category with none keeps its tiles so the page isn't empty.
+
 ## Form pages: `pages` (another service's form inside the store)
 
 site.json `pages` is a list of store pages that each hold another service's form or page in a frame,

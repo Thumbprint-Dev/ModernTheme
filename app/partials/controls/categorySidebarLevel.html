@@ -1,0 +1,6 @@
+<!-- A level below the first in the category sidebar (categorySidebar.html): `level` is the list
+     of items. Includes itself for the level below the open item, however deep the catalog goes. -->
+<li ng-repeat="item in level" class="mt-catnav-subitem" ng-class="{'is-active': item.active, 'is-current': item.current}">
+    <a ng-href="{{item.href}}" class="mt-catnav-sublink" ng-attr-aria-current="{{item.current ? 'page' : undefined}}" ng-click="sidebarUi.open = false" ng-bind-html="item.name"></a>
+    <ul ng-if="item.children.length" class="mt-catnav-sub" ng-init="level = item.children" ng-include="'partials/controls/categorySidebarLevel.html'"></ul>
+</li>

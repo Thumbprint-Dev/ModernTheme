@@ -208,11 +208,17 @@
             </p>
         </div>
     </div>
-    <div class="mt-container">
-        <categorylistview></categorylistview>
+    <!-- site.json categorySidebar: with it on, the category menu sits left of the products
+         (partials/controls/categorySidebar.html). `sidebar` is null when it's off or the category
+         isn't in the nav tree, and the page keeps its full-width layout. -->
+    <div class="mt-container" ng-class="{'mt-plp-body--sidebar': sidebar}">
+        <aside class="mt-plp-aside" ng-if="sidebar" ng-include="'partials/controls/categorySidebar.html'"></aside>
+        <div class="mt-plp-main">
+            <div ng-if="!hideSubcategoryTiles()"><categorylistview></categorylistview></div>
 
-        <loadingindicator ng-show="productLoadingIndicator" title="{{'Please wait while we fetch all products' | r | xlat}}"/>
+            <loadingindicator ng-show="productLoadingIndicator" title="{{'Please wait while we fetch all products' | r | xlat}}"/>
 
-        <productlistview></productlistview>
+            <productlistview></productlistview>
+        </div>
     </div>
 </section>

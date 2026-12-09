@@ -137,6 +137,25 @@
 		"overrides": [],
 		"productSavings": {}
 	},
+	"categorySidebar": {
+		"_help": "A category menu on the left of a category page's products, with an icon per category. enabled: true or false, without quotes (default false: no menu, products full width). heading: the menu's title (blank: \"Categories\"). scope: \"branch\" (the default) lists the subcategories of the top-level category being browsed - on Apparel > Mens: All Apparel, Mens, Womens, Headwear - with the open one's own subcategories under it; a top-level category without subcategories lists every top-level category instead. \"all\" always lists every top-level category. allLabel: the first item in \"branch\", the top-level category itself; {category} becomes its name (default \"All {category}\"; blank leaves the item out; it's also left out when a real subcategory already has that name). showBack: true or false - a link above the list back to the parent category, or to all categories (the home page) from a top-level one (default true). showIcons: true or false - false gives a plain text list. useCategoryImages: true or false - a category with no icon below uses its image from the Four51 admin, in a circle (false: the first letter of its name instead). hideSubcategoryTiles: true or false - the subcategory tiles above the products repeat the menu, so true (the default) hides them, except on a category with no products of its own. On phones the menu is a Categories button above the products that opens the same list. Reload the page to see a change.",
+		"_help_icons": "icons: one icon per category. The key is the category's InteropID (capitals don't matter); subcategories need their own. Each icon can be one of three kinds - see the _example_ lines in icons below: (1) an icon file in this repo: \"images/category-icons/apparel.svg\". Files live in app/images/category-icons/ (see the README there for the list and how to add one). A one-colour SVG there takes the site's colours by itself: gray, then white on the brand colour when its category is open. (2) an image online: a full https:// address to a .png, .jpg or .svg, e.g. one uploaded to the site's Four51 files. It shows in its own colours. To give an online one-colour SVG the site's colours too, write { \"src\": \"https://...\", \"tint\": true } - this only works if that server allows it (CORS); if not, the icon shows blank. (3) a Font Awesome 4 icon: its name starting with fa-, e.g. \"fa-shopping-bag\" (icon list: fontawesome.com/v4/icons; the theme has version 4.1, so newer icons won't show). It takes the site's colours like (1). defaultIcon: an icon of any of these kinds for categories not listed in icons (blank: their Four51 image, or else their first letter). Keys starting with _ are ignored: copy an _example_ line, rename it to the real InteropID and change the icon.",
+		"enabled": false,
+		"heading": "",
+		"scope": "branch",
+		"allLabel": "All {category}",
+		"showBack": true,
+		"showIcons": true,
+		"useCategoryImages": true,
+		"hideSubcategoryTiles": true,
+		"defaultIcon": "",
+		"icons": {
+			"_example_icon-in-repo": "images/category-icons/apparel.svg",
+			"_example_image-online": "https://www.example.com/images/headwear.png",
+			"_example_image-online-tinted": {"src": "https://www.example.com/images/headwear.svg", "tint": true},
+			"_example_font-awesome": "fa-shopping-bag"
+		}
+	},
 	"nav": {
 		"_help": "The category bar under the header. homeLink: a Home link first, labelled with this text (blank: none). categoriesMenu: all top-level categories in one dropdown with this label, e.g. \"products\" (blank: one item per category, as now). links: extra links after the categories, each { \"label\": \"custom requests\", \"href\": \"contactus\" }; a site page (faq, order, contactus) or a full https:// link (opens in a new tab).",
 		"homeLink": "",

@@ -1393,6 +1393,384 @@ body {
     margin: 16px 0;
 }
 
+/* ----- site.json categorySidebar: the category menu beside the products -----
+   Markup: partials/controls/categorySidebar.html (+ categorySidebarIcon.html, categorySidebarLevel.html).
+   Desktop (768px up): a 248px column left of the products that stays in view under the sticky
+   header. Below 768px: a full-width "Categories" button that opens the same list above the
+   products. First-level items have a 40px round icon; on the way to the current category the
+   icon fills with the accent colour, the label turns accent and bold, and the item's own
+   subcategories open beneath it as an indented list on a guide line. */
+.mt-plp-body--sidebar {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+.mt-plp-main {
+    min-width: 0;
+}
+
+.mt-plp-body--sidebar .mt-plp-main {
+    flex: 1;
+}
+
+.mt-plp-aside {
+    flex: 0 0 248px;
+    width: 248px;
+    position: sticky;
+    top: calc(var(--mt-header-height, 123px) + 16px);
+    max-height: calc(100vh - var(--mt-header-height, 123px) - 32px);
+    overflow-y: auto;
+    /* room for the focus ring and the scrollbar */
+    padding: 4px 4px 4px 0;
+    margin-top: 28px;
+    scrollbar-width: thin;
+}
+
+/* Three cards a row beside the menu (four without it), two on tablets. */
+@media (min-width: 992px) {
+    .mt-plp-body--sidebar .mt-product-grid-wrap .col-sm-3 {
+        width: 33.3333%;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+    .mt-plp-body--sidebar {
+        gap: 24px;
+    }
+
+    .mt-plp-aside {
+        flex-basis: 208px;
+        width: 208px;
+    }
+
+    .mt-plp-body--sidebar .mt-product-grid-wrap .col-sm-3 {
+        width: 50%;
+    }
+}
+
+.mt-catnav-heading {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mt-color-muted);
+    margin: 0 0 10px;
+    padding: 0 10px 12px;
+    border-bottom: 1px solid var(--mt-color-border);
+}
+
+/* site.json categorySidebar.showBack: a quiet text link above the heading. */
+.mt-catnav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    margin: 0 0 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--mt-color-text-soft);
+    text-decoration: none;
+}
+
+.mt-catnav-back .fa {
+    font-size: 13px;
+    transition: transform 0.15s ease;
+}
+
+.mt-catnav-back:hover,
+.mt-catnav-back:focus {
+    color: var(--mt-color-accent);
+    background: var(--mt-color-divider);
+    text-decoration: none;
+}
+
+.mt-catnav-back:hover .fa {
+    transform: translateX(-2px);
+}
+
+.mt-catnav-back:focus-visible {
+    outline: 2px solid var(--mt-color-accent);
+    outline-offset: 2px;
+}
+
+.mt-catnav-list,
+.mt-catnav-sub {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mt-catnav-item + .mt-catnav-item {
+    margin-top: 2px;
+}
+
+.mt-catnav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: var(--mt-color-text-soft);
+    font-size: 15px;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mt-catnav-link:hover,
+.mt-catnav-link:focus {
+    background: var(--mt-color-divider);
+    background: color-mix(in srgb, var(--mt-color-accent) 7%, transparent);
+    color: var(--mt-color-text-strong);
+    text-decoration: none;
+}
+
+.mt-catnav-link:focus-visible,
+.mt-catnav-sublink:focus-visible,
+.mt-catnav-toggle:focus-visible {
+    outline: 2px solid var(--mt-color-accent);
+    outline-offset: 2px;
+}
+
+.mt-catnav-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.mt-catnav-item.is-active > .mt-catnav-link {
+    color: var(--mt-color-accent);
+    font-weight: 600;
+}
+
+/* The current category itself gets a soft tint behind the row as well. */
+.mt-catnav-item.is-current > .mt-catnav-link,
+.mt-catnav-item--all.is-active > .mt-catnav-link {
+    background: var(--mt-color-divider);
+    background: color-mix(in srgb, var(--mt-color-accent) 9%, transparent);
+}
+
+/* Icons ------------------------------------------------------------------------------------ */
+.mt-catnav-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--mt-color-border);
+    background: var(--mt-color-white);
+    color: var(--mt-color-text-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mt-catnav-icon .fa {
+    font-size: 18px;
+}
+
+/* A one-colour SVG painted in the icon's text colour, so it follows hover and active states. */
+.mt-catnav-glyph {
+    width: 22px;
+    height: 22px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.mt-catnav-icon--img img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.mt-catnav-icon--photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mt-catnav-letter {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.mt-catnav-link:hover .mt-catnav-icon {
+    border-color: var(--mt-color-accent);
+    color: var(--mt-color-accent);
+}
+
+.mt-catnav-item.is-active > .mt-catnav-link .mt-catnav-icon {
+    background: var(--mt-color-accent);
+    border-color: var(--mt-color-accent);
+    color: var(--mt-color-white);
+}
+
+/* Full-colour images and photos keep their colours; a ring marks them active instead. */
+.mt-catnav-item.is-active > .mt-catnav-link .mt-catnav-icon--img,
+.mt-catnav-item.is-active > .mt-catnav-link .mt-catnav-icon--photo {
+    background: var(--mt-color-white);
+    box-shadow: 0 0 0 2px var(--mt-color-accent);
+}
+
+/* Deeper levels: an indented list on a guide line under the open item's icon. */
+.mt-catnav-sub {
+    margin: 2px 0 8px 29px;
+    padding-left: 12px;
+    border-left: 1px solid var(--mt-color-border);
+}
+
+.mt-catnav-sub .mt-catnav-sub {
+    margin-left: 4px;
+    margin-bottom: 2px;
+}
+
+.mt-catnav--no-icons .mt-catnav-sub {
+    margin-left: 10px;
+}
+
+.mt-catnav-sublink {
+    display: block;
+    position: relative;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--mt-color-muted);
+    text-decoration: none;
+}
+
+.mt-catnav-sublink:hover,
+.mt-catnav-sublink:focus {
+    color: var(--mt-color-text-strong);
+    background: var(--mt-color-divider);
+    text-decoration: none;
+}
+
+.mt-catnav-subitem.is-active > .mt-catnav-sublink {
+    color: var(--mt-color-accent);
+    font-weight: 600;
+}
+
+/* A marker on the guide line beside the current subcategory. */
+.mt-catnav-subitem.is-current > .mt-catnav-sublink::before {
+    content: '';
+    position: absolute;
+    left: -13px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--mt-color-accent);
+}
+
+/* Phones/tablets toggle - hidden on desktop, where the panel always shows. */
+.mt-catnav-toggle {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .mt-plp-body--sidebar {
+        display: block;
+    }
+
+    .mt-plp-aside {
+        position: static;
+        width: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        margin: 8px 0 4px;
+    }
+
+    .mt-catnav {
+        border: 1px solid var(--mt-color-border);
+        border-radius: 12px;
+        background: var(--mt-color-white);
+    }
+
+    .mt-catnav-toggle {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 56px;
+        padding: 8px 16px;
+        border: none;
+        background: transparent;
+        text-align: left;
+        color: var(--mt-color-text-strong);
+        cursor: pointer;
+    }
+
+    .mt-catnav-toggle-label {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mt-catnav-toggle-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mt-color-muted);
+    }
+
+    .mt-catnav-toggle-current {
+        font-size: 15px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mt-catnav-toggle-chevron {
+        color: var(--mt-color-muted);
+        transition: transform 0.2s ease;
+    }
+
+    .mt-catnav--open .mt-catnav-toggle-chevron {
+        transform: rotate(180deg);
+    }
+
+    .mt-catnav-panel {
+        display: none;
+        padding: 4px 8px 10px;
+        border-top: 1px solid var(--mt-color-divider);
+    }
+
+    .mt-catnav--open .mt-catnav-panel {
+        display: block;
+    }
+
+    /* The button already names the menu. */
+    .mt-catnav-heading {
+        display: none;
+    }
+
+    .mt-catnav-back {
+        margin: 6px 0 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mt-catnav-link,
+    .mt-catnav-icon,
+    .mt-catnav-toggle-chevron {
+        transition: none;
+    }
+}
+
 /* Product grid now uses the shared partials/controls/mtProductCard.html include (.mt-product-card,
    defined in the Home section above) instead of the legacy shortproductviewgallery markup. */
 
