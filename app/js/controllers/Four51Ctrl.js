@@ -1,5 +1,5 @@
-four51.app.controller('Four51Ctrl', ['$scope', '$route', '$rootScope', '$timeout', '$document', '$window', '$location', '$451', 'User', 'Order', 'Security', 'OrderConfig', 'Category', 'AppConst','XLATService', 'GoogleAnalytics', 'FavoriteProducts', 'SiteConfig', 'publicRoutes', 'ComingSoon', 'PriceNotes', 'ComparePricing',
-function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $451, User, Order, Security, OrderConfig, Category, AppConst, XLATService, GoogleAnalytics, FavoriteProducts, SiteConfig, publicRoutes, ComingSoon, PriceNotes, ComparePricing) {
+four51.app.controller('Four51Ctrl', ['$scope', '$route', '$rootScope', '$timeout', '$document', '$window', '$location', '$451', 'User', 'Order', 'Security', 'OrderConfig', 'Category', 'AppConst','XLATService', 'GoogleAnalytics', 'FavoriteProducts', 'SiteConfig', 'publicRoutes', 'ComingSoon', 'PriceNotes', 'ComparePricing', 'Punchout',
+function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $451, User, Order, Security, OrderConfig, Category, AppConst, XLATService, GoogleAnalytics, FavoriteProducts, SiteConfig, publicRoutes, ComingSoon, PriceNotes, ComparePricing, Punchout) {
 	$scope.AppConst = AppConst;
 	// On $root, like the favorites helpers below: the product card partial is ng-included, and a
 	// child scope there can't shadow a $root property.
@@ -61,6 +61,15 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 				}
 				else if (user.Company && user.Company.Name) {
 					$document[0].title = user.Company.Name + ' - ' + $window.location.hostname;
+				}
+
+				// Punchout (punchoutService.js): PunchoutUser is read by the nav, mini-cart and
+				// cart templates to swap checkout for "Submit to procurement" and hide Log Out.
+				// On the first page of a session, go where the procurement system asked to land.
+				$scope.PunchoutUser = Punchout.isPunchoutUser(user);
+				if ($scope.PunchoutUser) {
+					var landing = Punchout.landingPath();
+					if (landing) $location.path(landing);
 				}
 
 				if (!$scope.user.TermsAccepted)

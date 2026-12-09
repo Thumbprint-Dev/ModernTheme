@@ -66,22 +66,6 @@
 
     <!--<script type="text/javascript" src="//dl1d2m8ri9v3j.cloudfront.net/releases/1.2.4/tracker.js" data-customer="bfec7bded14d43a7ace2697594e1369d"></script>-->
     <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.0/jquery.min.js" data-group="cdn"></script>
-    <!-- Bootstrap's own transition/modal JS only (not the full bundle, and specifically not
-         dropdown.js) - the account/report/order-type dropdowns already work via ui-bootstrap's
-         Angular dropdownToggle directive on the same .dropdown-toggle/data-toggle="dropdown"
-         markup, so loading Bootstrap's own dropdown.js on top would have both independently
-         react to the same click and fight over the open/closed state. Modal has no such existing
-         Angular-driven equivalent in this app, so it's safe to add - this lets an admin paste
-         stock Bootstrap 3 modal markup (data-toggle="modal") directly into a product's
-         Description field (e.g. a per-product Size Chart popup) and have it work with no theme
-         code changes needed for that specific content.
-         Self-hosted (lib/bootstrap/) rather than CDN-loaded: cdnjs's twitter-bootstrap 3.4.1
-         package only publishes the full bundled js/bootstrap.js, not these two files
-         individually - the previous cdnjs URLs for transition.js/modal.js 404'd, silently
-         leaving Bootstrap modal markup inert. Fetched from the real bootstrap@3.4.1 npm package
-         (verified version header + syntax) and vendored locally instead, matching how this app
-         already self-hosts most of its other libraries (lib/store.js, lib/angular_ui/*, lib/oc/*)
-         rather than depending on a CDN's exact file layout. -->
     <script src="lib/bootstrap/transition.js" data-group="resources"></script>
     <script src="lib/bootstrap/modal.js" data-group="resources"></script>
     <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.2.15/angular.min.js" data-group="cdn"></script>
@@ -192,6 +176,7 @@
     <script src="js/services/XLATTables.js" data-group="source"></script>
     <script src="js/services/XLATService.js" data-group="source"></script>
     <script src="js/services/kitService.js" data-group="source"></script>
+    <script src="js/services/punchoutService.js" data-group="source"></script>
 
     <script src="js/factories/fileReader.js" data-group="source"></script>
 

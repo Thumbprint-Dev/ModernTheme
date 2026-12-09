@@ -1,5 +1,5 @@
-four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', 'Order', 'OrderConfig', 'User', 'ConfirmModal',
-function ($scope, $rootScope, $routeParams, $location, $451, $timeout, Order, OrderConfig, User, ConfirmModal) {
+four51.app.controller('CartViewCtrl', ['$scope', '$rootScope', '$routeParams', '$location', '$451', '$timeout', '$window', '$sce', 'Order', 'OrderConfig', 'User', 'ConfirmModal', 'Punchout',
+function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $window, $sce, Order, OrderConfig, User, ConfirmModal, Punchout) {
 	$scope.isEditforApproval = $routeParams.id != null && $scope.user.Permissions.contains('EditApprovalOrder');
 	if ($scope.isEditforApproval) {
 		Order.get($routeParams.id, function(order) {
@@ -195,6 +195,44 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, Order, Or
 					$scope.displayLoadingIndicator = false;
 				}
 			);
+		});
+	};
+
+	// Punchout users (punchoutService.js) don't check out here: the cart goes back to their
+	// procurement system, which raises the PO. Save the cart, mark it as a punchout order, then
+	// post Four51's return form (#punchoutForm in cartView.html) to the session's PunchOutPostURL.
+	// That post navigates away from the storefront, so the spinner stays up on success.
+	$scope.submitPunchoutOrder = function() {
+		if ($scope.punchoutSubmitting) return;
+		$scope.actionMessage = null;
+		$scope.errorMessage = null;
+		if (!Punchout.postUrl()) {
+			$scope.errorMessage = 'Your punchout session has ended. Please return to your purchasing system and punch out again.';
+			return;
+		}
+		$scope.punchoutSubmitting = true;
+		$scope.displayLoadingIndicator = true;
+		function fail(message) {
+			$scope.errorMessage = message;
+			$scope.punchoutSubmitting = false;
+			$scope.displayLoadingIndicator = false;
+		}
+		OrderConfig.address($scope.currentOrder, $scope.user);
+		cleanDate(function() {
+			Order.save($scope.currentOrder, function(data) {
+				$scope.currentOrder = data;
+				Punchout.save(data.ID, function() {
+					Punchout.getForm(function(form) {
+						$scope.punchoutUrl = $sce.trustAsResourceUrl(Punchout.postUrl());
+						$scope.punchoutForm = form;
+						Punchout.finish();
+						// Let the digest render the hidden inputs and form action before posting.
+						$timeout(function() {
+							$window.document.getElementById('punchoutForm').submit();
+						});
+					}, fail);
+				}, fail);
+			}, function(ex) { fail(ex.Message); });
 		});
 	};
 

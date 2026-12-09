@@ -68,7 +68,9 @@
                             </div>
                             <div class="mt-minicart-actions">
                                 <a href="cart" class="mt-header-btn mt-minicart-view-btn">{{'View Cart' | r | xlat}}</a>
-                                <a href="checkout" class="mt-btn-accent mt-minicart-checkout-btn">{{'Checkout' | r | xlat}}</a>
+                                <a href="checkout" class="mt-btn-accent mt-minicart-checkout-btn" ng-if="!PunchoutUser">{{'Checkout' | r | xlat}}</a>
+                                <!-- Punchout users submit from the cart page, back to their purchasing system. -->
+                                <a href="cart" class="mt-btn-accent mt-minicart-checkout-btn" ng-if="PunchoutUser">{{'Submit Cart' | r | xlat}}</a>
                             </div>
                         </div>
                     </div>
@@ -110,7 +112,8 @@
                         </a>
                     </li>
                     <li class="divider" ng-show="user.Type!='TempCustomer' || isInGroup('TPAdmin')"></li>
-                    <li ng-show="user.Type!='TempCustomer'" class="logout">
+                    <!-- Hidden for punchout users: they leave by submitting the cart back to their purchasing system. -->
+                    <li ng-show="user.Type!='TempCustomer' && !PunchoutUser" class="logout">
                         <a href="#" class="451_btn_logout" ng-click="$event.preventDefault(); Logout()">{{'Log Out' | r | xlat}}</a>
                     </li>
                     <li ng-if="isInGroup('TPAdmin')">
