@@ -202,7 +202,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		announcement: { heading: '', text: '', linkText: '', linkUrl: '', external: false, style: {} },
 		// A category menu beside the products on category pages: { enabled, heading, scope
 		// ('all': every top-level category, the open one's subcategories under it; 'branch': only
-		// the open top-level category and its subcategories), showBack, showIcons, useCategoryImages, hideSubcategoryTiles, defaultIcon,
+		// the open top-level category and its subcategories), showBack, showIcons, showParentIcons, showSubcategoryIcons, useCategoryImages, hideSubcategoryTiles, defaultIcon,
 		// icons: { interopid: icon } }. Built by categorySidebar() below; CategorySidebar
 		// (categorySidebarService.js) works out the menu for a category.
 		categorySidebar: categorySidebar(undefined),
@@ -1004,7 +1004,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 	function categorySidebar(value) {
 		var out = { enabled: false, heading: '', scope: 'all', showBack: true, showIcons: true,
-			useCategoryImages: true, hideSubcategoryTiles: true, defaultIcon: null, icons: {} };
+			showParentIcons: true, showSubcategoryIcons: true, useCategoryImages: true, hideSubcategoryTiles: true, defaultIcon: null, icons: {} };
 		if (value === undefined) return out;
 		if (!angular.isObject(value) || angular.isArray(value)) {
 			$log.warn('SiteConfig: categorySidebar must be an object, ignoring');
@@ -1016,6 +1016,10 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// showBack: a link above the list to the parent category (or all categories).
 		out.showBack = bool(value.showBack, true, 'categorySidebar.showBack');
 		out.showIcons = bool(value.showIcons, true, 'categorySidebar.showIcons');
+		// Under showIcons: icons on the top-level (parent) categories, and on the subcategories
+		// under them, each on or off on its own. showIcons false turns both off.
+		out.showParentIcons = bool(value.showParentIcons, true, 'categorySidebar.showParentIcons');
+		out.showSubcategoryIcons = bool(value.showSubcategoryIcons, true, 'categorySidebar.showSubcategoryIcons');
 		out.useCategoryImages = bool(value.useCategoryImages, true, 'categorySidebar.useCategoryImages');
 		out.hideSubcategoryTiles = bool(value.hideSubcategoryTiles, true, 'categorySidebar.hideSubcategoryTiles');
 		out.defaultIcon = sidebarIcon(value.defaultIcon, 'categorySidebar.defaultIcon');

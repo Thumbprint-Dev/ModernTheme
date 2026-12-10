@@ -154,6 +154,23 @@ test('on a top-level category it is current and open; a closed one stays shut', 
 	assert.ok(menu.items[0].children.every((i) => !i.active));
 });
 
+test('showParentIcons and showSubcategoryIcons switch each level on its own; showIcons false wins', () => {
+	const build = (opts) => sidebar().build(TREE, 'mens-polos', siteConfig({ categorySidebar: Object.assign({ enabled: true, icons: { apparel: 'fa-tag', mens: 'fa-male' } }, opts) }).config);
+	const icons = (menu) => [menu.items[0].icon, menu.items[0].children[0].icon];
+
+	assert.deepEqual(icons(build({})), [{ type: 'fa', value: 'fa-tag' }, { type: 'fa', value: 'fa-male' }]);
+	assert.deepEqual(icons(build({ showParentIcons: false })), [null, { type: 'fa', value: 'fa-male' }]);
+	assert.deepEqual(icons(build({ showSubcategoryIcons: false })), [{ type: 'fa', value: 'fa-tag' }, null]);
+	assert.deepEqual(icons(build({ showParentIcons: false, showSubcategoryIcons: false })), [null, null]);
+	assert.deepEqual(icons(build({ showIcons: false, showParentIcons: true, showSubcategoryIcons: true })), [null, null]);
+	// Print, the other top-level row, follows showParentIcons too.
+	assert.equal(build({ showParentIcons: false }).items[1].icon, null);
+
+	const { config, warnings } = siteConfig({ categorySidebar: { enabled: true, showParentIcons: 'false' } });
+	assert.equal(config.showParentIcons, true);
+	assert.ok(warnings.some((w) => /showParentIcons/.test(w)));
+});
+
 test('branch: only the open top-level category, with its subcategories under it', () => {
 	const { config } = siteConfig({ categorySidebar: { enabled: true, scope: 'branch' } });
 	const menu = sidebar().build(TREE, 'womens', config);

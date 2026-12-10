@@ -382,7 +382,9 @@ window.GUIDE = {
 				{ key: 'categorySidebar.heading', does: 'The menu\'s title', def: 'Categories' },
 				{ key: 'categorySidebar.scope', does: '`"all"`: every top-level category, the open one with its subcategories under it (on Apparel > Mens: Apparel, then Mens, Womens, Hats under it, then Promo...). `"branch"`: only the top-level category being browsed, with its subcategories under it', def: 'all' },
 				{ key: 'categorySidebar.showBack', does: 'A link above the list: "Back to <parent category>", or "All categories" (the home page) from a top-level category, so shoppers can leave this part of the catalog without the top nav', def: 'true' },
-				{ key: 'categorySidebar.showIcons', does: 'Off gives a plain text list', def: 'true' },
+				{ key: 'categorySidebar.showIcons', does: 'Off gives a plain text list, whatever showParentIcons and showSubcategoryIcons say', def: 'true' },
+				{ key: 'categorySidebar.showParentIcons', does: 'Icons on the top-level (parent) categories, e.g. Apparel. Off: those rows are text only, subcategories keep theirs', def: 'true' },
+				{ key: 'categorySidebar.showSubcategoryIcons', does: 'Icons on the subcategories under them, e.g. Mens, Womens. Off: those rows are text only, the top level keeps its icons', def: 'true' },
 				{ key: 'categorySidebar.icons', does: 'An icon per category, keyed by InteropID. A theme icon file (`images/category-icons/apparel.svg`), a Font Awesome 4 name (`fa-shopping-bag`) or a full `https://` image', def: 'None' },
 				{ key: 'categorySidebar.defaultIcon', does: 'The icon for categories not in `icons`', def: 'The category\'s Four51 image, else its first letter' },
 				{ key: 'categorySidebar.useCategoryImages', does: 'A category with no icon uses its image from the Four51 admin, in a circle. Off: its first letter', def: 'true' },
@@ -1031,7 +1033,7 @@ window.GUIDE = {
 			} },
 			categorySidebar: { obj: {
 				enabled: 'bool', heading: 'string', scope: { oneOf: ['all', 'branch', ''] }, showBack: 'bool',
-				showIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
+				showIcons: 'bool', showParentIcons: 'bool', showSubcategoryIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
 				defaultIcon: 'string', icons: { map: 'string' }
 			} },
 			nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } },
@@ -1140,7 +1142,7 @@ window.GUIDE = {
 	boolDefaults: {
 		'hero.showButton': true, 'hero.showText': true,
 		'footer.copyrightInside': false,
-		'categorySidebar.enabled': false, 'categorySidebar.showBack': true, 'categorySidebar.showIcons': true, 'categorySidebar.useCategoryImages': true, 'categorySidebar.hideSubcategoryTiles': true,
+		'categorySidebar.enabled': false, 'categorySidebar.showBack': true, 'categorySidebar.showIcons': true, 'categorySidebar.showParentIcons': true, 'categorySidebar.showSubcategoryIcons': true, 'categorySidebar.useCategoryImages': true, 'categorySidebar.hideSubcategoryTiles': true,
 		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 		'address.showQuickAddress': true,
 		'home.sections[].showNames': true,

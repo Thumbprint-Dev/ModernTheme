@@ -1,8 +1,10 @@
 <!-- site.json categorySidebar: the category menu beside a category page's products
      (categoryView.html; the menu itself comes from categorySidebarService.js). Desktop: a sticky
      column. Phones and tablets: a "Categories" button that opens the same list above the
-     products. Icons (categorySidebarIcon.html) only on the first level. -->
-<nav class="mt-catnav" ng-class="{'mt-catnav--open': sidebarUi.open, 'mt-catnav--no-icons': !site.categorySidebar.showIcons}" aria-label="{{(site.categorySidebar.heading || 'Categories') | r | xlat}}">
+     products. Icons (categorySidebarIcon.html) on the first two levels, each level switched by
+     showParentIcons / showSubcategoryIcons. mt-catnav--no-icons: no icons on the top level, so
+     the subcategory guide line moves in from under the (missing) parent icon. -->
+<nav class="mt-catnav" ng-class="{'mt-catnav--open': sidebarUi.open, 'mt-catnav--no-icons': !site.categorySidebar.showIcons || !site.categorySidebar.showParentIcons}" aria-label="{{(site.categorySidebar.heading || 'Categories') | r | xlat}}">
     <button type="button" class="mt-catnav-toggle" ng-click="sidebarUi.open = !sidebarUi.open" aria-expanded="{{sidebarUi.open}}" aria-controls="mt-catnav-panel">
         <span class="mt-catnav-toggle-label">
             <span class="mt-catnav-toggle-eyebrow">{{(site.categorySidebar.heading || 'Categories') | r | xlat}}</span>

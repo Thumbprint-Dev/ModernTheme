@@ -1711,6 +1711,11 @@ Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
   `Access-Control-Allow-Origin` silently draws nothing, so remote SVGs default to `<img>` and
   only tint with an explicit `{ "src": ..., "tint": true }`. The URL lands inside CSS `url()`, so
   the parser refuses quotes, brackets, backslashes and spaces in it.
+- **Icons per level** (added 2026-12-10): `showParentIcons` (top level) and
+  `showSubcategoryIcons` (the level under it) switch each level's icons on their own, both
+  default `true`; `showIcons: false` still turns both off. The service leaves `icon` null on a
+  switched-off level; the template reuses `mt-catnav--no-icons` whenever the top level has no
+  icons, which pulls the subcategory guide line in from under the missing parent icon.
 - **New icons** go in `app/images/category-icons/` (one colour, 24x24 viewBox, named after what
   they show, not a client) - see its README.
 - **Recursion in Angular 1.2 templates**: `categorySidebarLevel.html` includes itself via

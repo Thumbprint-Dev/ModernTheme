@@ -54,8 +54,10 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 
 	// path: the categories from this list's level down to the current one (path[0] sits in list).
 	function items(list, path, depth, config) {
-		// Icons on the top level and the first sublevel (smaller there), never deeper.
-		var withIcons = depth <= 1;
+		// Icons on the top level (showParentIcons) and the first sublevel (showSubcategoryIcons,
+		// smaller there), never deeper. showIcons false turns both off (iconFor).
+		var withIcons = depth === 0 ? config.showParentIcons !== false
+			: depth === 1 ? config.showSubcategoryIcons !== false : false;
 		return realCategories(list).map(function(cat) {
 			var onPath = !!path.length && sameID(cat.InteropID, path[0].InteropID);
 			var current = onPath && path.length === 1;
