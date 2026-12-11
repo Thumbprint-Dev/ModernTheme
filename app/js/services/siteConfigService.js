@@ -804,6 +804,35 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 	var SECTION_TYPES = ['hero', 'featuredCarousel', 'promoBanner', 'categoryMosaic', 'signup', 'categoryRow'];
 	var TILE_SIZES = ['normal', 'wide', 'tall'];
+	var WASH_CORNERS = { 'top-left': 'to bottom right', 'top-right': 'to bottom left', 'bottom-left': 'to top right', 'bottom-right': 'to top left' };
+
+	// Product rows: cardBackgrounds is a list the cards take in turn (1st card the 1st entry, and
+	// round again). An entry is a colour (a flat fill) or { color, corner }: the colour fades in
+	// from that corner to white, as in the BSWH mockup's featured row. Meant for product photos
+	// with transparent backgrounds (PNG cutouts); a photo on white covers it.
+	function cardBackgrounds(value, where) {
+		var output = [];
+		if (value === undefined) return output;
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: ' + where + ' must be a list, ignoring');
+			return output;
+		}
+		angular.forEach(value, function(entry, i) {
+			var w = where + '[' + i + ']';
+			var c = color(angular.isObject(entry) ? entry.color : entry, w + (angular.isObject(entry) ? '.color' : ''));
+			if (!c) return;
+			var corner = angular.isObject(entry) ? oneOf(entry.corner, Object.keys(WASH_CORNERS), '', w + '.corner') : '';
+			output.push(corner ? {
+				color: c,
+				corner: corner,
+				style: {
+					'background-color': '#fff',
+					'background-image': 'linear-gradient(' + WASH_CORNERS[corner] + ', ' + c + ' 0%, color-mix(in srgb, ' + c + ' 50%, transparent) 17%, color-mix(in srgb, ' + c + ' 20%, transparent) 29%, transparent 44%)'
+				}
+			} : { color: c, corner: '', style: { 'background-color': c } });
+		});
+		return output;
+	}
 
 	function slugId(value, where) {
 		var v = text(value, where).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
@@ -838,6 +867,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			section.limit = count(value.limit, 12, 1, 24);
 			section.showNames = bool(value.showNames, true, where + '.showNames');
 			section.buttonText = text(value.buttonText, where + '.buttonText') || 'Order now';
+			section.cardBackgrounds = cardBackgrounds(value.cardBackgrounds, where + '.cardBackgrounds');
 			if (value.type === 'categoryRow' && !section.category) {
 				$log.warn('SiteConfig: ' + where + '.category is required for a categoryRow, skipping');
 				return null;

@@ -1,8 +1,9 @@
 <!-- One product in a section row: the photo with its call to action (section.buttonText, e.g.
      "Order now") shown over it on hover and keyboard focus, and the name under it. The whole
-     card is one link to the product page; the call to action is only its visible label. -->
+     card is one link to the product page; the call to action is only its visible label.
+     section.cardBackgrounds colours the photo's backdrop, card by card. -->
 <a class="mt-scard" ng-href="{{productHref(product)}}">
-    <span class="mt-scard-media">
+    <span class="mt-scard-media" ng-style="cardBackground(section, $index)">
         <img ng-if="product.LargeImageUrl || product.SmallImageUrl" ng-src="{{product.LargeImageUrl || product.SmallImageUrl}}" alt="" />
         <span ng-if="!(product.LargeImageUrl || product.SmallImageUrl)" class="mt-placeholder-photo" aria-hidden="true"></span>
         <span class="mt-scard-cta" aria-hidden="true">{{section.buttonText | r | xlat}}</span>

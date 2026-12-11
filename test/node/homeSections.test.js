@@ -91,6 +91,36 @@ test('sections keep their order, get defaults and unique ids', () => {
 	assert.equal(list[1].buttonText, 'Order now');
 	assert.equal(list[1].showNames, true);
 	assert.equal(list[2].limit, 24, 'limit is capped');
+	assert.deepEqual(list[1].cardBackgrounds, [], 'no card backgrounds unless set');
+});
+
+test('product rows: cardBackgrounds take flat colours or corner washes; bad entries dropped', () => {
+	const { settings, warnings } = sections([
+		{ type: 'featuredCarousel', cardBackgrounds: [
+			{ color: '#FF9527', corner: 'bottom-right' },
+			'#ECEDED',
+			{ color: '#3F9F90', corner: 'middle' },
+			{ color: 'url(x)' },
+			{ corner: 'top-left' }
+		] },
+		{ type: 'categoryRow', category: 'mugs', cardBackgrounds: '#fff' }
+	]);
+	const [row, other] = settings.home.sections;
+	assert.equal(row.cardBackgrounds.length, 3);
+	assert.equal(row.cardBackgrounds[0].corner, 'bottom-right');
+	assert.equal(row.cardBackgrounds[0].style['background-color'], '#fff');
+	assert.match(row.cardBackgrounds[0].style['background-image'], /^linear-gradient\(to top left, #FF9527 0%/);
+	assert.deepEqual(row.cardBackgrounds[1], { color: '#ECEDED', corner: '', style: { 'background-color': '#ECEDED' } });
+	assert.equal(row.cardBackgrounds[2].corner, '', 'an unknown corner falls back to a flat fill');
+	assert.deepEqual(other.cardBackgrounds, []);
+	assert.equal(warnings.length, 3, warnings.join('\n'));
+});
+
+test('product cards take their section\'s card backgrounds in turn', () => {
+	assert.match(read('partials/home/productCard.html'), /class="mt-scard-media" ng-style="cardBackground\(section, \$index\)"/);
+	const ctrl = read('js/controllers/categoryCtrl.js');
+	assert.match(ctrl, /\$scope\.cardBackground = function\(section, i\)/);
+	assert.match(ctrl, /list\[i % list\.length\]\.style/);
 });
 
 test('an unknown type, a categoryRow without a category, or a non-object is skipped with a warning', () => {
@@ -131,20 +161,23 @@ test('promoBanner: positions, links, and an empty banner is dropped', () => {
 	assert.equal(warnings.length, 2);
 });
 
-test('categoryMosaic: tiles need a label; sizes, label sides and overlays are checked', () => {
+test('categoryMosaic: tiles need a label or a picture; sizes, label sides and overlays are checked', () => {
 	const { settings, warnings } = sections([{ type: 'categoryMosaic', heading: 'shop by category', background: '#FDE8CC', tiles: [
 		{ label: 'in season', image: 'https://x/a.jpg', href: 'catalog/in-season' },
 		{ label: 'best sellers', size: 'wide', labelPosition: 'right', overlay: '#5F277E' },
 		{ label: 'design lab', size: 'huge', overlay: 'url(x)' },
-		{ image: 'https://x/no-label.jpg' }
+		{ image: 'https://x/no-label.jpg', alt: 'Apparel' },
+		{ href: 'catalog/nothing-to-show' }
 	] }]);
 	const mosaic = settings.home.sections[0];
 	assert.equal(mosaic.background, '#FDE8CC');
 	assert.deepEqual(mosaic.tiles.map((t) => [t.label, t.size, t.labelPosition, t.overlay, t.href]), [
 		['in season', 'normal', 'left', '', 'catalog/in-season'],
 		['best sellers', 'wide', 'right', '#5F277E', ''],
-		['design lab', 'normal', 'left', '', '']
+		['design lab', 'normal', 'left', '', ''],
+		['', 'normal', 'left', '', '']
 	]);
+	assert.equal(mosaic.tiles[3].alt, 'Apparel', 'a picture-only tile keeps its alt');
 	assert.equal(warnings.length, 2, 'the bad size and the bad overlay');
 	assert.deepEqual(sections([{ type: 'categoryMosaic', tiles: [] }]).settings.home.sections, [], 'no tiles: no section');
 });

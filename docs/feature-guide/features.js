@@ -181,7 +181,8 @@ window.GUIDE = {
 				{ key: 'promoBanner', does: 'A full-width photo with `heading`, `text` and a button (`buttonText`, `buttonHref`). `image`, `mobileImage`, `textPosition` left or right. On phones the text sits under the photo', def: 'Text on the left' },
 				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint color). Not Four51 categories. Leave out `label` for a picture-only tile, and give it `alt` text once it has a link', def: 'A tile with no href shows but isn\'t a link. A tile needs a label or an image' },
 				{ key: 'signup', does: 'Heading, email field and button. Hidden until `provider` is `"form"` and `action` is the https:// address to post to (`fieldName`, default email). `placeholder`, `buttonText`, `successText`, `errorText`', def: 'Hidden' },
-				{ key: 'categoryRow', does: 'The product row for one `category` (required), with the same options as featuredCarousel', def: '' }
+				{ key: 'categoryRow', does: 'The product row for one `category` (required), with the same options as featuredCarousel', def: '' },
+				{ key: 'cardBackgrounds', does: 'featuredCarousel and categoryRow: a backdrop behind each product photo, taken in turn (the 1st card gets the 1st entry, and round again). Each entry is `{"color": "#FF9527", "corner": "bottom-right"}`: the color fades in from that corner (top-left, top-right, bottom-left or bottom-right) to white. Leave out `corner` for a flat fill. Made for product photos with transparent backgrounds (PNG cutouts); a photo on white hides it', def: 'The theme\'s light gray' }
 			],
 			tips: [
 				'Phones: the mosaic goes to two columns (one under 480px), product rows swipe with their arrows hidden on touch screens, and promo text drops under the photo.',
@@ -191,7 +192,11 @@ window.GUIDE = {
 			shots: [{ src: 'img/13-home-sections-bswh.jpg', kind: 'mockup', caption: 'BSWH\'s home page (preview, 2026-12-02): hero, featured products, Brand Spotlights, shop by category, Insulated mugs and the site footer. Tile and promo images still to come; the product rows use stand-in categories.' }],
 			snippets: [{ label: 'BSWH', code: `"sections": [
 	{"type": "hero", "buttonPosition": "right"},
-	{"type": "featuredCarousel", "id": "featured", "heading": "featured products", "showNames": false},
+	{"type": "featuredCarousel", "id": "featured", "heading": "featured products", "showNames": false, "cardBackgrounds": [
+		{"color": "#FF9527", "corner": "bottom-right"},
+		{"color": "#FFB71B", "corner": "top-right"},
+		{"color": "#3F9F90", "corner": "top-left"}
+	]},
 	{"type": "promoBanner", "id": "brand-spotlights", "image": "https://thumbprint.com/four51_images/BSWH/bswh-brand-spotlights.jpg", "heading": "Limited Launch", "text": "More Products Coming Soon!", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
 	{"type": "categoryMosaic", "id": "shop-by-category", "heading": "The power to live better\u2122", "tiles": [
 		{"image": "https://thumbprint.com/four51_images/BSWH/bswh-tile-in-season.jpg", "href": "", "size": "normal", "overlay": "#8F659C"},
@@ -915,6 +920,8 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-11', kind: 'new', headline: 'Product rows: colored backdrops behind the photos', feature: 'home-sections', commit: '', text: 'Product rows (featuredCarousel, categoryRow) take `cardBackgrounds`: a list of `{color, corner}` the cards use in turn. With a `corner` the color fades in from that corner to white, as in the BSWH mockup\'s featured row; without one it\'s a flat fill. Made for transparent PNG product photos. BSWH\'s featured row now has the mockup\'s orange, yellow and green corners.' },
+		{ date: '2026-12-11', kind: 'fixed', commit: '', text: 'Tests: the category mosaic test now expects picture-only tiles (allowed since 2026-12-04), which it still treated as dropped.' },
 		{ date: '2026-12-11', kind: 'site', feature: 'home-sections', commit: '772a5163', text: 'BSWH Shop by Category: the six tiles are plain pictures again (blank `href`, no `alt`), so they no longer zoom or show a hand on hover. They\'re not to be linked yet. site.json only.' },
 		{ date: '2026-12-10', kind: 'improved', headline: 'Category sidebar: every category, subcategories nested', feature: 'category-sidebar', commit: '4bd17dee', text: 'The category sidebar now lists every top-level category (so Promo and the rest stay one click away) and shows the open one\'s subcategories indented under it on a guide line, with smaller icons (from `icons`, else the category\'s Four51 image, else its first letter). `scope` now defaults to `"all"`; `"branch"` shows only the open top-level category. `allLabel` is gone: the parent category itself is the link to all of its products.' },
 		{ date: '2026-12-09', kind: 'new', headline: 'Category sidebar with icons', feature: 'category-sidebar', commit: '4db47174', text: 'Category sidebar (`categorySidebar`): a menu on the left of a category page\'s products with a round icon per category, the open one in the brand color with its subcategories under it. Icons by InteropID: a theme SVG from the new `images/category-icons/` set (painted in the site\'s colors), a Font Awesome name or an image link. On phones it\'s a Categories button above the products. Off unless `enabled` is true. A back link above the list goes to the parent category, or to all categories from a top-level one.' },
@@ -1027,6 +1034,7 @@ window.GUIDE = {
 					id: 'string', heading: 'string', background: 'color',
 					buttonPosition: { oneOf: ['left', 'center', 'right', ''] },
 					category: 'string', limit: { type: 'number', min: 1, max: 24 }, showNames: 'bool', buttonText: 'string',
+					cardBackgrounds: { array: { obj: { color: 'color', corner: { oneOf: ['top-left', 'top-right', 'bottom-left', 'bottom-right', ''] } }, need: ['color'] } },
 					image: 'url', mobileImage: 'url', text: 'string', buttonHref: 'url', textPosition: { oneOf: ['left', 'right', ''] },
 					tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color', alt: 'string' } } },
 					provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
@@ -1091,6 +1099,8 @@ window.GUIDE = {
 		'home.sections[].category': 'featuredCarousel: optional (blank = the Featured category). categoryRow: required. A category InteropID.',
 		'home.sections[].tiles': 'categoryMosaic only: one entry per tile, in reading order.',
 		'home.sections[].tiles[].size': 'normal, wide (2 columns) or tall (2 rows).',
+		'home.sections[].cardBackgrounds': 'featuredCarousel and categoryRow: backdrops behind the product photos, one per card in turn. For transparent PNG photos.',
+		'home.sections[].cardBackgrounds[].corner': 'top-left, top-right, bottom-left or bottom-right: the color fades in from there to white. Blank: a flat fill.',
 		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
 		'categorySidebar.scope': 'all: every top-level category, the open one\'s subcategories under it. branch: only the open top-level category.',
@@ -1169,6 +1179,7 @@ window.GUIDE = {
 		'pages[]': { id: '', title: '', intro: '', url: '', height: 800, allow: '', resizeScript: '' },
 		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },
 		'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
+		'home.sections[].cardBackgrounds[]': { color: '', corner: 'bottom-right' },
 		'nav.links[]': { label: '', href: '' },
 		'categorySidebar.icons{}': 'images/category-icons/apparel.svg',
 		'footer.columns[]': { heading: '', links: [] },

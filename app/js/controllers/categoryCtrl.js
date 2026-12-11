@@ -322,6 +322,13 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 		return section.background ? { 'background-color': section.background } : {};
 	};
 
+	// A product row's card background (section.cardBackgrounds, taken in turn). The style objects
+	// are built once by SiteConfig, so ng-style sees the same object every digest.
+	$scope.cardBackground = function(section, i) {
+		var list = section && section.cardBackgrounds;
+		return list && list.length ? list[i % list.length].style : null;
+	};
+
 	// Sign-up (provider "form"): posts the address to the section's action. The post is
 	// cross-site and its answer can't be read (no-cors), so a request that goes out counts as
 	// sent; one that can't be sent shows the error. A provider with a real API (HubSpot) can

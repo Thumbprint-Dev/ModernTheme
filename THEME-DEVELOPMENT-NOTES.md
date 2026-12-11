@@ -1661,6 +1661,14 @@ company content goes in site.json and company colours in the site's brand styles
   focus, `aria-hidden` so the link reads as the product name. Not `mtProductCard` (price, add to
   cart, favorites): the design is photo-led and "Order now" opens the product page, which also
   handles products with options.
+- **Card backgrounds** (`cardBackgrounds`, 2026-12-11, featuredCarousel and categoryRow): a list
+  of `{ color, corner }` the cards take in turn (`$index % length`). With `corner` the color fades
+  in from that corner to white: a `linear-gradient` toward the opposite corner, full color at 0,
+  50% at 17%, 20% at 29%, none by 44% (`color-mix` with `transparent`), the shape measured off
+  the BSWH Illustrator file. Without `corner` it's a flat fill; a bad corner falls back to flat.
+  `SiteConfig` builds each entry's style object once, so `ng-style="cardBackground(section,
+  $index)"` sees the same object every digest (and, per the trap below, it sets real properties,
+  not custom ones). Only worth it with transparent PNG photos: an opaque photo covers it.
 - **Rows** (`js/directives/scrollRow.js`, `mt-scroll-row`): a horizontal scroll list with
   scroll-snap; arrow buttons scroll one card and disable at each end, and are hidden on touch
   screens (`@media (hover: none), (pointer: coarse)`) and when nothing overflows. No autoplay
@@ -2289,6 +2297,10 @@ started!** Stay tuned for an expanded product selection soon!").
   **Removed the same day** after a live look: the multiply blend dulled the products' own colors.
   The featured row is back to plain photos. If it comes back, it needs transparent cutouts
   (no blend), not white-background JPEGs.
+  **Back on 2026-12-11, in site.json** (`cardBackgrounds` on the featured row): the featured
+  products now have transparent PNG photos, so the wash sits behind them with no blend. Orange
+  from the bottom right, Yellow from the top right, Green from the top left, in the brand
+  palette's hexes (the Illustrator render reads slightly duller: CMYK). Nothing in the brand CSS.
 
 ## Accessibility fixes from the BSWH fork (every site)
 
