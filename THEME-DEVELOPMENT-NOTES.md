@@ -953,7 +953,7 @@ Unfinished or not-yet-rolled-out UI ships behind a flag that is off by default. 
 adding the pseudo query param to **any** storefront URL -- it is not a route:
 
 ```
-/storefront/catalog?feature_flags=test,other_flag
+/storefront/catalog?feature_flags=test,new_address_verification
 ```
 
 - The list **replaces** whatever was on before; `?feature_flags=` (empty) clears every flag.
@@ -1690,52 +1690,6 @@ company content goes in site.json and company colours in the site's brand styles
   give it the content height only with `body section { min-height: 0 }`, or vh-based
   min-heights stretch with it.
 
-## Category sidebar: `categorySidebar` (added 2026-12-09)
-
-A category menu left of a category page's products, with a round icon per first-level category.
-Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
-
-- **Files**: `siteConfigService.js` `categorySidebar()`/`sidebarIcon()` parse the block;
-  `categorySidebarService.js` (`CategorySidebar.build(tree, interopID, config)`) works out the
-  menu from the nav tree; `CategoryCtrl.refreshSidebar()` rebuilds it on `treeComplete` and when
-  site.json lands (never per digest); `partials/controls/categorySidebar*.html` draw it;
-  `custom.css` `.mt-catnav-*` / `.mt-plp-aside` style it. Tests: `test/node/categorySidebar.test.js`.
-- **`$scope.sidebar` null means no menu** (off, or the category isn't in the tree, e.g. a stale
-  bookmark), and `categoryView.html` keeps the old full-width layout.
-- **Icons are keyed by InteropID**, never display name. Four kinds: a theme SVG
-  (`images/category-icons/x.svg`), drawn through a CSS `mask-image` with `background-color:
-  currentColor` so one file follows the accent colour and the active/hover states; a Font
-  Awesome **4.1** class (the theme's version - no newer icon names); a full `https://` image, drawn
-  as an `<img>` in its own colours; and fallbacks (the category's Four51 image, else its first
-  letter). **Masks fetch with CORS**: a mask from another host that doesn't send
-  `Access-Control-Allow-Origin` silently draws nothing, so remote SVGs default to `<img>` and
-  only tint with an explicit `{ "src": ..., "tint": true }`. The URL lands inside CSS `url()`, so
-  the parser refuses quotes, brackets, backslashes and spaces in it.
-- **Icons per level** (added 2026-12-10): `showParentIcons` (top level) and
-  `showSubcategoryIcons` (the level under it) switch each level's icons on their own, both
-  default `true`; `showIcons: false` still turns both off. The service leaves `icon` null on a
-  switched-off level; the template reuses `mt-catnav--no-icons` whenever the top level has no
-  icons, which pulls the subcategory guide line in from under the missing parent icon.
-- **New icons** go in `app/images/category-icons/` (one colour, 24x24 viewBox, named after what
-  they show, not a client) - see its README.
-- **Recursion in Angular 1.2 templates**: `categorySidebarLevel.html` includes itself via
-  `<ul ng-if ng-init="level = item.children" ng-include>`. The `ng-if` is what makes this safe:
-  its new scope receives the `ng-init`, so the parent's `level` isn't overwritten.
-- **It's a tree** (changed 2026-12-10 after DataSpring review): `scope: "all"` (default) lists
-  every top-level category, and the open one's subcategories sit indented under it on a guide
-  line, so other sections (Promo...) stay one click away. `"branch"` lists only the open
-  top-level category, its subcategories under it. The first version listed a branch's
-  subcategories as top-level rows under a generated "All {category}" item; that read as flat,
-  hid the other sections and duplicated sites' own "All Apparel" subcategories, so `allLabel` is
-  gone (an old site.json key is just ignored) - the parent row itself links to everything in it.
-- **Subcategory icons**: depth 0 and depth 1 get icons (depth 1 smaller, 28px), from the same
-  chain - site.json `icons`, the category's Four51 image, `defaultIcon`, its first letter (W for
-  Womens). Deeper levels are plain text.
-- **Back link** (`showBack`, default on): to the parent category, or `catalog` (home) from a
-  top-level one.
-- With the menu on, the subcategory tiles are hidden only when the category has products
-  (`hideSubcategoryTiles()`); a parent category with none keeps its tiles so the page isn't empty.
-
 ## Form pages: `pages` (another service's form inside the store)
 
 site.json `pages` is a list of store pages that each hold another service's form or page in a frame,
@@ -2275,6 +2229,9 @@ started!** Stay tuned for an expanded product selection soon!").
   (tote, speaker, bottle, pins, gift box - all promo items) to Promo (`catalog/bsw_promo`, alt "Shop
   promotional products"). The tiles have no labels, so the alt text is each link's name. Repoint any
   tile when more categories exist. The Brand Spotlights "Shop Premium" `buttonHref` is still blank.
+  **Unlinked again 2026-12-11** at the user's request (not to be linked yet): every tile's `href`
+  is blank and its `alt` removed, so the tiles show as plain pictures - no zoom, no hand cursor,
+  not focusable. To relink, put back the hrefs and alts above.
 - Featured-product washes (brand CSS only): in the mockup each featured card's photo sits on a
   soft corner gradient in a brand color. Cards cycle by `nth-child(3n+1/3n+2/3n)`: Orange to the
   bottom right, Yellow to the top right, Green to the top left, each from white at 45%. Scoped to
@@ -2379,91 +2336,6 @@ fields in and nothing more. The submit button reads **Save** rather than Done.
 `<addressinput address="..." user="...">`, not the raw partial -- compiling the partial
 alone leaves `ng-submit="save()"` pointing at nothing, and a "no save happened" result
 means only that the controller was never there.
-
-## Address fields are checked with Smarty
-
-`Address` in `app/js/services/addressService.js` sends the address to Smarty's US Street API
-with `match=enhanced` and interprets `analysis.enhanced_match`, `analysis.dpv_match_code`,
-`analysis.dpv_footnotes` and `analysis.footnotes` with the rules Smarty documents for raw
-output:
-
-- `enhanced_match=none`, or no candidate -> the whole address is invalid.
-- `missing-secondary` + `N1` (or `dpv_match_code=D`) -> the address needs a unit and line 2 is empty.
-- `missing-secondary` without `N1`/`D`, or `non-postal-match` + `missing-secondary` -> a unit may
-  exist but is not required; show the soft `line2-suggested` hint.
-- USPS `footnotes=H#` (the ZIP+4 is a building) with an empty line 2 -> suites may exist; show the
-  same soft `line2-suggested` hint. This is how a building such as
-  `2478 E Michigan St, Orlando FL 32806` is flagged even though the base address is a clean
-  postal match and USPS does not require a unit.
-- `unknown-secondary` + `C1` -> the submitted unit is required, but not recognized; offer the
-  established unit when Smarty returns one.
-- `unknown-secondary` + `CC` -> the submitted unit is not recognized, but not required; offer removal.
-- `ignored-input` with a line 2 -> the submitted unit was not used for the match; offer removal
-  (unless Smarty echoed that same unit back).
-- A submitted unit that matches the established one after normalizing spacing, punctuation and
-  the designator spelling -> valid. `apartment`/`apt`, `suite`/`ste`, `unit`, `floor`/`fl`,
-  `room`/`rm` and `building`/`bldg` are the same unit, so Smarty's `STE 230` is not offered
-  back as a correction to a shopper's `Suite 230`.
-- `postal-match` / `non-postal-match` without those -> valid.
-
-`line2-suggested` is advisory only: it shows a grey info hint under Address Line 2 and does not
-gate Save. It is suppressed when a secondary was already supplied, whether in Line 2 or parsed
-out of Street1.
-
-Unknown/ignored secondary signals only produce a Line 2 correction when Line 2 actually has a
-value. If the shopper typed the unit into Street1, Smarty parses it out, but an empty Line 2
-has nothing to correct and is left alone.
-
-Smarty's `metadata.rdi` (`Residential` / `Commercial`, or blank when unknown) is returned as
-`residential` on the same result. Once the live check completes, the controller shows it as a
-badge in the Address Line 1 label row. The verification modal looks each candidate up
-separately, so the **Suggested** and **As entered** cards carry their own
-Residential/Commercial badge. This is display-only for now; forwarding the label through
-checkout is a follow-up.
-
-When the match is valid and City, State or ZIP was left blank, `interpret` also returns
-`suggestions` built from the matched candidate's `components` (`city_name`,
-`state_abbreviation`, `zipcode` + `plus4_code`). City and ZIP appear as grey placeholder text
-in the empty inputs, so they suggest the Smarty value without overwriting anything typed. The
-State control is a dropdown, which cannot show placeholder text, so its suggested abbreviation
-appears in the field label instead. Hints clear as soon as the shopper edits any address field;
-the next check brings them back. They are display-only and never change what gets saved unless
-the shopper types the value.
-
-### Smarty test addresses
-
-These are covered as response fixtures in `test/node/addressService.test.js` (the embedded key
-will not answer from an unregistered host):
-
-| Address | Expected status | Label |
-|---|---|---|
-| 2825 Arcata Ln, Orlando FL 32817 | valid | Residential |
-| 2600 Maitland Center Pkwy, Suite 230, Maitland FL 32751 | valid | Commercial |
-| 1234 Msin St, Orlando FL 32817 | invalid | none |
-| 390 St Johns St, Central Islip NY 11722 | valid | Residential |
-| 1600 Amphitheatre Pkwy, Mountain View CA 94043 | valid | Commercial |
-| 1 Infinite Loop, Cupertino CA 95014 | valid | Commercial |
-| PO Box 4735, Tulsa OK 74159 | valid | Residential (PO Boxes are always RDI Residential) |
-| 122 Mast Rd, Lee NH 03861 | valid, unit required | Residential |
-| 2478 E Michigan St, Orlando FL 32806 | valid, suite suggested | Commercial |
-| 3331 Erie Ave, Apt 2, Cincinnati OH 45208 | valid, unknown unit | Residential |
-
-`AddressInputCtrl` watches the address fields and debounces the request by 800ms. Only a US
-address with `Street1` and either a ZIP or City+State is sent. The check is advisory: it never
-disables Save and never changes the save/`Address.validate` path. A failed request (CORS,
-timeout, rejected key, malformed JSON) resolves to no warning.
-
-The request goes through `$httpBackend` rather than `$http`. That is the low-level transport
-underneath `$http`, so it never passes through the global interceptor in
-`app/js/interceptors.js`: no Four51 `Authorization` header is attached, and a Smarty 401/403
-cannot broadcast a login event or open the login flow.
-
-The key in the service is Smarty's embedded demo key. It is public by design and only works
-from hosts registered with Smarty, so an unregistered storefront gets no warnings. If a site
-needs this, register its host with Smarty or replace that constant with the site's key.
-
-`interpret(address, candidates)` is pure and covered by `test/node/addressService.test.js`;
-use it rather than a live call when changing the mapping.
 
 ## Editing an address did not refresh the card showing it
 
