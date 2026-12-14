@@ -11,7 +11,8 @@
 // Schema notes: a plain string is a type ('string', 'url', 'color', 'bool', 'list'). { obj }
 // is a block of named settings, { map } a block keyed by an ID (a category InteropID or a
 // SKU), { array } a list of entries. `single` means a single { } block is accepted in place of
-// a one-entry list. `need` names keys an entry is skipped without.
+// a one-entry list. `need` names keys an entry is skipped without. `short` names the key a
+// plain text value stands for: a sidebar icon is "fa-star" or { "src": "fa-star", ... }.
 four51.app.constant('SiteEditorSchema', (function() {
 	var banner = { obj: {
 		image: 'url', mobileImage: 'url', eyebrow: 'string', heading: 'string', subheading: 'string',
@@ -19,6 +20,7 @@ four51.app.constant('SiteEditorSchema', (function() {
 	} };
 	var link = { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] };
 	var style = { oneOf: ['tint', 'solid', 'neutral', ''] };
+	var sidebarIcon = { obj: { src: 'string', activeSrc: 'string', fill: 'bool', tint: 'bool' }, need: ['src'], short: 'src' };
 
 	var schema = { obj: {
 		name: 'string',
@@ -43,13 +45,14 @@ four51.app.constant('SiteEditorSchema', (function() {
 				category: 'string', limit: { type: 'number', min: 1, max: 24 }, showNames: 'bool', buttonText: 'string',
 				image: 'url', mobileImage: 'url', text: 'string', buttonHref: 'url', textPosition: { oneOf: ['left', 'right', ''] },
 				tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color', alt: 'string' } } },
+				cardBackgrounds: { array: { obj: { color: 'color', corner: { oneOf: ['top-left', 'top-right', 'bottom-left', 'bottom-right', ''] } }, need: ['color'], short: 'color' } },
 				provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
 			}, need: ['type'] } }
 		} },
 		categorySidebar: { obj: {
 			enabled: 'bool', heading: 'string', scope: { oneOf: ['all', 'branch', ''] }, showBack: 'bool',
 			showIcons: 'bool', showParentIcons: 'bool', showSubcategoryIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
-			defaultIcon: 'string', icons: { map: 'string' }
+			defaultIcon: 'string', icons: { map: sidebarIcon }
 		} },
 		nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: link } } },
 		announcement: { obj: { heading: 'string', text: 'string', linkText: 'string', linkUrl: 'url', newTab: 'bool', background: 'color', color: 'color' } },
@@ -175,6 +178,10 @@ four51.app.constant('SiteEditorSchema', (function() {
 			'categorySidebar.hideSubcategoryTiles': 'Hide subcategory tiles above the products',
 			'categorySidebar.defaultIcon': 'Default icon',
 			'categorySidebar.icons': 'Icons per category',
+			'categorySidebar.icons{}.src': 'Icon',
+			'categorySidebar.icons{}.activeSrc': 'Icon when the category is open',
+			'categorySidebar.icons{}.fill': 'Picture fills the circle',
+			'categorySidebar.icons{}.tint': 'Paint it in the site\'s colors',
 			categoryMessages: 'Category messages',
 			'productMessages.messages': 'Messages',
 			'priceNotes.notes': 'Notes',
@@ -241,7 +248,12 @@ four51.app.constant('SiteEditorSchema', (function() {
 			'home.sections[].tiles[].overlay': 'Shade over the picture',
 			'home.sections[].tiles[].alt': 'Picture description',
 			'home.sections[].tiles[].href': 'Link',
+			'home.sections[].cardBackgrounds': 'Colors behind the product photos',
+			'home.sections[].cardBackgrounds[].color': 'Color',
+			'home.sections[].cardBackgrounds[].corner': 'Fades in from',
 			// By key
+			src: 'Icon',
+			activeSrc: 'Icon when the category is open',
 			image: 'Image',
 			mobileImage: 'Phone image',
 			eyebrow: 'Small line above the heading',
@@ -302,7 +314,13 @@ four51.app.constant('SiteEditorSchema', (function() {
 			categoryMessages: 'Only the exact category shows its messages. Several messages stack.',
 			'categorySidebar.scope': '"Every category" lists all top-level categories. "Current category only" lists the one being browsed.',
 			'categorySidebar.defaultIcon': 'For categories not listed below. A Font Awesome name (fa-star), an images/category-icons/ file or a full https:// image link.',
-			'categorySidebar.icons': 'The category ID, then its icon (same kinds as the default icon).',
+			'categorySidebar.icons': 'The category ID, then its icon (same kinds as the default icon), and optionally a second icon for when that category is open.',
+			'home.sections[].cardBackgrounds': 'Featured and category product rows: a color behind each product photo, used in turn (card 1 gets color 1, and round again). For product photos with see-through backgrounds.',
+			'home.sections[].cardBackgrounds[].corner': 'The color fades in from this corner to white. No fade fills the card flat.',
+			'categorySidebar.icons{}.src': 'A Font Awesome name (fa-star), an images/category-icons/ file or a full https:// image link.',
+			'categorySidebar.icons{}.activeSrc': 'Optional. Shown instead while this category is open, e.g. a colored version of a gray icon. Same kinds as the icon. Blank: the usual brand-color circle.',
+			'categorySidebar.icons{}.fill': 'On for artwork that is already a finished circle: it fills the round space with no frame (the icon when open too).',
+			'categorySidebar.icons{}.tint': 'Paints a one-color SVG in the site\'s colors. Default: on for images/category-icons/ files, off for https:// links - turning it on for a link only works if that server allows it, or the icon shows blank.',
 			'productMessages.messages': 'Leave products and categories empty to show a message on every product.',
 			'productMessages.messages[].message': 'Put {link} where the link goes; without it the link goes at the end.',
 			'priceNotes.notes': 'One note per product: a product match beats a category match, which beats a note for every product.',
@@ -351,14 +369,15 @@ four51.app.constant('SiteEditorSchema', (function() {
 			buttonPosition: { '': 'Default (right)', left: 'Left', center: 'Center', right: 'Right' },
 			textPosition: { '': 'Default (left)', left: 'Left', right: 'Right' },
 			labelPosition: { '': 'Default (left)', left: 'Left', right: 'Right' },
+			corner: { '': 'No fade (a flat fill)', 'top-left': 'Top left', 'top-right': 'Top right', 'bottom-left': 'Bottom left', 'bottom-right': 'Bottom right' },
 			provider: { '': 'Off (hidden)', form: 'Send to a form address' }
 		},
 
 		// Home page sections: the fields each type uses (everything else is hidden for it).
 		sectionFields: {
 			hero: ['type', 'heading', 'buttonPosition', 'background', 'id'],
-			featuredCarousel: ['type', 'heading', 'category', 'limit', 'showNames', 'buttonText', 'background', 'id'],
-			categoryRow: ['type', 'heading', 'category', 'limit', 'showNames', 'buttonText', 'background', 'id'],
+			featuredCarousel: ['type', 'heading', 'category', 'limit', 'showNames', 'buttonText', 'cardBackgrounds', 'background', 'id'],
+			categoryRow: ['type', 'heading', 'category', 'limit', 'showNames', 'buttonText', 'cardBackgrounds', 'background', 'id'],
 			promoBanner: ['type', 'heading', 'text', 'image', 'mobileImage', 'buttonText', 'buttonHref', 'textPosition', 'background', 'id'],
 			categoryMosaic: ['type', 'heading', 'tiles', 'background', 'id'],
 			signup: ['type', 'heading', 'text', 'provider', 'action', 'fieldName', 'placeholder', 'buttonText', 'successText', 'errorText', 'background', 'id']
@@ -369,7 +388,7 @@ four51.app.constant('SiteEditorSchema', (function() {
 			'hero.showButton': true, 'hero.showText': true,
 			'footer.copyrightInside': false,
 			'announcement.newTab': true,
-			'categorySidebar.enabled': false, 'categorySidebar.showBack': true, 'categorySidebar.showIcons': true, 'categorySidebar.showParentIcons': true, 'categorySidebar.showSubcategoryIcons': true, 'categorySidebar.useCategoryImages': true, 'categorySidebar.hideSubcategoryTiles': true,
+			'categorySidebar.enabled': false, 'categorySidebar.showBack': true, 'categorySidebar.showIcons': true, 'categorySidebar.showParentIcons': true, 'categorySidebar.showSubcategoryIcons': true, 'categorySidebar.useCategoryImages': true, 'categorySidebar.hideSubcategoryTiles': true, 'categorySidebar.icons{}.fill': false,
 			'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 			'address.showQuickAddress': true,
 			'home.sections[].showNames': true,
@@ -410,8 +429,9 @@ four51.app.constant('SiteEditorSchema', (function() {
 			'pages[]': { id: '', title: '', intro: '', url: '', height: 800 },
 			'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },
 			'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
+			'home.sections[].cardBackgrounds[]': { color: '', corner: 'bottom-right' },
 			'nav.links[]': { label: '', href: '' },
-			'categorySidebar.icons{}': 'fa-tag',
+			'categorySidebar.icons{}': { src: 'fa-tag', activeSrc: '' },
 			'footer.columns[]': { heading: '', links: [] },
 			'footer.columns[].links[]': { label: '', href: '' },
 			'footer.bottomLinks[]': { label: '', href: '' },

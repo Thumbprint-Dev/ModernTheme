@@ -1069,7 +1069,7 @@ window.GUIDE = {
 					id: 'string', heading: 'string', background: 'color',
 					buttonPosition: { oneOf: ['left', 'center', 'right', ''] },
 					category: 'string', limit: { type: 'number', min: 1, max: 24 }, showNames: 'bool', buttonText: 'string',
-					cardBackgrounds: { array: { obj: { color: 'color', corner: { oneOf: ['top-left', 'top-right', 'bottom-left', 'bottom-right', ''] } }, need: ['color'] } },
+					cardBackgrounds: { array: { obj: { color: 'color', corner: { oneOf: ['top-left', 'top-right', 'bottom-left', 'bottom-right', ''] } }, need: ['color'], short: 'color' } },
 					image: 'url', mobileImage: 'url', text: 'string', buttonHref: 'url', textPosition: { oneOf: ['left', 'right', ''] },
 					tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color', alt: 'string' } } },
 					provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
@@ -1078,7 +1078,7 @@ window.GUIDE = {
 			categorySidebar: { obj: {
 				enabled: 'bool', heading: 'string', scope: { oneOf: ['all', 'branch', ''] }, showBack: 'bool',
 				showIcons: 'bool', showParentIcons: 'bool', showSubcategoryIcons: 'bool', useCategoryImages: 'bool', hideSubcategoryTiles: 'bool',
-				defaultIcon: 'string', icons: { map: 'string' }
+				defaultIcon: 'string', icons: { map: { obj: { src: 'string', activeSrc: 'string', fill: 'bool', tint: 'bool' }, need: ['src'], short: 'src' } }
 			} },
 			nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } },
 			announcement: { obj: { heading: 'string', text: 'string', linkText: 'string', linkUrl: 'url', newTab: 'bool', background: 'color', color: 'color' } },
@@ -1140,7 +1140,11 @@ window.GUIDE = {
 		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
 		'home.sections[].action': 'signup only: the https:// address the form posts to.',
 		'categorySidebar.scope': 'all: every top-level category, the open one\'s subcategories under it. branch: only the open top-level category.',
-		'categorySidebar.icons{}': 'The category\'s InteropID, then its icon: images/category-icons/<name>.svg, a fa- name or a full https:// image.',
+		'categorySidebar.icons{}': 'The category\'s InteropID, then its icon: images/category-icons/<name>.svg, a fa- name or a full https:// image. Plain text is the same as just src.',
+		'categorySidebar.icons{}.src': 'The icon: images/category-icons/<name>.svg, a fa- name or a full https:// image.',
+		'categorySidebar.icons{}.activeSrc': 'Optional. Shown instead while the category is open, e.g. a colored version of a gray icon. Blank: the usual brand-color circle.',
+		'categorySidebar.icons{}.fill': 'true for artwork that is already a finished circle: it fills the round space with no frame.',
+		'categorySidebar.icons{}.tint': 'Paints a one-color SVG in the site\'s colors. Default: on for theme files, off for https:// links (which need the server to allow it).',
 		'categorySidebar.defaultIcon': 'Optional. The icon for categories not listed. Blank: their Four51 image, else their first letter.',
 		'categorySidebar.hideSubcategoryTiles': 'Hide the subcategory tiles above the products, which repeat the menu.',
 		'nav.links': 'Extra links after the categories, e.g. orders, custom requests, faq.',
@@ -1217,7 +1221,7 @@ window.GUIDE = {
 		'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
 		'home.sections[].cardBackgrounds[]': { color: '', corner: 'bottom-right' },
 		'nav.links[]': { label: '', href: '' },
-		'categorySidebar.icons{}': 'images/category-icons/apparel.svg',
+		'categorySidebar.icons{}': { src: 'images/category-icons/apparel.svg', activeSrc: '' },
 		'footer.columns[]': { heading: '', links: [] },
 		'footer.columns[].links[]': { label: '', href: '' },
 		'footer.bottomLinks[]': { label: '', href: '' },

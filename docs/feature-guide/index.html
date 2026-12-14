@@ -613,6 +613,8 @@ function checkValue(value, spec, path, out) {
 	spec = norm(spec);
 	var where = path || '(top level)';
 	function issue(level, msg) { out.push({ level: level, path: where, msg: msg }); }
+	// short: plain text stands for the block's main setting (a sidebar icon "fa-star" = { "src": "fa-star" }).
+	if (spec.obj && spec.short && typeof value === 'string') { checkValue(value, spec.obj[spec.short], path, out); return; }
 	if (spec.obj) {
 		if (!isObj(value)) { issue('err', 'Should be a { } block of settings. The site ignores it.'); return; }
 		Object.keys(value).forEach(function(k) {
@@ -922,6 +924,17 @@ function helpFor(pat, key) {
 function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 var uid = 0;
 
+// Plain text standing for a block's main setting (spec.short: a sidebar icon "fa-star", a card
+// background "#FF9527") opens as the block, { "src": "fa-star" }, in the draft and its starting
+// point alike, so looking at it isn't a change.
+function openShort(path, k) {
+	var spec = specAt(path.concat(k)).spec, holder = getAt(B.file, path);
+	if (!spec || !spec.obj || !spec.short || !holder || typeof holder[k] !== 'string') return;
+	var text = holder[k];
+	holder[k] = {}; holder[k][spec.short] = text;
+	var from = getAt(B.start, path);
+	if (from && from[k] === text) from[k] = clone(holder[k]);
+}
 function fieldFor(path, at) {
 	var spec = at.spec || {}, pat = at.pat, key = String(path[path.length - 1]);
 	var value = getAt(B.file, path);
@@ -966,6 +979,7 @@ function fieldFor(path, at) {
 				});
 				rm.addEventListener('click', function() { var obj = getAt(B.file, path); delete obj[k]; saveDraft(); refreshOutput(); redraw(); });
 				var vspec = specAt(path.concat(k));
+				openShort(path, k);
 				var inner = fieldFor(path.concat(k), vspec);
 				var lab = inner.querySelector('.ghead b, .field > label'); if (lab) lab.textContent = vspec.spec && vspec.spec.type === 'number' ? 'Dollar saving per unit' : 'Settings for ' + k;
 				item.appendChild(inner);
@@ -989,6 +1003,7 @@ function fieldFor(path, at) {
 				var ih = el('div', 'item-head', '<span>Entry ' + (i + 1) + '</span>');
 				var rm = el('button', 'btn small ghost', 'Remove'); rm.type = 'button'; ih.appendChild(rm); item.appendChild(ih);
 				rm.addEventListener('click', function() { getAt(B.file, path).splice(i, 1); saveDraft(); refreshOutput(); redraw(); });
+				openShort(path, i);
 				var inner = fieldFor(path.concat(i), specAt(path.concat(i)));
 				if (inner.classList.contains('group')) { inner.classList.remove('group'); inner.classList.add('items'); var gh = inner.querySelector('.ghead'); if (gh) gh.remove(); }
 				item.appendChild(inner);

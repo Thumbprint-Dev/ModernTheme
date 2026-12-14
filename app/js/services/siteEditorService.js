@@ -148,6 +148,8 @@ four51.app.factory('SiteEditor', ['SiteEditorSchema', function(S) {
 		spec = norm(spec);
 		var where = path || '(top level)';
 		function issue(level, msg) { out.push({ level: level, path: where, msg: msg }); }
+		// `short`: plain text stands for the block's main setting ("fa-star" = { "src": "fa-star" }).
+		if (spec.obj && spec.short && typeof value === 'string') { checkValue(value, spec.obj[spec.short], path, out); return; }
 		if (spec.obj) {
 			if (!isObj(value)) { issue('err', 'Should be a { } block of settings. The site ignores it.'); return; }
 			Object.keys(value).forEach(function(k) {

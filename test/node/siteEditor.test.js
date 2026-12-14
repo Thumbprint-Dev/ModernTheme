@@ -81,6 +81,24 @@ test('the checker catches the usual mistakes', () => {
 	assert.ok(bad.parse.hints.some((h) => /comma/.test(h)));
 });
 
+test('a sidebar icon is text or a block with an open-state icon; card backgrounds take a color or a block', () => {
+	const levels = (json) => E.checkText(JSON.stringify(json)).issues.map((i) => i.path + ': ' + i.level);
+	assert.deepEqual(levels({ categorySidebar: { icons: {
+		plain: 'fa-tag',
+		swap: { src: 'https://cdn.example.com/a0.svg', activeSrc: 'https://cdn.example.com/a2.svg', fill: true },
+		tinted: { src: 'https://cdn.example.com/b.svg', tint: true }
+	} } }), []);
+	assert.deepEqual(levels({ categorySidebar: { icons: {
+		quoted: { src: 'fa-tag', fill: 'true' },
+		nosrc: { activeSrc: 'fa-star' },
+		typo: { src: 'fa-tag', activeSource: 'fa-star' }
+	} } }), ['categorySidebar.icons.quoted.fill: err', 'categorySidebar.icons.nosrc: err', 'categorySidebar.icons.typo.activeSource: warn']);
+	assert.deepEqual(levels({ home: { sections: [{ type: 'featuredCarousel', cardBackgrounds: ['#FF9527', { color: '#F2B200', corner: 'top-left' }] }] } }), []);
+	assert.deepEqual(levels({ home: { sections: [{ type: 'featuredCarousel', cardBackgrounds: ['not a color'] }] } }), ['home.sections[0].cardBackgrounds[0]: err']);
+	// A new icon entry starts as a block, ready for both icons.
+	assert.deepEqual(E.newValue('categorySidebar.icons{}', E.specAt(['categorySidebar', 'icons', 'x']).spec), { src: 'fa-tag', activeSrc: '' });
+});
+
 test('"in use" ignores blanks, notes and defaults', () => {
 	const card = (id) => S.sections.flatMap((s) => s.cards).find((c) => c.id === id);
 	const template = JSON.parse(read('app/site.json'));

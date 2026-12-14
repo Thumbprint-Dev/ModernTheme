@@ -260,6 +260,18 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 				if (c) { var fresh = drawCard(c.card); card.parentNode.replaceChild(fresh, card); refresh(); }
 			}
 
+			// Plain text standing for a block's main setting (spec.short: a sidebar icon "fa-star", a
+			// card background "#FF9527") opens as the block, { "src": "fa-star" }, in the draft and
+			// its starting point alike, so looking at it isn't a change.
+			function openShort(path, k) {
+				var spec = E.specAt(path.concat(k)).spec, holder = E.getAt(st.file, path);
+				if (!spec || !spec.obj || !spec.short || !holder || typeof holder[k] !== 'string') return;
+				var text = holder[k];
+				holder[k] = {}; holder[k][spec.short] = text;
+				var from = E.getAt(st.start, path);
+				if (from && from[k] === text) from[k] = E.clone(holder[k]);
+			}
+
 			// A list of entries ([]) or a block keyed by ID ({}).
 			function listFor(path, spec, pat, label, help) {
 				var isMap = !!spec.map;
@@ -296,6 +308,7 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 							var rebuilt = {}; Object.keys(obj).forEach(function(o) { rebuilt[o === k ? nk : o] = obj[o]; });
 							E.setAt(st.file, path, rebuilt); changed(); redraw();
 						});
+						openShort(path, k);
 						var inner = fieldFor(path.concat(k), E.specAt(path.concat(k)));
 						var il = inner.querySelector('.mt-se-group-h, .mt-se-label');
 						if (il) il.textContent = typeof cur[k] === 'number' ? 'Dollar saving per unit' : (pat === 'categorySidebar.icons' ? 'Icon' : 'Settings for ' + k);
@@ -318,6 +331,7 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 						tools.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() { E.getAt(st.file, path).splice(i, 1); changed(); redraw(); }));
 						ih.appendChild(tools);
 						item.appendChild(ih);
+						openShort(path, i);
 						var inner = fieldFor(path.concat(i), E.specAt(path.concat(i)));
 						if (inner.classList.contains('mt-se-group')) {
 							inner.className = 'mt-se-fields';
