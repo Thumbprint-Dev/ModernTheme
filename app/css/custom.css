@@ -627,9 +627,9 @@ body {
     width: 64px;
     height: 64px;
     flex: none;
-    border-radius: 14px;
+    border-radius: 0px;
     object-fit: cover;
-    box-shadow: 0px;
+    box-shadow: none;
 }
 
 .mt-single-brand-title .mt-eyebrow {
