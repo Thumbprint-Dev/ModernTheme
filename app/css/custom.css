@@ -9140,6 +9140,16 @@ select.mt-se-input { height: 40px; }
 .mt-se-keyhint { font-size: 12px; color: var(--mt-color-text-soft); }
 .mt-se-keyhint:empty { display: none; }
 .mt-se-keyhint.is-unknown { color: #8a5a00; }
+/* The category list under a Category ID box: every category on focus, narrowed by typing. It
+   opens in place (cards clip anything floating past their rounded edge). */
+.mt-se-catmenu { max-height: 260px; overflow: auto; padding: 4px; border: 1px solid var(--mt-color-border); border-radius: 10px; background: var(--mt-color-white); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12); animation: mt-se-pop 0.15s ease; }
+.mt-se-catmenu[hidden] { display: none; }
+.mt-se-catopt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 7px; font-size: 14px; color: var(--mt-color-text); cursor: pointer; }
+.mt-se-catopt code { font-size: 12px; color: var(--mt-color-muted); background: none; padding: 0; white-space: nowrap; }
+.mt-se-catopt:hover, .mt-se-catopt.is-active { background: var(--mt-color-bg); }
+.mt-se-catopt.is-current { font-weight: 600; color: var(--mt-color-accent); }
+.mt-se-catnone { padding: 8px 10px; font-size: 13px; color: var(--mt-color-muted); }
+@media (prefers-reduced-motion: reduce) { .mt-se-catmenu { animation: none; } }
 /* Icon picker for the category side menu's icons: preview, box and button on one row, and a
    panel of theme and Font Awesome icons under it. */
 .mt-se-iconrow { display: flex; align-items: center; gap: 8px; }

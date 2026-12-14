@@ -1881,9 +1881,12 @@ site's Four51 Code Editor. **It never writes to the store.**
   plus a live preview circle. The lists are `services/siteEditorIcons.js`
   (`SiteEditorIcons`); a test fails if it drifts from the folder or from `bootstrap-451.css`
   (one name per glyph). Regenerate rather than hand-edit.
-- **Category ID boxes** (any map keyed by "Category ID") suggest the store's categories from
-  `Category.tree` (the cached tree the menu uses) through a `<datalist>`, with the picked one's
-  path ("Apparel › Mens") under the box. It's the tree **this user** sees, so a category shown
+- **Category ID boxes** (any map keyed by "Category ID") list the store's categories from
+  `Category.tree` (the cached tree the menu uses) in the page's own drop-down: all of them on
+  click, narrowed by ID or name as you type, arrows + Enter to pick, the path ("Apparel ›
+  Mens") under the box. Not a `<datalist>`: it filters by the box's text and shows nothing
+  until it's cleared. "+ Add a category" opens an empty box and makes the entry only once one
+  is picked (or an ID typed + Enter); Cancel leaves nothing behind. It's the tree **this user** sees, so a category shown
   only to other groups isn't offered but can still be typed; an unknown ID gets a soft note.
 
 ## Stock kept per size or colour (IsVariantLevelInventory)

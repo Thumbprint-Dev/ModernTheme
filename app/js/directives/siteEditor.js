@@ -25,9 +25,6 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 			// path as the name ("Apparel › Mens"). It's the categories THIS user sees: a category
 			// shown only to other groups won't be offered, but can still be typed in.
 			var cats = [];
-			var catList = el('datalist'); catList.id = 'mt-se-categories-' + scope.$id;
-			doc.body.appendChild(catList);
-			scope.$on('$destroy', function() { if (catList.parentNode) catList.parentNode.removeChild(catList); });
 			function plainName(name) { return String(name || '').replace(/<[^>]*>/g, '').replace(/&[a-z]+;|&#\d+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
 			function flatten(list, trail, out) {
 				(list || []).forEach(function(c) {
@@ -42,15 +39,69 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 				id = String(id || '').trim().toLowerCase();
 				return cats.filter(function(c) { return c.id.toLowerCase() === id; })[0] || null;
 			}
-			function categoryHint(hint, id) {
+			// The picked category's name; for an ID that isn't one, a soft note, but not while
+			// it's still being typed (box has focus).
+			function categoryHint(hint, id, box) {
 				var c = categoryNamed(id);
-				hint.className = 'mt-se-keyhint' + (c || !cats.length || !id ? '' : ' is-unknown');
-				hint.textContent = c ? c.name : (!cats.length || !id ? '' : 'Not in your category list. Fine if it\'s shown only to other groups; otherwise check the ID.');
+				var warn = !c && cats.length && id && !(box && doc.activeElement === box);
+				hint.className = 'mt-se-keyhint' + (warn ? ' is-unknown' : '');
+				hint.textContent = c ? c.name : (warn ? 'Not in your category list. Fine if it\'s shown only to other groups; otherwise check the ID.' : '');
+			}
+			// A Category ID box with the page's own drop-down of the store's categories: all of them
+			// when the box gets focus, narrowed by ID or name as you type; arrows and Enter pick.
+			// onPick(id) runs when one is chosen.
+			function categoryCombo(kin, onPick) {
+				kin.classList.add('mt-se-catkey');
+				kin.autocomplete = 'off';
+				kin.setAttribute('role', 'combobox');
+				kin.setAttribute('aria-autocomplete', 'list');
+				kin.setAttribute('aria-expanded', 'false');
+				var menu = el('div', 'mt-se-catmenu'); menu.setAttribute('role', 'listbox'); menu.hidden = true;
+				menu.id = 'mt-se-catmenu-' + (++uid); kin.setAttribute('aria-controls', menu.id);
+				var shown = [], active = -1, filtering = false;
+				function draw() {
+					var q = filtering ? kin.value.trim().toLowerCase() : '';
+					shown = cats.filter(function(c) { return !q || c.id.toLowerCase().indexOf(q) !== -1 || c.name.toLowerCase().indexOf(q) !== -1; });
+					var cur = kin.value.trim().toLowerCase();
+					menu.innerHTML = shown.length ? shown.map(function(c, i) {
+						return '<div class="mt-se-catopt' + (c.id.toLowerCase() === cur ? ' is-current' : '') + (i === active ? ' is-active' : '') + '" role="option" data-i="' + i + '" id="' + menu.id + '-' + i + '"><span>' + esc(c.name) + '</span><code>' + esc(c.id) + '</code></div>';
+					}).join('') : '<div class="mt-se-catnone">' + (cats.length ? 'No category matches. You can still use what you typed.' : 'Loading the store\'s categories…') + '</div>';
+					if (active >= 0) kin.setAttribute('aria-activedescendant', menu.id + '-' + active); else kin.removeAttribute('aria-activedescendant');
+					var a = menu.querySelector('.is-active') || (active < 0 && menu.querySelector('.is-current'));
+					if (a) a.scrollIntoView({ block: 'nearest' });
+				}
+				function openMenu() {
+					if (!menu.hidden) return;
+					// Under the whole row (box and its Remove/Cancel button), so the button stays put.
+					if (!menu.parentNode) { var row = kin.closest('.mt-se-item-h') || kin; row.parentNode.insertBefore(menu, row.nextSibling); }
+					menu.hidden = false; kin.setAttribute('aria-expanded', 'true'); draw(); }
+				function closeMenu() { menu.hidden = true; kin.setAttribute('aria-expanded', 'false'); active = -1; filtering = false; }
+				function choose(i) {
+					var c = shown[i]; if (!c) return;
+					kin.value = c.id; closeMenu();
+					onPick(c.id);
+				}
+				kin.addEventListener('focus', function() { filtering = false; active = -1; openMenu(); });
+				kin.addEventListener('click', openMenu);
+				kin.addEventListener('input', function() { filtering = true; active = -1; openMenu(); draw(); });
+				kin.addEventListener('blur', function() { setTimeout(closeMenu, 120); });
+				kin.addEventListener('keydown', function(e) {
+					if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+						e.preventDefault(); openMenu();
+						if (shown.length) active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
+						draw();
+					} else if (e.key === 'Enter' && !menu.hidden && active >= 0) { e.preventDefault(); e.stopImmediatePropagation(); choose(active); }
+					else if (e.key === 'Escape' && !menu.hidden) { e.stopImmediatePropagation(); closeMenu(); }
+				});
+				// mousedown, so the box keeps focus (no blur) until the pick is made.
+				menu.addEventListener('mousedown', function(e) {
+					var o = e.target.closest('.mt-se-catopt'); e.preventDefault();
+					if (o) choose(+o.getAttribute('data-i'));
+				});
 			}
 			Category.tree(function(tree) {
 				cats = flatten(tree, '', []);
-				catList.innerHTML = cats.map(function(c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
-				Array.prototype.forEach.call(root.querySelectorAll('.mt-se-mapkey[list]'), function(kin) {
+				Array.prototype.forEach.call(root.querySelectorAll('.mt-se-mapkey.mt-se-catkey'), function(kin) {
 					var hint = kin.parentNode.querySelector('.mt-se-keyhint');
 					if (hint) categoryHint(hint, kin.value);
 				});
@@ -448,13 +499,13 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 						// A category ID: the store's categories are offered as you type or click,
 						// with the picked one's name under the box.
 						if (/^Category/.test(keyLabel)) {
-							kin.setAttribute('list', catList.id);
 							kin.placeholder = 'Pick a category, or type its ID';
-							kin.autocomplete = 'off';
 							var hint = el('span', 'mt-se-keyhint');
 							keyBox.appendChild(hint);
 							categoryHint(hint, k);
-							kin.addEventListener('input', function() { categoryHint(hint, kin.value); });
+							kin.addEventListener('input', function() { categoryHint(hint, kin.value, kin); });
+							kin.addEventListener('blur', function() { categoryHint(hint, kin.value, kin); });
+							categoryCombo(kin, function() { categoryHint(hint, kin.value); kin.dispatchEvent(new Event('change')); });
 						}
 						ih.appendChild(keyBox);
 						ih.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() {
@@ -514,7 +565,11 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 					changed(); redraw();
 				}
 				if (!items.children.length) items.appendChild(el('p', 'mt-se-help mt-se-empty', 'None yet.'));
-				box.appendChild(btn('mt-se-btn-sm mt-se-add', esc(addLabel), function() {
+				var addBtn = btn('mt-se-btn-sm mt-se-add', esc(addLabel), function() {
+					// A category: an empty box that lists every category at once; the entry is
+					// made when one is picked (a "category-id" stand-in would filter the list to
+					// nothing until it was deleted).
+					if (isMap && /^Category/.test(keyLabel)) { pendingCategory(); return; }
 					if (isMap) {
 						var obj = E.getAt(st.file, path); if (!E.isObj(obj)) { obj = {}; E.setAt(st.file, path, obj); }
 						var base = /sku/i.test(S.mapKeyLabel[pat] || '') ? 'PRODUCT-SKU' : 'category-id', nk = base, n = 2;
@@ -528,7 +583,45 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 						arr.push(E.newValue(pat + '[]', spec.array));
 						changed(); redraw();
 					}
-				}));
+				});
+				box.appendChild(addBtn);
+				function pendingCategory() {
+					var empty = items.querySelector('.mt-se-empty'); if (empty) empty.parentNode.removeChild(empty);
+					var item = el('div', 'mt-se-item mt-se-item-new');
+					var ih = el('div', 'mt-se-item-h');
+					var kid = 'mt-se-f' + (++uid);
+					var kl = el('label', 'mt-se-label', esc(keyLabel)); kl.setAttribute('for', kid);
+					var kin = el('input', 'mt-se-input mt-se-mapkey'); kin.type = 'text'; kin.id = kid;
+					kin.placeholder = 'Pick a category, or type its ID';
+					var hint = el('span', 'mt-se-keyhint'), err = el('span', 'mt-se-err');
+					var keyBox = el('div', 'mt-se-field mt-se-grow'); keyBox.appendChild(kl); keyBox.appendChild(kin); keyBox.appendChild(hint); keyBox.appendChild(err);
+					ih.appendChild(keyBox);
+					ih.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Cancel', function() { redraw(); }));
+					item.appendChild(ih);
+					item.appendChild(el('p', 'mt-se-help', 'Pick the category first; its settings open once it\'s chosen.'));
+					items.appendChild(item);
+					addBtn.disabled = true;
+					function commit() {
+						var nk = kin.value.trim();
+						if (!nk) return;
+						var obj = E.getAt(st.file, path);
+						if (E.isObj(obj) && Object.prototype.hasOwnProperty.call(obj, nk)) { err.textContent = nk + ' is already listed.'; return; }
+						if (!E.isObj(obj)) { obj = {}; E.setAt(st.file, path, obj); }
+						obj[nk] = E.newValue(pat + '{}', spec.map);
+						changed(); redraw();
+						var made = Array.prototype.filter.call(root.querySelectorAll('.mt-se-mapkey'), function(x) { return x.value === nk; })[0];
+						if (made) made.closest('.mt-se-item').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+					}
+					kin.addEventListener('input', function() { err.textContent = ''; categoryHint(hint, kin.value, kin); });
+					// Picked from the list: taken at once. A typed ID: on Enter or leaving the box.
+					categoryCombo(kin, commit);
+					kin.addEventListener('keydown', function(e) {
+						if (e.key === 'Enter') { e.preventDefault(); commit(); }
+						if (e.key === 'Escape') redraw();
+					});
+					kin.addEventListener('change', commit);
+					kin.focus();
+				}
 				return box;
 			}
 			// "Section 2 · Promo banner: Summer sale"
