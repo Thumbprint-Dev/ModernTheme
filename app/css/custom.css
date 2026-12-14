@@ -1727,6 +1727,34 @@ body {
     box-shadow: 0 0 0 2px var(--mt-color-accent);
 }
 
+/* site.json activeSrc: the open category shows its own active icon, which carries the active look
+   itself - no accent fill or ring on top of it. */
+.mt-catnav-item.is-active > .mt-catnav-link .mt-catnav-icon--swapped,
+.mt-catnav-subitem.is-active > .mt-catnav-sublink .mt-catnav-icon--swapped {
+    background: var(--mt-color-white);
+    border-color: var(--mt-color-border);
+    color: var(--mt-color-text-soft);
+    box-shadow: none;
+}
+
+/* site.json fill: the image is a finished round icon - it fills the circle, no frame, in every
+   state (activeSrc gives the open look). */
+.mt-catnav-icon.mt-catnav-icon--fill,
+.mt-catnav-link:hover .mt-catnav-icon--fill,
+.mt-catnav-sublink:hover .mt-catnav-icon--fill,
+.mt-catnav-item.is-active > .mt-catnav-link .mt-catnav-icon--fill,
+.mt-catnav-subitem.is-active > .mt-catnav-sublink .mt-catnav-icon--fill {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.mt-catnav-icon--fill img,
+.mt-catnav-sublink .mt-catnav-icon--fill img {
+    width: 100%;
+    height: 100%;
+}
+
 /* Phones/tablets toggle - hidden on desktop, where the panel always shows. */
 .mt-catnav-toggle {
     display: none;

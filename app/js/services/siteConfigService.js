@@ -1009,15 +1009,36 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', '$window', funct
 	//                                       tinted with the theme's colours by a CSS mask
 	//   "https://cdn.../x.png" (or .svg)  -> { type: 'img', ... } drawn as it is, in its own colours
 	//   { "src": "...", "tint": true }   -> forces either way (tint needs the host to allow CORS)
+	//   { "src": "...", "activeSrc": "..." } -> a second icon (any of the kinds above) shown instead
+	//                                       while its category is open; kept as .active, with
+	//                                       swapped: true so the template drops the active ring
+	//   { "src": "...", "fill": true }   -> an image that is itself a finished round icon: it fills
+	//                                       the circle with no frame of its own (activeSrc too)
 	// The address lands inside a CSS url(), so quotes, brackets, backslashes and spaces are refused.
 	var ICON_URL = /^[^\s'"()\\<>]+$/;
 	var FA_ICON = /^fa-[a-z0-9-]+$/;
 	function sidebarIcon(value, where) {
-		var src = value, tint;
+		var src = value, tint, activeSrc, fill = false;
 		if (angular.isObject(value) && !angular.isArray(value)) {
 			src = value.src;
 			if (typeof value.tint === 'boolean') tint = value.tint;
+			activeSrc = value.activeSrc;
+			fill = bool(value.fill, false, where + '.fill');
 		}
+		var icon = sidebarIconFrom(src, tint, where);
+		if (!icon) return null;
+		if (fill) icon.fill = true;
+		if (activeSrc === undefined || activeSrc === '') return icon;
+		var active = sidebarIconFrom(activeSrc, tint, where + '.activeSrc');
+		if (active) {
+			active.swapped = true;
+			if (fill) active.fill = true;
+			icon.active = active;
+		}
+		return icon;
+	}
+
+	function sidebarIconFrom(src, tint, where) {
 		src = text(src, where);
 		if (!src) return null;
 		var fa = src.replace(/^fa\s+/, '');

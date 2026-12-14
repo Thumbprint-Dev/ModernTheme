@@ -1719,6 +1719,15 @@ Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
   `Access-Control-Allow-Origin` silently draws nothing, so remote SVGs default to `<img>` and
   only tint with an explicit `{ "src": ..., "tint": true }`. The URL lands inside CSS `url()`, so
   the parser refuses quotes, brackets, backslashes and spaces in it.
+- **Open-state icons and round pictures** (added 2026-12-15, for DataSpring): an icon object
+  takes `activeSrc` (any icon kind) and `fill` (boolean). `sidebarIcon()` parses `activeSrc`
+  into `icon.active` (marked `swapped: true`); `CategorySidebar` hands that out instead of the
+  icon on every item on the open path (`is-active`, same rows that get the accent circle), so
+  it's decided once per build, not per digest. `.mt-catnav-icon--swapped` cancels the accent
+  fill/ring, since the swapped picture carries the open look itself. `fill: true` (on both)
+  adds `.mt-catnav-icon--fill`: no border or background, the `<img>` at 100% of the circle - for
+  client artwork that is already a finished circle (DataSpring's `datasprings-*0.svg` gray /
+  `*2.svg` purple). Without `fill` such art sat small inside the theme's own bordered circle.
 - **Icons per level** (added 2026-12-10): `showParentIcons` (top level) and
   `showSubcategoryIcons` (the level under it) switch each level's icons on their own, both
   default `true`; `showIcons: false` still turns both off. The service leaves `icon` null on a
