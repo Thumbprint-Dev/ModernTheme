@@ -629,7 +629,7 @@ body {
     flex: none;
     border-radius: 14px;
     object-fit: cover;
-    box-shadow: 0 0 0 1px var(--mt-color-border);
+    box-shadow: 0px;
 }
 
 .mt-single-brand-title .mt-eyebrow {
