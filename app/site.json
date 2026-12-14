@@ -190,5 +190,9 @@
 		"allowedDomesticMethods": [],
 		"allowedInternationalMethods": [],
 		"domesticCountries": ["US"]
+	},
+	"siteEditor": {
+		"_help": "The Site settings page at /site-settings: a form for this file, for people who don't edit JSON. It builds the whole file to paste back in here; it can't change the store itself. groups: Four51 group names (Company > Groups; capitals and extra spaces don't matter) who may open it, e.g. [\"TPAdmin\"]. Members also get a Site settings link in the account menu. Leave it empty and anyone signed in can open the page by its address, with no menu link.",
+		"groups": []
 	}
 }

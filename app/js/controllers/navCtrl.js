@@ -30,6 +30,11 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
         return !!($scope.user && $scope.user.Groups && $scope.user.Groups.some(function(g){ return g.Name === groupName; }));
     };
 
+    // site.json siteEditor.groups: a "Site settings" link in the account menu for those groups.
+    $scope.showSiteSettings = function() {
+        return SiteConfig.showEditorLink($scope.user);
+    };
+
     // site.json insights: the dashboards this user's groups can see, one nav link each.
     $scope.insightsLinks = function() {
         return SiteConfig.dashboardsFor($scope.user);

@@ -1820,6 +1820,43 @@ one that isn't inside a scrolling row.
 `navCtrl.js` `toggleSearch()` opens the search (the icon on phones, and a site's one-bar header
 on desktop, e.g. BSWH) and focuses `#mt-store-search`, so people can type straight away.
 
+## Site settings page: `/site-settings` (a site.json form inside the store, added 2026-12-11)
+
+The feature guide's "Build a site.json" form, rebuilt as a store page for people who don't edit
+JSON. It opens on the store's own live `site.json`, shows a card per feature (In use / Edited),
+checks the result, and its last step copies the whole file to paste into `site.json` in the
+site's Four51 Code Editor. **It never writes to the store.**
+
+- **Pieces.** `services/siteEditorSchema.js` (the `SiteEditorSchema` constant: shape, sections
+  and cards, labels, help, choice names, which fields each home section type uses),
+  `services/siteEditorService.js` (`SiteEditor`: paths, checker, diff, "in use", draft and
+  preview storage; no DOM), `directives/siteEditor.js` (`mtSiteEditor`, plain DOM, built from
+  the schema), `controllers/siteEditorCtrl.js`, `partials/siteEditorView.html`,
+  `directives/sitePreviewBar.js`. CSS: `.mt-se-*` at the end of custom.css.
+- **Adding a site.json setting now means three places**: the service defaults, the guide
+  (`features.js`) and `siteEditorSchema.js` (schema key, a label, and a card's `form`).
+  `test/node/siteEditor.test.js` fails if the page's schema and the guide's differ, or a
+  top-level setting is on no card.
+- **It edits the raw file, not SiteConfig's merged copy.** The route's resolve
+  (`siteEditorAccess` in `routing.js`) fetches `site.json` as text (`transformResponse`
+  identity, `cache: false`), so `_help` notes, key order and placeholders survive, and edits
+  land in place.
+- **Access: `siteEditor.groups`.** Empty (the template) = anyone signed in (not TempCustomer) can
+  open it by address, with no menu link. Set = only those groups (case/space-insensitive), who
+  also get "Site settings" in the account menu (`NavCtrl.showSiteSettings`). Groups are read
+  from the **live** file even during a preview, so a draft can't lock its own editor. It
+  hides a form, nothing more: `site.json` is public and the page can't change anything.
+- **Draft**: localStorage `mt.siteEditorDraft:<base path>`, kept until "Start again". If the
+  live file changed since the draft started, the page warns that pasting would undo it.
+  Two people editing at once each paste a whole file; the second paste wins.
+- **Preview on this store**: the draft goes to sessionStorage `mt.sitePreview` and the page
+  reloads at the store root. `SiteConfig` applies that instead of the live file (this tab
+  only) and `mt-site-preview-bar` shows a bar with "Back to Site settings" and "Exit preview".
+- **Blank placeholder entries** (a site's empty `categoryMessages`/`priceNotes` stubs) are a
+  Note, not a problem; only an entry with some content but no `message` is "Ignored".
+- **This file ships to every store**: keep customer names out of the three editor files (a test
+  checks a few).
+
 ## Stock kept per size or colour (IsVariantLevelInventory)
 
 Found on BSWH apparel (2026-12-02): the size is a variant-defining spec, the variants are built

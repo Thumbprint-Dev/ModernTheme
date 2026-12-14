@@ -1,0 +1,522 @@
+// The Site settings page's dashboard (partials/siteEditorView.html, route /site-settings):
+// a menu of sections, a card per feature with a form for its settings, and a "Review and
+// publish" step that checks the file and copies it for pasting into Four51's site.json.
+//
+// Nothing is saved to the store from here. The page edits a copy of the store's live
+// site.json (or a pasted one), keeps the draft in this browser (localStorage, per store), and
+// "Preview on this store" shows the draft across the whole store in this tab only (SiteConfig
+// reads it from sessionStorage, see siteConfigService.js).
+//
+// Drawn with plain DOM rather than Angular templates: the forms are built from
+// SiteEditorSchema, recursively (blocks, lists of entries, ID-keyed blocks), and typing
+// writes straight into the draft without a digest. Logic lives in services/siteEditorService.js.
+four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$document', function(E, S, $document) {
+	return {
+		restrict: 'E',
+		scope: { live: '=', store: '=' },
+		link: function(scope, element) {
+			var doc = $document[0];
+			var root = element[0];
+			var st = { start: null, file: null, startLabel: '', liveFile: null, section: S.sections[0].id, open: {}, notice: '' };
+			var uid = 0;
+
+			// ---- helpers ----
+			function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+			function el(tag, cls, html) { var e = doc.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+			function btn(cls, html, onClick, title) {
+				var b = el('button', 'mt-se-btn ' + (cls || ''), html); b.type = 'button';
+				if (title) b.title = title;
+				if (onClick) b.addEventListener('click', onClick);
+				return b;
+			}
+			function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+			function allCards() { var out = []; S.sections.forEach(function(s) { s.cards.forEach(function(c) { out.push({ card: c, section: s }); }); }); return out; }
+			function cardFor(path) {
+				var hit = null;
+				allCards().forEach(function(x) {
+					x.card.form.forEach(function(p) { if (!hit && (path === p || path.indexOf(p + '.') === 0 || path.indexOf(p + '[') === 0)) hit = x; });
+				});
+				return hit;
+			}
+			var toastTimer;
+			function toast(text) {
+				var t = root.querySelector('.mt-se-toast');
+				if (!t) { t = el('div', 'mt-se-toast'); t.setAttribute('role', 'status'); root.appendChild(t); }
+				t.textContent = text; t.hidden = false;
+				clearTimeout(toastTimer); toastTimer = setTimeout(function() { t.hidden = true; }, 2200);
+			}
+			function copyText(text, done) {
+				function fallback() {
+					var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+					doc.body.appendChild(ta); ta.select();
+					var ok = false; try { ok = doc.execCommand('copy'); } catch (e) {}
+					doc.body.removeChild(ta);
+					toast(ok ? done : 'Copy was blocked. Open "See the file", select it all and copy it.');
+				}
+				if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function() { toast(done); }, fallback);
+				else fallback();
+			}
+			function download(text) {
+				var a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = 'site.json';
+				doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+				setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+			}
+
+			// ---- draft ----
+			function begin(file, label) {
+				st.start = E.clone(file); st.file = E.clone(file); st.startLabel = label;
+				save();
+			}
+			function save() { E.saveDraft(scope.store, { start: st.start, file: st.file, label: st.startLabel, live: st.liveFile, saved: Date.now() }); }
+			function changed() { save(); refresh(); }
+
+			// ---- page ----
+			function draw() {
+				root.innerHTML = '';
+				var wrap = el('div', 'mt-se');
+				wrap.appendChild(drawBar());
+				if (st.notice) wrap.appendChild(st.notice);
+				var layout = el('div', 'mt-se-layout');
+				layout.appendChild(drawNav());
+				var main = el('div', 'mt-se-main');
+				if (st.section === 'publish') drawPublish(main); else drawSection(main);
+				layout.appendChild(main);
+				wrap.appendChild(layout);
+				root.appendChild(wrap);
+				refresh();
+			}
+			function go(section, cardId) {
+				st.section = section;
+				if (cardId) st.open[cardId] = true;
+				draw();
+				var target = cardId && root.querySelector('#mt-se-card-' + cardId);
+				if (target && target.scrollIntoView) target.scrollIntoView({ block: 'start' });
+				else window.scrollTo(0, root.getBoundingClientRect().top + window.pageYOffset - 140);
+			}
+
+			function drawBar() {
+				var bar = el('div', 'mt-se-bar');
+				var status = el('div', 'mt-se-bar-status');
+				status.innerHTML = '<span class="mt-se-bar-from">Editing ' + esc(st.startLabel) + '</span> <span class="mt-se-bar-count" data-se="count"></span> <span data-se="health"></span>';
+				bar.appendChild(status);
+				var actions = el('div', 'mt-se-bar-actions');
+				actions.appendChild(btn('mt-se-btn-ghost', 'Undo all', undoAll, 'Undo every change since you started'));
+				actions.appendChild(btn('', 'Preview on this store', preview, 'See the whole store with these settings, in this tab only'));
+				actions.appendChild(btn('mt-se-btn-primary', 'Review and publish', function() { go('publish'); }));
+				bar.appendChild(actions);
+				return bar;
+			}
+			function drawNav() {
+				var nav = el('nav', 'mt-se-nav'); nav.setAttribute('aria-label', 'Settings sections');
+				S.sections.forEach(function(s) {
+					var b = btn('mt-se-nav-item' + (st.section === s.id ? ' is-active' : ''), '<span>' + esc(s.label) + '</span><span class="mt-se-nav-badge" data-se-nav="' + s.id + '"></span>', function() { go(s.id); });
+					if (st.section === s.id) b.setAttribute('aria-current', 'page');
+					nav.appendChild(b);
+				});
+				var p = btn('mt-se-nav-item mt-se-nav-publish' + (st.section === 'publish' ? ' is-active' : ''), '<span>Review and publish</span><span class="mt-se-nav-badge" data-se-nav="publish"></span>', function() { go('publish'); });
+				if (st.section === 'publish') p.setAttribute('aria-current', 'page');
+				nav.appendChild(p);
+				return nav;
+			}
+
+			function drawSection(main) {
+				var s = S.sections.filter(function(x) { return x.id === st.section; })[0] || S.sections[0];
+				main.appendChild(el('h2', 'mt-se-h', esc(s.label)));
+				s.cards.forEach(function(c) { main.appendChild(drawCard(c)); });
+			}
+			function drawCard(c) {
+				var open = !!st.open[c.id];
+				var card = el('section', 'mt-se-card' + (open ? ' is-open' : ''));
+				card.id = 'mt-se-card-' + c.id;
+				var head = btn('mt-se-card-head', '<span class="mt-se-card-title">' + esc(c.title) + '</span><span class="mt-se-card-summary">' + esc(c.summary) + '</span><span class="mt-se-pill" data-se-card="' + c.id + '"></span><span class="mt-se-chev" aria-hidden="true"></span>', function() {
+					st.open[c.id] = !st.open[c.id];
+					var fresh = drawCard(c); card.parentNode.replaceChild(fresh, card); refresh();
+				});
+				head.setAttribute('aria-expanded', open);
+				card.appendChild(head);
+				if (open) {
+					var body = el('div', 'mt-se-card-body');
+					c.form.forEach(function(p) { var path = E.splitPath(p); body.appendChild(fieldFor(path, E.specAt(path), true)); });
+					card.appendChild(body);
+				}
+				return card;
+			}
+
+			// ---- fields ----
+			// One setting's control. `top` fields of a card show their block's settings directly.
+			function fieldFor(path, at, top) {
+				var spec = at.spec || {}, pat = at.pat;
+				var label = E.labelFor(pat), help = E.helpFor(pat);
+				var id = 'mt-se-f' + (++uid);
+				function set(v) { E.setAt(st.file, path, v); changed(); }
+
+				if (spec.obj) {
+					var g = el('div', top && path.length === 1 ? 'mt-se-fields' : 'mt-se-group');
+					if (!(top && path.length === 1)) g.appendChild(el('div', 'mt-se-group-h', esc(label)));
+					if (help) g.appendChild(el('p', 'mt-se-help', esc(help)));
+					var keys = Object.keys(spec.obj);
+					// Home page sections: only the fields its type uses.
+					if (pat === 'home.sections[]') {
+						var type = (E.getAt(st.file, path) || {}).type;
+						var only = S.sectionFields[type];
+						if (only) keys = only.filter(function(k) { return k in spec.obj; });
+					}
+					keys.forEach(function(k) {
+						// The old single-group form of a dashboard: only while it's still filled in.
+						if (pat === 'insights[]' && k === 'group' && !E.getAt(st.file, path.concat(k))) return;
+						g.appendChild(fieldFor(path.concat(k), E.specAt(path.concat(k))));
+					});
+					return g;
+				}
+				if (spec.map || spec.array) return listFor(path, spec, pat, label, help);
+
+				var f = el('div', 'mt-se-field');
+				var lab = el('label', 'mt-se-label', esc(label)); lab.setAttribute('for', id); lab.title = path.join('.');
+				f.appendChild(lab);
+				var value = E.getAt(st.file, path);
+				var input;
+				var type = spec.oneOf ? 'oneOf' : spec.type;
+
+				if (type === 'bool') {
+					var def = S.boolDefaults[pat];
+					var seg = el('div', 'mt-se-seg'); seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', label); seg.id = id;
+					[{ v: undefined, t: def == null ? 'Default' : 'Default (' + (def ? 'on' : 'off') + ')' }, { v: true, t: 'On' }, { v: false, t: 'Off' }].forEach(function(o) {
+						var b = btn('', esc(o.t), function() {
+							set(o.v);
+							Array.prototype.forEach.call(seg.children, function(x) { x.setAttribute('aria-checked', 'false'); });
+							b.setAttribute('aria-checked', 'true');
+						});
+						b.setAttribute('role', 'radio');
+						b.setAttribute('aria-checked', String(value === o.v || (o.v === undefined && typeof value !== 'boolean')));
+						seg.appendChild(b);
+					});
+					f.appendChild(seg);
+				} else if (type === 'oneOf') {
+					input = el('select', 'mt-se-input');
+					var opts = spec.oneOf.slice();
+					if (opts.indexOf('') === -1 && pat !== 'home.sections[].type') opts.unshift('');
+					input.innerHTML = opts.map(function(o) { return '<option value="' + esc(o) + '">' + esc(E.choiceLabel(pat, o)) + '</option>'; }).join('');
+					input.value = typeof value === 'string' && opts.indexOf(value) !== -1 ? value : (typeof value === 'string' && opts.indexOf(value.toLowerCase()) !== -1 ? value.toLowerCase() : opts[0]);
+					input.addEventListener('change', function() {
+						set(input.value === '' ? undefined : input.value);
+						if (pat === 'home.sections[].type') redrawCardOf(f);
+					});
+				} else if (type === 'number') {
+					input = el('input', 'mt-se-input mt-se-input-num'); input.type = 'number'; input.step = 'any';
+					if (spec.min != null) input.min = spec.min;
+					if (spec.max != null) input.max = spec.max;
+					input.value = value == null || value === '' ? '' : value;
+					if (S.numberDefaults[pat] != null) input.placeholder = String(S.numberDefaults[pat]);
+					input.addEventListener('input', function() { set(input.value === '' ? undefined : Number(input.value)); });
+				} else if (type === 'list') {
+					input = el('textarea', 'mt-se-input mt-se-textarea'); input.placeholder = 'One per line';
+					input.rows = Math.max(2, Math.min(8, (Array.isArray(value) ? value.length : 0) + 1));
+					input.value = Array.isArray(value) ? value.join('\n') : (value || '');
+					input.addEventListener('input', function() { set(input.value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean)); });
+				} else if (type === 'color') {
+					var row = el('div', 'mt-se-colorrow');
+					input = el('input', 'mt-se-input'); input.type = 'text'; input.placeholder = '#0F6B63'; input.value = value || ''; input.id = id;
+					var pick = el('input', 'mt-se-colorpick'); pick.type = 'color'; pick.setAttribute('aria-label', label + ', color picker');
+					var sync = function() { if (/^#[0-9a-f]{6}$/i.test(input.value.trim())) pick.value = input.value.trim(); };
+					sync();
+					input.addEventListener('input', function() { sync(); set(input.value.trim() === '' ? '' : input.value.trim()); });
+					pick.addEventListener('input', function() { input.value = pick.value.toUpperCase(); set(input.value); });
+					row.appendChild(pick); row.appendChild(input);
+					f.appendChild(row);
+					if (help) f.appendChild(el('p', 'mt-se-help', esc(help)));
+					return f;
+				} else {
+					var long = /^(text|intro|message|helpText|subheading)$/.test(String(path[path.length - 1]));
+					input = el(long ? 'textarea' : 'input', 'mt-se-input' + (long ? ' mt-se-textarea' : ''));
+					if (!long) input.type = 'text';
+					if (long) input.rows = 2;
+					if (type === 'url') input.placeholder = /^(href|linkUrl|buttonHref|createAccountUrl)$/.test(String(path[path.length - 1])) ? 'A page such as faq, or https://…' : 'https://…';
+					input.value = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value);
+					input.addEventListener('input', function() { set(input.value); if (thumb) thumb(input.value); });
+					var thumb = isImage(pat) ? imagePreview(f) : null;
+				}
+				if (input) { input.id = id; f.insertBefore(input, f.querySelector('.mt-se-thumb')); }
+				if (help) f.appendChild(el('p', 'mt-se-help', esc(help)));
+				if (thumb) thumb(input.value);
+				return f;
+			}
+			function isImage(pat) { return /(^|\.|\])(image|mobileImage)$/.test(pat) || pat === 'logo.url' || pat === 'favicon' || pat === 'footer.logo'; }
+			function imagePreview(f) {
+				var box = el('div', 'mt-se-thumb'); box.hidden = true;
+				var img = el('img'); img.alt = 'Preview';
+				img.addEventListener('error', function() { box.hidden = true; });
+				img.addEventListener('load', function() { box.hidden = false; });
+				box.appendChild(img); f.appendChild(box);
+				return function(v) {
+					v = (v || '').trim();
+					if (!v || /^\s*javascript:/i.test(v)) { box.hidden = true; img.removeAttribute('src'); return; }
+					if (img.getAttribute('src') !== v) img.src = v;
+				};
+			}
+			function redrawCardOf(node) {
+				var card = node.closest ? node.closest('.mt-se-card') : null;
+				if (!card) { draw(); return; }
+				var c = allCards().filter(function(x) { return 'mt-se-card-' + x.card.id === card.id; })[0];
+				if (c) { var fresh = drawCard(c.card); card.parentNode.replaceChild(fresh, card); refresh(); }
+			}
+
+			// A list of entries ([]) or a block keyed by ID ({}).
+			function listFor(path, spec, pat, label, help) {
+				var isMap = !!spec.map;
+				var box = el('div', 'mt-se-group mt-se-list');
+				var head = el('div', 'mt-se-group-h', esc(label));
+				box.appendChild(head);
+				if (help) box.appendChild(el('p', 'mt-se-help', esc(help)));
+				var items = el('div', 'mt-se-items'); box.appendChild(items);
+				function redraw() { redrawCardOf(box); }
+				var cur = E.getAt(st.file, path);
+				var addLabel;
+
+				if (isMap) {
+					var keyLabel = S.mapKeyLabel[pat] || 'ID';
+					addLabel = '+ Add a ' + keyLabel.replace(/ ID$/, '').toLowerCase();
+					if (!E.isObj(cur)) cur = {};
+					Object.keys(cur).filter(function(k) { return k.charAt(0) !== '_'; }).forEach(function(k) {
+						var item = el('div', 'mt-se-item');
+						var ih = el('div', 'mt-se-item-h');
+						var kid = 'mt-se-f' + (++uid);
+						var kl = el('label', 'mt-se-label', esc(keyLabel)); kl.setAttribute('for', kid);
+						var kin = el('input', 'mt-se-input mt-se-mapkey'); kin.type = 'text'; kin.value = k; kin.id = kid;
+						var err = el('span', 'mt-se-err');
+						var keyBox = el('div', 'mt-se-field mt-se-grow'); keyBox.appendChild(kl); keyBox.appendChild(kin); keyBox.appendChild(err);
+						ih.appendChild(keyBox);
+						ih.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() {
+							var obj = E.getAt(st.file, path); delete obj[k]; changed(); redraw();
+						}));
+						item.appendChild(ih);
+						kin.addEventListener('change', function() {
+							var nk = kin.value.trim(), obj = E.getAt(st.file, path);
+							if (!nk || nk === k) { kin.value = k; return; }
+							if (Object.prototype.hasOwnProperty.call(obj, nk)) { err.textContent = nk + ' is already listed.'; kin.value = k; return; }
+							var rebuilt = {}; Object.keys(obj).forEach(function(o) { rebuilt[o === k ? nk : o] = obj[o]; });
+							E.setAt(st.file, path, rebuilt); changed(); redraw();
+						});
+						var inner = fieldFor(path.concat(k), E.specAt(path.concat(k)));
+						var il = inner.querySelector('.mt-se-group-h, .mt-se-label');
+						if (il) il.textContent = typeof cur[k] === 'number' ? 'Dollar saving per unit' : (pat === 'categorySidebar.icons' ? 'Icon' : 'Settings for ' + k);
+						item.appendChild(inner);
+						items.appendChild(item);
+					});
+				} else {
+					addLabel = '+ Add ' + (pat === 'home.sections' ? 'a section' : 'an entry');
+					// A setting that takes one { } block or a list: show the block as the first entry.
+					if (spec.single && E.isObj(cur)) { cur = [cur]; E.setAt(st.file, path, cur); }
+					if (!Array.isArray(cur)) cur = [];
+					cur.forEach(function(v, i) {
+						var item = el('div', 'mt-se-item');
+						var ih = el('div', 'mt-se-item-h');
+						ih.appendChild(el('span', 'mt-se-item-title', esc(entryTitle(pat, v, i))));
+						var tools = el('div', 'mt-se-item-tools');
+						var up = btn('mt-se-btn-ghost mt-se-btn-sm', '↑', function() { move(i, -1); }, 'Move up'); up.disabled = i === 0; up.setAttribute('aria-label', 'Move up');
+						var down = btn('mt-se-btn-ghost mt-se-btn-sm', '↓', function() { move(i, 1); }, 'Move down'); down.disabled = i === cur.length - 1; down.setAttribute('aria-label', 'Move down');
+						tools.appendChild(up); tools.appendChild(down);
+						tools.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() { E.getAt(st.file, path).splice(i, 1); changed(); redraw(); }));
+						ih.appendChild(tools);
+						item.appendChild(ih);
+						var inner = fieldFor(path.concat(i), E.specAt(path.concat(i)));
+						if (inner.classList.contains('mt-se-group')) {
+							inner.className = 'mt-se-fields';
+							var gh = inner.querySelector('.mt-se-group-h'); if (gh && gh.parentNode === inner) inner.removeChild(gh);
+						}
+						item.appendChild(inner);
+						items.appendChild(item);
+					});
+				}
+				function move(i, d) {
+					var arr = E.getAt(st.file, path), j = i + d;
+					if (j < 0 || j >= arr.length) return;
+					var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+					changed(); redraw();
+				}
+				if (!items.children.length) items.appendChild(el('p', 'mt-se-help mt-se-empty', 'None yet.'));
+				box.appendChild(btn('mt-se-btn-sm mt-se-add', esc(addLabel), function() {
+					if (isMap) {
+						var obj = E.getAt(st.file, path); if (!E.isObj(obj)) { obj = {}; E.setAt(st.file, path, obj); }
+						var base = /sku/i.test(S.mapKeyLabel[pat] || '') ? 'PRODUCT-SKU' : 'category-id', nk = base, n = 2;
+						while (Object.prototype.hasOwnProperty.call(obj, nk)) nk = base + '-' + n++;
+						obj[nk] = E.newValue(pat + '{}', spec.map);
+						changed(); redraw();
+						var inputs = root.querySelectorAll('.mt-se-mapkey');
+						for (var x = 0; x < inputs.length; x++) if (inputs[x].value === nk) { inputs[x].focus(); inputs[x].select(); }
+					} else {
+						var arr = E.getAt(st.file, path); if (!Array.isArray(arr)) { arr = []; E.setAt(st.file, path, arr); }
+						arr.push(E.newValue(pat + '[]', spec.array));
+						changed(); redraw();
+					}
+				}));
+				return box;
+			}
+			// "Section 2 · Promo banner: Summer sale"
+			function entryTitle(pat, v, i) {
+				var name = pat === 'home.sections' ? 'Section' : pat.indexOf('tiles') !== -1 ? 'Tile' : pat.indexOf('links') !== -1 || pat === 'footer.bottomLinks' ? 'Link' : pat === 'footer.columns' ? 'Column' : 'Entry';
+				var t = name + ' ' + (i + 1);
+				if (!E.isObj(v)) return t;
+				var kind = pat === 'home.sections' && v.type ? E.choiceLabel('home.sections[].type', v.type) : '';
+				var words = v.heading || v.label || v.title || v.message || (Array.isArray(v.groups) && v.groups.join(', ')) || '';
+				words = String(words); if (words.length > 48) words = words.slice(0, 46) + '…';
+				return t + (kind ? ' · ' + kind : '') + (words ? (kind ? ': ' : ' · ') + words : '');
+			}
+
+			// ---- review and publish ----
+			function drawPublish(main) {
+				var text = E.fileText(st.file), res = E.checkText(text);
+				var diffs = E.diff(st.start, st.file);
+				main.appendChild(el('h2', 'mt-se-h', 'Review and publish'));
+
+				var check = el('section', 'mt-se-panel');
+				var errs = res.issues.filter(function(i) { return i.level === 'err'; }).length;
+				var warns = res.issues.filter(function(i) { return i.level === 'warn'; }).length;
+				check.appendChild(el('div', 'mt-se-verdict ' + (errs ? 'is-bad' : warns ? 'is-meh' : 'is-good'),
+					errs ? esc(plural(errs, 'setting the store will ignore', 'settings the store will ignore')) + (warns ? ', and ' + esc(plural(warns, 'thing', 'things')) + ' to check' : '') + '.'
+						: warns ? 'The file works. ' + esc(plural(warns, 'thing', 'things')) + ' to check.' : 'The file works, and every setting is one the store understands.'));
+				if (res.issues.length) {
+					var ul = el('ul', 'mt-se-issues');
+					res.issues.forEach(function(i) {
+						var li = el('li', 'mt-se-issue is-' + i.level);
+						var hit = cardFor(i.path);
+						li.innerHTML = '<span class="mt-se-pill is-' + i.level + '">' + ({ err: 'Ignored', warn: 'Check', info: 'Note' })[i.level] + '</span><span class="mt-se-issue-msg">' + esc(i.msg) + '</span><span class="mt-se-issue-where">' + esc(i.path) + '</span>';
+						if (hit) li.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Fix it', function() { go(hit.section.id, hit.card.id); }));
+						ul.appendChild(li);
+					});
+					check.appendChild(ul);
+				}
+				main.appendChild(check);
+
+				var ch = el('section', 'mt-se-panel');
+				ch.appendChild(el('h3', 'mt-se-h3', diffs.length ? plural(diffs.length, 'change', 'changes') + ' from ' + esc(st.startLabel) : 'No changes yet'));
+				if (diffs.length) {
+					var list = el('ul', 'mt-se-changes');
+					diffs.forEach(function(d) {
+						var hit = cardFor(d.path);
+						var where = hit ? hit.card.title + ': ' : '';
+						var li = el('li', 'mt-se-change is-' + d.kind);
+						var v = d.kind === 'del' ? 'removed' : JSON.stringify(d.value);
+						if (v && v.length > 80) v = v.slice(0, 78) + '…';
+						li.innerHTML = '<span class="mt-se-change-sym" aria-hidden="true">' + ({ add: '+', chg: '~', del: '−' })[d.kind] + '</span><span><b>' + esc(where + E.labelFor(d.path.replace(/\[\d+\]/g, '[]'))) + '</b> <code>' + esc(v) + '</code><span class="mt-se-issue-where">' + esc(d.path) + '</span></span>';
+						list.appendChild(li);
+					});
+					ch.appendChild(list);
+				} else ch.appendChild(el('p', 'mt-se-help', 'Open a section on the left and change a setting. Settings you don\'t touch stay exactly as they are, notes included.'));
+				main.appendChild(ch);
+
+				var pub = el('section', 'mt-se-panel mt-se-publish');
+				pub.appendChild(el('h3', 'mt-se-h3', 'Publish it'));
+				pub.appendChild(el('ol', 'mt-se-steps',
+					'<li><span><b>Copy the whole file</b> with the button below.</span></li>' +
+					'<li><span>In the <b>Four51 admin</b>, open this site\'s <b>Code Editor</b> and open <code>site.json</code>.</span></li>' +
+					'<li><span>Select everything in it, <b>paste</b> the copied file over it, and <b>save</b>.</span></li>' +
+					'<li><span>Reload the store to see the change.</span></li>'));
+				var row = el('div', 'mt-se-row');
+				row.appendChild(btn('mt-se-btn-primary', 'Copy the whole file', function() { copyText(E.fileText(st.file), 'Copied. Now paste it into site.json in Four51.'); }));
+				row.appendChild(btn('', 'Download site.json', function() { download(E.fileText(st.file)); }));
+				row.appendChild(btn('', 'Preview on this store', preview));
+				pub.appendChild(row);
+				if (errs) pub.appendChild(el('p', 'mt-se-help', 'You can still publish: the store skips the settings above that it can\'t use, and the rest works.'));
+				var det = el('details', 'mt-se-details');
+				det.appendChild(el('summary', null, 'See the file'));
+				var pre = el('pre', 'mt-se-code'); pre.textContent = text;
+				det.appendChild(pre);
+				pub.appendChild(det);
+				main.appendChild(pub);
+
+				var start = el('section', 'mt-se-panel');
+				start.appendChild(el('h3', 'mt-se-h3', 'Start from a different file'));
+				start.appendChild(el('p', 'mt-se-help', 'Your draft is kept in this browser until you start again. Starting again clears it.'));
+				var srow = el('div', 'mt-se-row');
+				srow.appendChild(btn('', 'Start again from this store\'s live file', function() {
+					if (!st.liveFile) { toast('This store\'s site.json couldn\'t be loaded'); return; }
+					if (!confirmLose()) return;
+					begin(st.liveFile, 'this store\'s live file'); st.notice = ''; draw(); toast('Started from the live file');
+				}));
+				var pasteBtn = btn('', 'Paste a site.json…', function() { pasteBox.hidden = !pasteBox.hidden; if (!pasteBox.hidden) ta.focus(); });
+				srow.appendChild(pasteBtn);
+				start.appendChild(srow);
+				var pasteBox = el('div', 'mt-se-paste'); pasteBox.hidden = true;
+				var ta = el('textarea', 'mt-se-input mt-se-code-input'); ta.rows = 10; ta.spellcheck = false;
+				ta.setAttribute('aria-label', 'A site.json to start from'); ta.placeholder = 'Paste a whole site.json here, e.g. another store\'s';
+				var perr = el('p', 'mt-se-err');
+				pasteBox.appendChild(ta);
+				pasteBox.appendChild(btn('mt-se-btn-primary', 'Start from this file', function() {
+					var r = E.checkText(ta.value);
+					if (!r.file) { perr.textContent = 'That isn\'t a readable site.json' + (r.parse && r.parse.line ? ' (around line ' + r.parse.line + ')' : '') + ': ' + (r.parse ? r.parse.msg : '') + (r.parse && r.parse.hints.length ? ' ' + r.parse.hints[0] : ''); return; }
+					if (!confirmLose()) return;
+					begin(r.file, 'a pasted file'); st.notice = ''; draw(); toast('Started from the pasted file');
+				}));
+				pasteBox.appendChild(perr);
+				start.appendChild(pasteBox);
+				main.appendChild(start);
+			}
+			function confirmLose() {
+				return JSON.stringify(st.file) === JSON.stringify(st.start) || window.confirm('Start again? The changes in this draft will be lost.');
+			}
+			function undoAll() {
+				if (JSON.stringify(st.file) === JSON.stringify(st.start)) { toast('Nothing to undo'); return; }
+				if (!window.confirm('Undo every change since you started from ' + st.startLabel + '?')) return;
+				st.file = E.clone(st.start); save(); draw(); toast('Undid every change');
+			}
+			function preview() {
+				if (!E.startPreview(st.file)) { toast('This browser blocked the preview (private mode?)'); return; }
+				window.location.assign(doc.baseURI || '/');
+			}
+
+			// Counts, pills and badges, without touching the forms (so typing keeps its focus).
+			function refresh() {
+				var diffs = E.diff(st.start, st.file);
+				var res = E.checkText(E.fileText(st.file));
+				var errs = res.issues.filter(function(i) { return i.level === 'err'; }).length;
+				var count = root.querySelector('[data-se="count"]');
+				if (count) count.textContent = diffs.length ? '· ' + plural(diffs.length, 'change', 'changes') + ', not live yet' : '· no changes yet';
+				var health = root.querySelector('[data-se="health"]');
+				if (health) health.innerHTML = errs ? '<span class="mt-se-pill is-err">' + esc(plural(errs, 'problem', 'problems')) + '</span>' : '';
+				S.sections.forEach(function(s) {
+					var n = s.cards.filter(function(c) { return E.cardChanged(c, st.file, st.start); }).length;
+					var b = root.querySelector('[data-se-nav="' + s.id + '"]');
+					if (b) { b.textContent = n ? String(n) : ''; b.title = n ? plural(n, 'card edited', 'cards edited') : ''; }
+					s.cards.forEach(function(c) {
+						var pill = root.querySelector('[data-se-card="' + c.id + '"]');
+						if (!pill) return;
+						var edited = E.cardChanged(c, st.file, st.start), on = E.cardInUse(c, st.file);
+						pill.className = 'mt-se-pill ' + (edited ? 'is-edited' : on ? 'is-on' : 'is-off');
+						pill.textContent = edited ? 'Edited' : on ? 'In use' : 'Not used';
+					});
+				});
+				var pb = root.querySelector('[data-se-nav="publish"]');
+				if (pb) pb.textContent = diffs.length ? String(diffs.length) : '';
+			}
+
+			// ---- start ----
+			function init() {
+				var raw = scope.live;
+				var parsed = typeof raw === 'string' ? E.checkText(raw).file : null;
+				st.liveFile = parsed;
+				var d = E.loadDraft(scope.store);
+				var hasDraft = d && E.isObj(d.file) && E.isObj(d.start) && JSON.stringify(d.file) !== JSON.stringify(d.start);
+				if (hasDraft) {
+					st.start = d.start; st.file = d.file; st.startLabel = d.label || 'your saved draft';
+					if (parsed && d.live && JSON.stringify(d.live) !== JSON.stringify(parsed)) {
+						st.notice = el('div', 'mt-se-notice', '<span>This store\'s live site.json has changed since you started this draft. Publishing the draft would undo those changes.</span>');
+						st.notice.appendChild(btn('', 'Start again from the live file', function() {
+							if (!window.confirm('Start again from the live file? The changes in this draft will be lost.')) return;
+							begin(parsed, 'this store\'s live file'); st.notice = ''; draw();
+						}));
+					} else {
+						st.notice = el('div', 'mt-se-notice is-info', '<span>Picked up your saved draft. Nothing is live until the file is pasted into Four51.</span>');
+					}
+					st.liveFile = parsed || d.live || null;
+				} else if (parsed) {
+					begin(parsed, 'this store\'s live file');
+				} else {
+					begin({}, 'an empty file');
+					st.notice = el('div', 'mt-se-notice', '<span>This store\'s site.json couldn\'t be read, so this is an empty file. To edit an existing one, use "Paste a site.json" under Review and publish.</span>');
+				}
+				draw();
+			}
+			init();
+		}
+	};
+}]);

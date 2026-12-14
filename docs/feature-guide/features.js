@@ -764,6 +764,31 @@ window.GUIDE = {
 ]` }]
 		},
 		{
+			id: 'site-editor',
+			area: 'extras',
+			title: 'Site settings page: a form for site.json inside the store',
+			keys: ['siteEditor'],
+			form: ['siteEditor'],
+			status: function(f) {
+				var g = f.siteEditor && Array.isArray(f.siteEditor.groups) ? f.siteEditor.groups.filter(Boolean) : [];
+				return g.length ? 'Limited to ' + g.join(', ') : '';
+			},
+			added: '2026-12-11',
+			summary: 'Every store has a **Site settings** page at `/site-settings`: this guide\'s builder in the store itself, in plain words, for people who don\'t edit JSON. It opens on the store\'s own live `site.json`, with a card per feature, an In use / Edited mark on each, a check of the finished file, and "Preview on this store", which shows the whole store with the draft in that tab only. Nothing is saved to the store: the last step copies the whole file to paste into `site.json` in Four51. `siteEditor.groups` limits who can open it.',
+			settings: [
+				{ key: 'siteEditor.groups', does: 'Four51 group names (Company > Groups; capitals and extra spaces don\'t matter) who may open the page. Members also get a Site settings link in the account menu. Read from the live file, so a preview can\'t lock the page', def: 'empty: anyone signed in can open it by its address, with no menu link' }
+			],
+			tips: [
+				'The draft is kept in that person\'s browser until they start again, so two people editing at once each paste their own whole file and the second paste wins. If the live file changes after a draft was started, the page says so.',
+				'The group hides the page, not the file: `site.json` is public anyway, and the page can\'t change the store.',
+				'"Preview on this store" lasts until "Exit preview" in the bar at the top or the tab is closed. Other visitors keep seeing the live settings.'
+			],
+			shots: [],
+			snippets: [{ label: 'Only Thumbprint admins', code: `"siteEditor": {
+	"groups": ["TPAdmin"]
+},` }]
+		},
+		{
 			id: 'featured',
 			area: 'four51',
 			title: 'Featured products carousel',
@@ -920,6 +945,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-11', kind: 'new', headline: 'Site settings page: edit site.json from inside the store', feature: 'site-editor', commit: '', text: 'Every store now has a Site settings page at `/site-settings`: plain-language forms for every site.json feature, starting from the store\'s live file, with a check of the result, a preview of the whole store with the draft (this tab only), and a Copy button for pasting into `site.json` in Four51. `siteEditor.groups` limits it to chosen groups, who also get a link in the account menu.' },
 		{ date: '2026-12-11', kind: 'new', headline: 'Product rows: colored backdrops behind the photos', feature: 'home-sections', commit: '4a6f7f26', text: 'Product rows (featuredCarousel, categoryRow) take `cardBackgrounds`: a list of `{color, corner}` the cards use in turn. With a `corner` the color fades in from that corner to white, as in the BSWH mockup\'s featured row; without one it\'s a flat fill. Made for transparent PNG product photos. BSWH\'s featured row now has the mockup\'s orange, yellow and green corners.' },
 		{ date: '2026-12-11', kind: 'fixed', commit: '4a6f7f26', text: 'Tests: the category mosaic test now expects picture-only tiles (allowed since 2026-12-04), which it still treated as dropped.' },
 		{ date: '2026-12-11', kind: 'site', feature: 'home-sections', commit: '772a5163', text: 'BSWH Shop by Category: the six tiles are plain pictures again (blank `href`, no `alt`), so they no longer zoom or show a hand on hover. They\'re not to be linked yet. site.json only.' },
@@ -1067,7 +1093,8 @@ window.GUIDE = {
 				overrides: { array: { obj: { discountPercent: { type: 'number', min: 0, max: 90 }, products: 'list', categories: 'list' }, needOne: ['products', 'categories'] } },
 				productSavings: { map: { type: 'number', min: 0 } }
 			} },
-			shipping: { obj: { allowedDomesticMethods: { type: 'list', known: 'shipping' }, allowedInternationalMethods: { type: 'list', known: 'shipping' }, domesticCountries: 'list' } }
+			shipping: { obj: { allowedDomesticMethods: { type: 'list', known: 'shipping' }, allowedInternationalMethods: { type: 'list', known: 'shipping' }, domesticCountries: 'list' } },
+			siteEditor: { obj: { groups: 'list' } }
 		} };
 	})(),
 

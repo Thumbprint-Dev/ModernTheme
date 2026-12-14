@@ -49,6 +49,32 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         });
     }];
 
+    // Gate for the Site settings page (/site-settings, a form for this store's site.json): a
+    // user outside site.json siteEditor.groups goes to the catalog, no session goes to login
+    // (an empty list lets anyone signed in open it - SiteConfig.canEditSite). Then fetches the
+    // live site.json as text, so the page edits exactly what's deployed - notes, key order
+    // and mistakes included - rather than SiteConfig's merged copy. Resolves to
+    // { live: text or null, store: the key the browser keeps this store's draft under }.
+    var siteEditorAccess = ['$q', '$location', '$resource', '$http', '$451', '$document', 'SiteConfig', function($q, $location, $resource, $http, $451, $document, SiteConfig) {
+        function deny(path) {
+            $location.path(path);
+            return $q.reject();
+        }
+        return SiteConfig.loaded.then(function() {
+            return $resource($451.api('user')).get().$promise.then(function(user) {
+                if (!SiteConfig.canEditSite(user)) return deny('/catalog');
+                var store = ($document[0].baseURI || '').replace(/^https?:\/\/[^\/]+/i, '').toLowerCase();
+                return $http.get('site.json', { cache: false, transformResponse: function(data) { return data; }, headers: { 'Cache-Control': 'no-cache' } }).then(function(response) {
+                    return { live: typeof response.data === 'string' ? response.data : null, store: store };
+                }, function() {
+                    return { live: null, store: store };
+                });
+            }, function() {
+                return deny('/login');
+            });
+        });
+    }];
+
     $routeProvider.
         when('/listOrders', { templateUrl: 'partials/listOrders.html', controller: 'ListOrdersCtrl' }).
         when('/orderdetails/:orderid', {templateUrl: 'partials/orderDetails.html', controller: 'OrderDetailsCtrl'}).
@@ -92,6 +118,7 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         when('/contactus', { templateUrl: 'partials/Messages/contactus.html' }).
         when('/faq', { templateUrl: 'partials/faqView.html' }).
         when('/page/:pageID', { templateUrl: 'partials/embedPageView.html', controller: 'EmbedPageCtrl', resolve: { page: embedPage } }).
+        when('/site-settings', { templateUrl: 'partials/siteEditorView.html', controller: 'SiteEditorCtrl', resolve: { editor: siteEditorAccess } }).
         when('/insights/:dashboardID?', { templateUrl: 'partials/insightsView.html', controller: 'InsightsCtrl', resolve: { dashboard: insightsAccess } }).
         otherwise({redirectTo: '/catalog'});
 }]);

@@ -2,7 +2,7 @@
 // hero art and copy, and a nav logo for sites whose Company.LogoUrl is empty.
 // Lives in site.json beside index.html so a site can be rebranded by editing one
 // deployed file, with no theme fork and no CMS behind it.
-four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, $log, $document) {
+four51.app.factory('SiteConfig', ['$http', '$log', '$document', '$window', function($http, $log, $document, $window) {
 	// The shape of site.json, and the fallback for every key in it. A missing,
 	// truncated or partially filled file therefore still renders the stock theme
 	// rather than an empty hero.
@@ -1285,22 +1285,69 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		applyFavicon();
 	}
 
+	// ---- Site settings page (/site-settings, directives/siteEditor.js) ----------------------
+
+	// Who may open the Site settings page: site.json siteEditor.groups, read from the LIVE file
+	// even while a preview is on, so a draft can't lock its own editor out. Empty: anyone signed
+	// in (not an anonymous/temp visitor). This only hides a form: the page can't change the
+	// store, and site.json itself is public.
+	var editorGroups = [];
+	function readEditorGroups(data) {
+		var value = data && angular.isObject(data.siteEditor) && data.siteEditor.groups;
+		if (value === undefined || value === false) return [];
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: siteEditor.groups must be a list of group names, ignoring -- ' + angular.toJson(value));
+			return [];
+		}
+		return stringList(value).map(function(name) { return name.trim().toLowerCase(); }).filter(Boolean);
+	}
+	function canEditSite(user) {
+		if (!user || user.Type === 'TempCustomer') return false;
+		if (!editorGroups.length) return true;
+		var names = userGroupNames(user);
+		return editorGroups.some(function(name) { return names.indexOf(name) !== -1; });
+	}
+	// The account menu links the page only once it's limited to groups (so shoppers never see
+	// it), and then only for their members.
+	function showEditorLink(user) {
+		return editorGroups.length > 0 && canEditSite(user);
+	}
+
+	// "Preview on this store": the Site settings page leaves its draft in sessionStorage and
+	// reloads, and this tab then runs the draft instead of the live file until Exit preview.
+	var PREVIEW_KEY = 'mt.sitePreview';
+	function session() { try { return $window && $window.sessionStorage; } catch (e) { return null; } }
+	function readPreview() {
+		var s = session();
+		try {
+			var data = s && JSON.parse(s.getItem(PREVIEW_KEY));
+			return angular.isObject(data) && !angular.isArray(data) ? data : null;
+		} catch (e) { return null; }
+	}
+	var preview = readPreview();
+
 	// Templates bind to this same object, so they pick the values up when the
 	// request resolves. The URL is relative to <base href>, i.e. the deployed app
 	// folder -- the same way partials are loaded.
 	var loaded = $http.get('site.json', { cache: true }).then(function(response) {
-		apply(response.data);
+		editorGroups = readEditorGroups(response.data);
+		apply(preview || response.data);
 		return settings;
 	}, function() {
 		// Not an error worth stopping for: a site that never added the file just
 		// gets the theme defaults.
 		$log.warn('SiteConfig: site.json missing or unreadable -- using theme defaults');
+		if (preview) apply(preview);
 		return settings;
 	});
 
 	return {
 		settings: settings,
 		loaded: loaded,
+		previewing: !!preview,
+		exitPreview: function() { var s = session(); try { if (s) s.removeItem(PREVIEW_KEY); } catch (e) {} },
+		canEditSite: canEditSite,
+		showEditorLink: showEditorLink,
 		groupHomeFor: groupHomeFor,
 		heroFor: heroFor,
 		categoryBannerFor: categoryBannerFor,

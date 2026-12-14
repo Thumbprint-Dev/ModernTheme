@@ -111,6 +111,10 @@
                             {{"Start" | r | xlat}} {{"New" | r | xlat}} {{"Order" | r | xlat}}
                         </a>
                     </li>
+                    <!-- site.json siteEditor.groups: the Site settings page, for those groups only. -->
+                    <li ng-if="showSiteSettings()">
+                        <a href="site-settings">{{'Site settings' | r | xlat}}</a>
+                    </li>
                     <li class="divider" ng-show="(user.Type!='TempCustomer' && !PunchoutUser) || isInGroup('TPAdmin')"></li>
                     <!-- No Log Out for punchout users: the session belongs to their procurement system. -->
                     <li ng-show="user.Type!='TempCustomer' && !PunchoutUser" class="logout">

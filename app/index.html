@@ -56,6 +56,8 @@
         </div>
     </div>
     <section ng-if="Four51User.isAuthenticated()" id="content">
+        <!-- Site settings "Preview on this store": shown only while this tab runs a draft site.json. -->
+        <mt-site-preview-bar></mt-site-preview-bar>
         <!-- site.json announcement: a bar above the header on every page. Outside the sticky
              header, so it scrolls away and the header still sticks at the top. -->
         <aside class="hidden-print mt-announcement" ng-if="user.Type != 'TempCustomer' && (site.announcement.heading || site.announcement.text)" ng-style="site.announcement.style" aria-label="{{'Announcement' | r | xlat}}">
@@ -150,6 +152,7 @@
     <script src="js/controllers/userEditCtrl.js" data-group="source"></script>
     <script src="js/controllers/insightsCtrl.js" data-group="source"></script>
     <script src="js/controllers/embedPageCtrl.js" data-group="source"></script>
+    <script src="js/controllers/siteEditorCtrl.js" data-group="source"></script>
 	<script src="js/controllers/giftCardRedemptionCtrl.js" data-group="source"></script>
     <script src="js/controllers/addressInputCtrl.js" data-group="source"></script>
     <script src="js/controllers/addressListCtrl.js" data-group="source"></script>
@@ -211,6 +214,8 @@
     <script src="js/services/whiteLabelService.js" data-group="source"></script>
     <script src="js/services/featureFlagsService.js" data-group="source"></script>
     <script src="js/services/siteConfigService.js" data-group="source"></script>
+    <script src="js/services/siteEditorSchema.js" data-group="source"></script>
+    <script src="js/services/siteEditorService.js" data-group="source"></script>
     <script src="js/services/customScriptsService.js" data-group="source"></script>
     <script src="js/services/XLATTables.js" data-group="source"></script>
     <script src="js/services/XLATService.js" data-group="source"></script>
@@ -251,6 +256,8 @@
     <script src="js/directives/copyright.js" data-group="source"></script>
     <script src="js/directives/siteFooter.js" data-group="source"></script>
     <script src="js/directives/embedFrame.js" data-group="source"></script>
+    <script src="js/directives/siteEditor.js" data-group="source"></script>
+    <script src="js/directives/sitePreviewBar.js" data-group="source"></script>
     <script src="js/directives/optionStock.js" data-group="source"></script>
     <script src="js/directives/productMessages.js" data-group="source"></script>
     <script src="js/directives/scrollRow.js" data-group="source"></script>

@@ -83,6 +83,7 @@ function parseArgs(argv) {
 		else if (a === '--upstream' || a === '-u') args.upstream = argv[++i]
 		else if (a === '--app-path') args.appPath = argv[++i]
 		else if (a === '--allow-orders') args.allowOrders = true
+		else if (a === '--local-site-json') args.localSiteJson = true
 		else if (a === '--verbose' || a === '-v') args.verbose = true
 		else if (a === '--help' || a === '-h') args.help = true
 	}
@@ -104,6 +105,12 @@ Options:
                        path segment of the upstream URL.
       --allow-orders   Permit order submit/approve/decline/repeat. Blocked by
                        default so a dev session cannot place a real order.
+      --local-site-json
+                       Serve app/site.json (the new-site template) instead of
+                       the live site's own site.json. By default site.json is
+                       fetched from the upstream site, so the store looks and
+                       behaves like the real one; app/site.json is only used
+                       when the live copy can't be fetched or isn't JSON.
   -v, --verbose        Log every request, not just API calls
   -h, --help           Show this help
 `.trim()
@@ -264,8 +271,51 @@ function main() {
 		return !path.extname(urlPath.split('/').pop())
 	}
 
+	// site.json is per site: each store has its own override in Four51, and app/site.json is
+	// only the new-site template. Fetch the live one so local pages match the real store
+	// (branding, home sections, the Site settings page's starting file). Fetched fresh every
+	// time, so a paste in Four51 shows on the next reload. Falls back to app/site.json when
+	// the live copy can't be had or isn't JSON (e.g. an HTML error page).
+	function serveLiveSiteJson(req, res, urlPath) {
+		const local = () => {
+			console.log(`  file 200 ${req.method} ${urlPath}  (app/site.json -- live copy unavailable)`)
+			res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' })
+			fs.createReadStream(path.join(APP_DIR, 'site.json')).pipe(res)
+		}
+		const upReq = https.request({
+			protocol: upstream.protocol,
+			hostname: upstream.hostname,
+			port: upstream.port || 443,
+			method: 'GET',
+			path: urlPath,
+			agent,
+			headers: { host: upstream.host, accept: 'application/json', 'cache-control': 'no-cache' }
+		}, upRes => {
+			const chunks = []
+			upRes.on('data', c => chunks.push(c))
+			upRes.on('end', () => {
+				const body = Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, '')
+				if (upRes.statusCode !== 200) return local()
+				try { JSON.parse(body) } catch (e) {
+					// A live file with a JSON mistake is still what the store runs -- serve it
+					// as-is so the local store fails the same way, unless it's clearly HTML.
+					if (/^\s*</.test(body)) return local()
+				}
+				console.log(`  live 200 ${req.method} ${urlPath}  (from ${upstream.host})`)
+				res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' })
+				res.end(body)
+			})
+		})
+		upReq.on('error', err => {
+			console.error(`  live ERR ${req.method} ${urlPath} -- ${err.message}`)
+			local()
+		})
+		upReq.end()
+	}
+
 	function serveStatic(req, res, urlPath) {
 		let rel = decodeURIComponent(urlPath.slice(mount.length))
+		if (rel === 'site.json' && !args.localSiteJson && req.method === 'GET') return serveLiveSiteJson(req, res, urlPath)
 		// A trailing slash still names an app route (/catalog/), not a file --
 		// decide before appending index.html so the extension test below holds.
 		const appRoute = !path.extname(rel.replace(/\/$/, ''))
@@ -360,6 +410,7 @@ function main() {
   api       ${upstream.origin}/api/${appPath}/*
             ^ from ${source} -- confirm this is the environment you want
   orders    ${orders}
+  site.json ${args.localSiteJson ? 'app/site.json (--local-site-json)' : `live, from ${upstream.origin}${mount}site.json`}
 
   open      http://localhost:${args.port}${mount}
 
