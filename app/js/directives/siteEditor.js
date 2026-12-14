@@ -427,12 +427,12 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 				var pub = el('section', 'mt-se-panel mt-se-publish');
 				pub.appendChild(el('h3', 'mt-se-h3', 'Publish it'));
 				pub.appendChild(el('ol', 'mt-se-steps',
-					'<li><span><b>Copy the whole file</b> with the button below.</span></li>' +
+					'<li><span><b>Copy the JSON to the clipboard</b> with the button below.</span></li>' +
 					'<li><span>In the <b>Four51 admin</b>, open this site\'s <b>Code Editor</b> and open <code>site.json</code>.</span></li>' +
-					'<li><span>Select everything in it, <b>paste</b> the copied file over it, and <b>save</b>.</span></li>' +
+					'<li><span>Select everything in it, <b>paste</b> the copied JSON over it, and <b>save</b>.</span></li>' +
 					'<li><span>Reload the store to see the change.</span></li>'));
 				var row = el('div', 'mt-se-row');
-				row.appendChild(btn('mt-se-btn-primary', 'Copy the whole file', function() { copyText(E.fileText(st.file), 'Copied. Now paste it into site.json in Four51.'); }));
+				row.appendChild(btn('mt-se-btn-primary', 'Copy JSON to clipboard', function() { copyText(E.fileText(st.file), 'JSON copied. Now paste it into site.json in Four51.'); }));
 				row.appendChild(btn('', 'Download site.json', function() { download(E.fileText(st.file)); }));
 				row.appendChild(btn('', 'Preview on this store', preview));
 				pub.appendChild(row);
