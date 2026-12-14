@@ -52,6 +52,11 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 		return { type: 'letter', value: initial(cat.Name) };
 	}
 
+	// site.json activeSrc: an open category (is-active) shows its second icon instead.
+	function openIcon(icon, open) {
+		return open && icon && icon.active ? icon.active : icon;
+	}
+
 	// path: the categories from this list's level down to the current one (path[0] sits in list).
 	function items(list, path, depth, config) {
 		// Icons on the top level (showParentIcons) and the first sublevel (showSubcategoryIcons,
@@ -70,7 +75,7 @@ four51.app.factory('CategorySidebar', ['AppConst', 'CategoryPath', function(AppC
 				active: onPath,
 				current: current,
 				depth: depth,
-				icon: withIcons ? iconFor(cat, config) : null,
+				icon: withIcons ? openIcon(iconFor(cat, config), onPath) : null,
 				children: children
 			};
 		});

@@ -390,7 +390,7 @@ window.GUIDE = {
 				{ key: 'categorySidebar.showIcons', does: 'Off gives a plain text list, whatever showParentIcons and showSubcategoryIcons say', def: 'true' },
 				{ key: 'categorySidebar.showParentIcons', does: 'Icons on the top-level (parent) categories, e.g. Apparel. Off: those rows are text only, subcategories keep theirs', def: 'true' },
 				{ key: 'categorySidebar.showSubcategoryIcons', does: 'Icons on the subcategories under them, e.g. Mens, Womens. Off: those rows are text only, the top level keeps its icons', def: 'true' },
-				{ key: 'categorySidebar.icons', does: 'An icon per category, keyed by InteropID. A theme icon file (`images/category-icons/apparel.svg`), a Font Awesome 4 name (`fa-shopping-bag`) or a full `https://` image', def: 'None' },
+				{ key: 'categorySidebar.icons', does: 'An icon per category, keyed by InteropID. A theme icon file (`images/category-icons/apparel.svg`), a Font Awesome 4 name (`fa-shopping-bag`) or a full `https://` image. As `{ "src": ..., "activeSrc": ..., "fill": true }`: activeSrc is shown instead while the category is open, fill makes a round picture fill the circle', def: 'None' },
 				{ key: 'categorySidebar.defaultIcon', does: 'The icon for categories not in `icons`', def: 'The category\'s Four51 image, else its first letter' },
 				{ key: 'categorySidebar.useCategoryImages', does: 'A category with no icon uses its image from the Four51 admin, in a circle. Off: its first letter', def: 'true' },
 				{ key: 'categorySidebar.hideSubcategoryTiles', does: 'Hides the subcategory tiles above the products, which repeat the menu. A category with no products of its own keeps them', def: 'true' }
@@ -399,6 +399,7 @@ window.GUIDE = {
 				'Top-level categories always have icons. Subcategories are indented under their parent on a guide line, with smaller icons: the one in `icons`, else the category\'s Four51 image, else its first letter (W for Womens). Deeper levels are plain, opened along the way to the category being viewed, however deep the catalog goes.',
 				'Theme icon files are one-color SVGs in the repo\'s `app/images/category-icons/` folder (all, apparel, mens, womens, outerwear, headwear, bags, accessories, drinkware, tech, promo, print). They take the site\'s colors: gray, the brand color on hover, white on the brand-color circle when open.',
 				'A full `https://` image keeps its own colors, with a brand-color ring when open. Use that for a client\'s own artwork, such as a logo per brand.',
+				'Client icons that come in two versions, such as gray and a brand color: put the gray one in `src` and the colored one in `activeSrc`, and the open category shows the colored one instead of the ring. Add `"fill": true` when the artwork is already a finished circle, so it fills the round space with no frame of its own.',
 				'On desktop the menu stays in view as the products scroll. On phones it\'s a Categories button above the products, showing the current category, that opens the same list.',
 				'Beside the menu the product grid goes to three cards a row (two on tablets).'
 			],
@@ -415,6 +416,13 @@ window.GUIDE = {
 		"womens": "images/category-icons/womens.svg",
 		"headwear": "images/category-icons/headwear.svg",
 		"accessories": "images/category-icons/accessories.svg"
+	}
+},` },
+				{ label: 'Gray icons that turn purple when open (DataSpring)', code: `"categorySidebar": {
+	"enabled": true,
+	"icons": {
+		"ds_ap": { "src": "https://thumbprint.com/four51_images/dataspring/datasprings-all_apparel0.svg", "activeSrc": "https://thumbprint.com/four51_images/dataspring/datasprings-all_apparel2.svg", "fill": true },
+		"ds_ap_hats": { "src": "https://thumbprint.com/four51_images/dataspring/datasprings-hats0.svg", "activeSrc": "https://thumbprint.com/four51_images/dataspring/datasprings-hats2.svg", "fill": true }
 	}
 },` },
 				{ label: 'Only the open category, no icons', code: `"categorySidebar": {
@@ -920,6 +928,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-15', kind: 'new', headline: 'Category sidebar: a second icon for the open category', feature: 'category-sidebar', commit: 'a79e0d97', text: 'A sidebar icon can name an `activeSrc`: a second picture shown instead while its category is open, e.g. a gray icon that turns purple. `"fill": true` lets artwork that is already a finished circle fill the round space with no frame. Made for DataSpring\'s gray and purple category icons.' },
 		{ date: '2026-12-11', kind: 'new', headline: 'Product rows: colored backdrops behind the photos', feature: 'home-sections', commit: '4a6f7f26', text: 'Product rows (featuredCarousel, categoryRow) take `cardBackgrounds`: a list of `{color, corner}` the cards use in turn. With a `corner` the color fades in from that corner to white, as in the BSWH mockup\'s featured row; without one it\'s a flat fill. Made for transparent PNG product photos. BSWH\'s featured row now has the mockup\'s orange, yellow and green corners.' },
 		{ date: '2026-12-11', kind: 'fixed', commit: '4a6f7f26', text: 'Tests: the category mosaic test now expects picture-only tiles (allowed since 2026-12-04), which it still treated as dropped.' },
 		{ date: '2026-12-11', kind: 'site', feature: 'home-sections', commit: '772a5163', text: 'BSWH Shop by Category: the six tiles are plain pictures again (blank `href`, no `alt`), so they no longer zoom or show a hand on hover. They\'re not to be linked yet. site.json only.' },
