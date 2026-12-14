@@ -109,6 +109,38 @@ test('icons: theme SVGs are tinted, remote images drawn as they are, fa names ke
 	assert.equal(warnings.length, 2);
 });
 
+test('activeSrc: a second icon kept for the open state; fill marks round pictures; bad ones dropped', () => {
+	const { config, warnings } = siteConfig({ categorySidebar: { enabled: true, icons: {
+		'Apparel': { src: 'https://cdn.example.com/apparel0.svg', activeSrc: 'https://cdn.example.com/apparel2.svg', fill: true },
+		'mens': { src: 'fa-male', activeSrc: 'images/category-icons/mens.svg' },
+		'womens': { src: 'https://cdn.example.com/w.svg', activeSrc: 'javascript:alert(1)' },
+		'headwear': { src: 'https://cdn.example.com/h.svg', activeSrc: '', fill: 'true' }
+	} } });
+	assert.deepEqual(config.icons.apparel, {
+		type: 'img', value: 'https://cdn.example.com/apparel0.svg', fill: true,
+		active: { type: 'img', value: 'https://cdn.example.com/apparel2.svg', swapped: true, fill: true }
+	});
+	assert.equal(config.icons.mens.type, 'fa');
+	assert.equal(config.icons.mens.active.type, 'mask');
+	assert.equal(config.icons.mens.active.swapped, true);
+	// A bad activeSrc is dropped with a warning; the icon itself stays.
+	assert.deepEqual(config.icons.womens, { type: 'img', value: 'https://cdn.example.com/w.svg' });
+	// A quoted "true" is not a fill; a blank activeSrc is just no second icon.
+	assert.deepEqual(config.icons.headwear, { type: 'img', value: 'https://cdn.example.com/h.svg' });
+	assert.equal(warnings.length, 2);
+});
+
+test('activeSrc: every open category on the path shows its second icon, the rest their first', () => {
+	const icon = (name) => ({ src: `https://cdn.example.com/${name}0.svg`, activeSrc: `https://cdn.example.com/${name}2.svg` });
+	const { config } = siteConfig({ categorySidebar: { enabled: true, icons: { apparel: icon('apparel'), mens: icon('mens'), womens: icon('womens'), print: icon('print') } } });
+	const menu = sidebar().build(TREE, 'mens', config);
+	const src = (item) => item.icon.value.split('/').pop();
+	assert.deepEqual(menu.items.map(src), ['apparel2.svg', 'print0.svg']);
+	assert.deepEqual(menu.items[0].children.slice(0, 2).map(src), ['mens2.svg', 'womens0.svg']);
+	assert.equal(menu.items[0].icon.swapped, true);
+	assert.equal(menu.items[1].icon.swapped, undefined);
+});
+
 test('a quoted "true" does not switch it on', () => {
 	const { config, warnings } = siteConfig({ categorySidebar: { enabled: 'true' } });
 	assert.equal(config.enabled, false);
