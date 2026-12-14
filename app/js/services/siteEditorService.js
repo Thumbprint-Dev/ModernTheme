@@ -75,6 +75,25 @@ four51.app.factory('SiteEditor', ['SiteEditorSchema', function(S) {
 		return '';
 	}
 
+	// After an edit: drop what the edit left empty where the starting file had nothing - a list or
+	// block emptied by Remove ("pages": [], "categoryBanners": {}), a box typed in and cleared
+	// back to "" - so adding and removing something, or typing and deleting, comes back to the
+	// file you started from instead of counting as a change. Blocks are tidied inside too; lists
+	// aren't (their entries move about). An entry just added under an ID keeps its blank boxes
+	// ({ "image": "" }): they're waiting to be filled in.
+	function isEmpty(v) { return (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length); }
+	function tidyIn(file, start, spec, inEntry) {
+		spec = norm(spec);
+		Object.keys(file).forEach(function(k) {
+			var had = isObj(start) && Object.prototype.hasOwnProperty.call(start, k);
+			var childSpec = spec.obj ? spec.obj[k] : spec.map;
+			var entry = inEntry || (!!spec.map && !had);
+			if (isObj(file[k])) tidyIn(file[k], had ? start[k] : undefined, childSpec, entry);
+			if (!had && (file[k] === undefined || isEmpty(file[k]) || (!entry && file[k] === ''))) delete file[k];
+		});
+	}
+	function tidy(file, start) { if (isObj(file)) tidyIn(file, start, S.schema, false); }
+
 	// Does a value actually turn anything on? Blank text, empty lists, notes (_keys), switches at
 	// their default and numbers at their default don't.
 	function inUse(value, pat, spec) {
@@ -287,7 +306,7 @@ four51.app.factory('SiteEditor', ['SiteEditorSchema', function(S) {
 		isObj: isObj, clone: clone, norm: norm, splitPath: splitPath,
 		specAt: specAt, getAt: getAt, setAt: setAt,
 		labelFor: labelFor, helpFor: helpFor, choiceLabel: choiceLabel, humanize: humanize,
-		newValue: newValue, inUse: inUse, cardInUse: cardInUse, cardChanged: cardChanged,
+		newValue: newValue, inUse: inUse, tidy: tidy, cardInUse: cardInUse, cardChanged: cardChanged,
 		checkText: checkText, diff: diff, fileText: fileText,
 		loadDraft: function(store) { return readJson('localStorage', draftKey(store)); },
 		saveDraft: function(store, draft) { return writeJson('localStorage', draftKey(store), draft); },

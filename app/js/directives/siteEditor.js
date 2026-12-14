@@ -68,7 +68,7 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 				save();
 			}
 			function save() { E.saveDraft(scope.store, { start: st.start, file: st.file, label: st.startLabel, live: st.liveFile, saved: Date.now() }); }
-			function changed() { save(); refresh(); }
+			function changed() { E.tidy(st.file, st.start); save(); refresh(); }
 
 			// ---- page ----
 			function draw() {
@@ -317,8 +317,14 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 					});
 				} else {
 					addLabel = '+ Add ' + (pat === 'home.sections' ? 'a section' : 'an entry');
-					// A setting that takes one { } block or a list: show the block as the first entry.
-					if (spec.single && E.isObj(cur)) { cur = [cur]; E.setAt(st.file, path, cur); }
+					// A setting that takes one { } block or a list: show the block as the first entry,
+					// in the draft and its starting point alike, so opening the card isn't a change.
+					if (spec.single && E.isObj(cur)) {
+						var block = cur;
+						cur = [cur]; E.setAt(st.file, path, cur);
+						var startBlock = E.getAt(st.start, path);
+						if (E.isObj(startBlock) && JSON.stringify(startBlock) === JSON.stringify(block)) E.setAt(st.start, path, [E.clone(startBlock)]);
+					}
 					if (!Array.isArray(cur)) cur = [];
 					cur.forEach(function(v, i) {
 						var item = el('div', 'mt-se-item');

@@ -99,6 +99,33 @@ test('a sidebar icon is text or a block with an open-state icon; card background
 	assert.deepEqual(E.newValue('categorySidebar.icons{}', E.specAt(['categorySidebar', 'icons', 'x']).spec), { src: 'fa-tag', activeSrc: '' });
 });
 
+test('adding then removing, or typing then clearing, comes back to the starting file', () => {
+	const start = { name: 'A', hero: { image: 'x.png', heading: '' }, pages: [] };
+	const file = E.clone(start);
+	// Remove emptied lists and blocks the start didn't have, and a box typed in and cleared.
+	file.categoryBanners = {};
+	file.insights = [];
+	file.nav = { links: [] };
+	file.hero.eyebrow = '';
+	file.announcement = { heading: '' };
+	E.tidy(file, start);
+	assert.deepEqual(file, start);
+	// What the start had stays, even when blank; real content stays.
+	const kept = E.clone(start);
+	kept.hero.heading = '';
+	kept.pages = [];
+	kept.footer = { copyrightInside: false };
+	kept.categoryBanners = { 'cat-a': { image: '' } };
+	E.tidy(kept, start);
+	assert.deepEqual(kept.pages, []);
+	assert.equal(kept.hero.heading, '');
+	assert.deepEqual(kept.footer, { copyrightInside: false });
+	assert.deepEqual(kept.categoryBanners, { 'cat-a': { image: '' } }, 'a new entry waiting to be filled in is kept');
+	const card = S.sections.flatMap((s) => s.cards).find((c) => c.id === 'pages');
+	const back = E.clone(start); back.pages = [{ id: '', title: '' }]; back.pages.pop(); E.tidy(back, start);
+	assert.equal(E.cardChanged(card, back, start), false);
+});
+
 test('"in use" ignores blanks, notes and defaults', () => {
 	const card = (id) => S.sections.flatMap((s) => s.cards).find((c) => c.id === id);
 	const template = JSON.parse(read('app/site.json'));
