@@ -9105,10 +9105,24 @@ html.mt-site-css-pending body {
 .mt-se-empty { margin: 0; }
 
 .mt-se-field { display: grid; gap: 5px; max-width: 640px; }
-/* A setting greyed out while the switch it depends on is off (SiteEditorSchema.dependsOn). */
-.mt-se-is-off > :not(.mt-se-offnote) { opacity: 0.45; }
+/* A setting greyed out while the switch it depends on is off (SiteEditorSchema.dependsOn): it
+   fades, and a note slides open under its name. The note is always there, closed when on (its
+   negative margin cancels the grid gap it would otherwise leave). */
+.mt-se-dep > :not(.mt-se-offnote) { transition: opacity 0.25s ease, filter 0.25s ease; }
+.mt-se-is-off > :not(.mt-se-offnote) { opacity: 0.45; filter: grayscale(1); }
 .mt-se-is-off button, .mt-se-is-off input, .mt-se-is-off select, .mt-se-is-off textarea { cursor: not-allowed; }
-.mt-se-offnote { margin: 0; font-size: 12px; font-weight: 600; color: var(--mt-color-text-soft); }
+.mt-se-offnote {
+    margin: -5px 0 0; max-height: 0; overflow: hidden; opacity: 0; transform: translateY(-4px);
+    font-size: 12px; font-weight: 600; color: var(--mt-color-text-soft);
+    transition: max-height 0.25s ease, opacity 0.2s ease, transform 0.25s ease, margin 0.25s ease;
+}
+.mt-se-is-off > .mt-se-offnote { margin-top: 0; max-height: 3em; opacity: 1; transform: none; }
+.mt-se-group > .mt-se-offnote { margin-top: -14px; }
+.mt-se-group.mt-se-is-off > .mt-se-offnote { margin-top: -8px; }
+.mt-se-seg button { transition: background-color 0.15s ease, color 0.15s ease; }
+@media (prefers-reduced-motion: reduce) {
+    .mt-se-dep > *, .mt-se-offnote, .mt-se-seg button { transition: none; }
+}
 .mt-se-label { margin: 0; font-size: 14px; font-weight: 600; color: var(--mt-color-text-strong); }
 .mt-se-help { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mt-color-muted); max-width: 72ch; }
 .mt-se-input { width: 100%; padding: 9px 11px; font-size: 14px; border: 1px solid var(--mt-color-border); border-radius: 8px; background: var(--mt-color-white); color: var(--mt-color-text); }

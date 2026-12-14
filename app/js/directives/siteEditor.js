@@ -148,14 +148,28 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 			// Its value stays in the file, ready for when the switch goes back on.
 			function fieldFor(path, at, top) {
 				var node = drawField(path, at, top);
-				var ctrl = E.offBecause(at.pat, st.file);
-				if (ctrl) {
-					node.classList.add('mt-se-is-off');
-					Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea, button'), function(x) { x.disabled = true; });
-					// The note goes under the setting's name.
-					node.insertBefore(el('p', 'mt-se-offnote', 'Off while "' + esc(E.labelFor(ctrl)) + '" is off.'), node.children[1] || null);
+				if (S.dependsOn && S.dependsOn[at.pat]) {
+					node.classList.add('mt-se-dep');
+					node.setAttribute('data-se-dep', at.pat);
+					// The note goes under the setting's name; CSS opens and closes it.
+					node.insertBefore(el('p', 'mt-se-offnote', 'Off while "' + esc(E.labelFor(S.dependsOn[at.pat])) + '" is off.'), node.children[1] || null);
+					setOff(node, !!E.offBecause(at.pat, st.file));
 				}
 				return node;
+			}
+			// Grey a dependent setting out, or bring it back, in place, so CSS can fade it.
+			function setOff(node, off) {
+				node.classList.toggle('mt-se-is-off', off);
+				node.querySelector('.mt-se-offnote').setAttribute('aria-hidden', String(!off));
+				Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea, button'), function(x) { x.disabled = off; });
+			}
+			// After a switch others depend on changes: update those settings on its card.
+			function refreshDependents(from) {
+				var card = from.closest('.mt-se-card');
+				if (!card) return;
+				Array.prototype.forEach.call(card.querySelectorAll('[data-se-dep]'), function(node) {
+					setOff(node, !!E.offBecause(node.getAttribute('data-se-dep'), st.file));
+				});
 			}
 			function drawField(path, at, top) {
 				var spec = at.spec || {}, pat = at.pat;
@@ -196,10 +210,10 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 					[{ v: undefined, t: def == null ? 'Default' : 'Default (' + (def ? 'on' : 'off') + ')' }, { v: true, t: 'On' }, { v: false, t: 'Off' }].forEach(function(o) {
 						var b = btn('', esc(o.t), function() {
 							set(o.v);
-							// A switch other settings depend on: redraw, so they grey out or come back.
-							if (E.controlsOthers(pat)) { redrawCardOf(seg); return; }
 							Array.prototype.forEach.call(seg.children, function(x) { x.setAttribute('aria-checked', 'false'); });
 							b.setAttribute('aria-checked', 'true');
+							// A switch other settings depend on: they fade out or come back.
+							if (E.controlsOthers(pat)) refreshDependents(seg);
 						});
 						b.setAttribute('role', 'radio');
 						b.setAttribute('aria-checked', String(value === o.v || (o.v === undefined && typeof value !== 'boolean')));
