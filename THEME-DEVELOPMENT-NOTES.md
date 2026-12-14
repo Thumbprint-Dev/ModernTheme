@@ -1865,6 +1865,26 @@ site's Four51 Code Editor. **It never writes to the store.**
   Note, not a problem; only an entry with some content but no `message` is "Ignored".
 - **This file ships to every store**: keep customer names out of the three editor files (a test
   checks a few).
+- **Looking isn't changing** (2026-12-15). Opening a card converts a single `{ }` setting to
+  the list the page shows (`spec.single`: the template's `insights`) and a plain-text value to
+  its block (`spec.short`: a sidebar icon `"fa-tag"` = `{ "src": "fa-tag" }`, a card
+  background `"#FF9527"` = `{ "color": ... }`) in **both** `st.file` and `st.start`. After every
+  edit `SiteEditor.tidy()` drops what the edit left empty that the start didn't have (a list
+  emptied by Remove, a box typed in and cleared); an entry just added under an ID keeps its
+  blank boxes. So open, add-then-remove and type-then-clear all read "no changes yet".
+- **Settings that depend on a switch**: `SiteEditorSchema.dependsOn` (setting -> bool). While
+  the switch is off the setting fades out, disabled, with an "Off while ... is off" note, and
+  keeps its value. Updated in place (`refreshDependents`), not by a redraw, so CSS can animate.
+  Only the sidebar's icon settings on `showIcons` so far.
+- **Icon picker** (sidebar `defaultIcon`, `icons{}.src` / `.activeSrc`): a "Choose icon" panel
+  with the theme's `images/category-icons/` SVGs and the Font Awesome 4.1 icons, searchable,
+  plus a live preview circle. The lists are `services/siteEditorIcons.js`
+  (`SiteEditorIcons`); a test fails if it drifts from the folder or from `bootstrap-451.css`
+  (one name per glyph). Regenerate rather than hand-edit.
+- **Category ID boxes** (any map keyed by "Category ID") suggest the store's categories from
+  `Category.tree` (the cached tree the menu uses) through a `<datalist>`, with the picked one's
+  path ("Apparel › Mens") under the box. It's the tree **this user** sees, so a category shown
+  only to other groups isn't offered but can still be typed; an unknown ID gets a soft note.
 
 ## Stock kept per size or colour (IsVariantLevelInventory)
 

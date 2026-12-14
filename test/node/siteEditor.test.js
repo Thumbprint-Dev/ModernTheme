@@ -141,6 +141,22 @@ test('icon settings are off while Show icons is off, and back when it is on or l
 	});
 });
 
+test('the icon picker offers every theme icon file and every Font Awesome icon the theme ships, once each', () => {
+	let icons;
+	new Function('four51', read('app/js/services/siteEditorIcons.js'))({ app: { constant: (name, value) => { icons = value; } } });
+	const files = fs.readdirSync(path.join(__dirname, '../../app/images/category-icons')).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort();
+	assert.deepEqual(icons.theme.slice().sort(), files);
+	// Font Awesome as the theme loads it (bootstrap-451.css): one name per glyph, aliases left out.
+	const css = read('app/css/bootstrap-451.css');
+	const glyphs = new Map();
+	for (const m of css.matchAll(/((?:\.fa-[a-z0-9-]+:before,?\s*)+)\{\s*content:\s*"([^"]+)"/g)) {
+		if (!glyphs.has(m[2])) glyphs.set(m[2], m[1].match(/\.fa-([a-z0-9-]+):before/)[1]);
+	}
+	assert.deepEqual(icons.fontAwesome, [...glyphs.values()]);
+	assert.equal(new Set(icons.fontAwesome).size, icons.fontAwesome.length);
+	assert.ok(read('app/index.html').includes('js/services/siteEditorIcons.js'), 'the page loads the list');
+});
+
 test('"in use" ignores blanks, notes and defaults', () => {
 	const card = (id) => S.sections.flatMap((s) => s.cards).find((c) => c.id === id);
 	const template = JSON.parse(read('app/site.json'));

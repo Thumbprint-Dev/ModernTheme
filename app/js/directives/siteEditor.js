@@ -10,7 +10,7 @@
 // Drawn with plain DOM rather than Angular templates: the forms are built from
 // SiteEditorSchema, recursively (blocks, lists of entries, ID-keyed blocks), and typing
 // writes straight into the draft without a digest. Logic lives in services/siteEditorService.js.
-four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$document', function(E, S, $document) {
+four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEditorIcons', 'Category', '$document', function(E, S, ICONS, Category, $document) {
 	return {
 		restrict: 'E',
 		scope: { live: '=', store: '=' },
@@ -19,6 +19,42 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 			var root = element[0];
 			var st = { start: null, file: null, startLabel: '', liveFile: null, section: S.sections[0].id, open: {}, notice: '' };
 			var uid = 0;
+
+			// ---- the store's categories, for the Category ID boxes ----
+			// The same cached tree the store's menu draws from, flattened to { id, name } with the
+			// path as the name ("Apparel › Mens"). It's the categories THIS user sees: a category
+			// shown only to other groups won't be offered, but can still be typed in.
+			var cats = [];
+			var catList = el('datalist'); catList.id = 'mt-se-categories-' + scope.$id;
+			doc.body.appendChild(catList);
+			scope.$on('$destroy', function() { if (catList.parentNode) catList.parentNode.removeChild(catList); });
+			function plainName(name) { return String(name || '').replace(/<[^>]*>/g, '').replace(/&[a-z]+;|&#\d+;/gi, ' ').replace(/\s+/g, ' ').trim(); }
+			function flatten(list, trail, out) {
+				(list || []).forEach(function(c) {
+					if (!c || !c.InteropID) return;
+					var name = (trail ? trail + ' › ' : '') + (plainName(c.Name) || c.InteropID);
+					out.push({ id: c.InteropID, name: name });
+					flatten(c.SubCategories, name, out);
+				});
+				return out;
+			}
+			function categoryNamed(id) {
+				id = String(id || '').trim().toLowerCase();
+				return cats.filter(function(c) { return c.id.toLowerCase() === id; })[0] || null;
+			}
+			function categoryHint(hint, id) {
+				var c = categoryNamed(id);
+				hint.className = 'mt-se-keyhint' + (c || !cats.length || !id ? '' : ' is-unknown');
+				hint.textContent = c ? c.name : (!cats.length || !id ? '' : 'Not in your category list. Fine if it\'s shown only to other groups; otherwise check the ID.');
+			}
+			Category.tree(function(tree) {
+				cats = flatten(tree, '', []);
+				catList.innerHTML = cats.map(function(c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('');
+				Array.prototype.forEach.call(root.querySelectorAll('.mt-se-mapkey[list]'), function(kin) {
+					var hint = kin.parentNode.querySelector('.mt-se-keyhint');
+					if (hint) categoryHint(hint, kin.value);
+				});
+			});
 
 			// ---- helpers ----
 			function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -265,9 +301,93 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 					var thumb = isImage(pat) ? imagePreview(f) : null;
 				}
 				if (input) { input.id = id; f.insertBefore(input, f.querySelector('.mt-se-thumb')); }
+				if (input && isIconField(pat)) iconPicker(f, input);
 				if (help) f.appendChild(el('p', 'mt-se-help', esc(help)));
 				if (thumb) thumb(input.value);
 				return f;
+			}
+			// ---- icon picker: the category side menu's icons ----
+			function isIconField(pat) { return pat === 'categorySidebar.defaultIcon' || /^categorySidebar\.icons\{\}\.(src|activeSrc)$/.test(pat); }
+			var THEME_ICON = 'images/category-icons/';
+			// What an icon value looks like: a Font Awesome icon, a theme SVG (tinted like the menu
+			// tints it) or an image link.
+			function iconGlyph(v) {
+				v = String(v || '').trim();
+				var fa = v.replace(/^fa\s+/, '');
+				if (/^fa-[a-z0-9-]+$/.test(fa)) return '<i class="fa ' + esc(fa) + '" aria-hidden="true"></i>';
+				if (!v || /^\s*javascript:/i.test(v) || /['"()\\<>\s]/.test(v)) return '';
+				if (!/^(https?:)?\/\//i.test(v) && /\.svg(\?.*)?$/i.test(v)) return '<span class="mt-se-iconmask" style="-webkit-mask-image:url(' + esc(v) + ');mask-image:url(' + esc(v) + ')" aria-hidden="true"></span>';
+				return '<img src="' + esc(v) + '" alt="" />';
+			}
+			function iconPicker(f, input) {
+				var row = el('div', 'mt-se-iconrow');
+				var preview = el('span', 'mt-se-iconprev');
+				var open = btn('mt-se-btn-sm', 'Choose icon');
+				open.setAttribute('aria-expanded', 'false');
+				input.parentNode.insertBefore(row, input);
+				row.appendChild(preview); row.appendChild(input); row.appendChild(open);
+				function show() { preview.innerHTML = iconGlyph(input.value); preview.classList.toggle('is-empty', !preview.innerHTML); }
+				show();
+				input.addEventListener('input', show);
+				var panel = null;
+				function pick(v) {
+					input.value = v;
+					input.dispatchEvent(new Event('input', { bubbles: true }));
+					close();
+					input.focus();
+				}
+				function close() { if (panel) panel.hidden = true; open.setAttribute('aria-expanded', 'false'); }
+				function build() {
+					panel = el('div', 'mt-se-iconpanel');
+					panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Choose an icon');
+					var search = el('input', 'mt-se-input mt-se-iconsearch'); search.type = 'search'; search.placeholder = 'Search icons, e.g. shirt, bag, star';
+					panel.appendChild(search);
+					var groups = [
+						{ title: 'Theme icons', note: 'Drawn for this menu, in the store\'s colors.', items: ICONS.theme.map(function(n) { return { name: n, value: THEME_ICON + n + '.svg' }; }) },
+						{ title: 'Font Awesome', note: 'Version 4.1, the one the theme has, also in the store\'s colors.', items: ICONS.fontAwesome.map(function(n) { return { name: n, value: 'fa-' + n }; }) }
+					];
+					var tiles = [];
+					groups.forEach(function(g) {
+						var sec = el('div', 'mt-se-iconsec');
+						sec.appendChild(el('div', 'mt-se-iconsec-h', '<b>' + esc(g.title) + '</b> <span>' + esc(g.note) + '</span>'));
+						var grid = el('div', 'mt-se-icongrid');
+						g.items.forEach(function(it) {
+							var t = el('button', 'mt-se-icontile', iconGlyph(it.value) + '<span class="mt-se-icontile-name">' + esc(it.name.replace(/-/g, ' ')) + '</span>');
+							t.type = 'button'; t.title = it.value;
+							t.addEventListener('click', function() { pick(it.value); });
+							t.setAttribute('data-name', it.name);
+							t.setAttribute('data-value', it.value);
+							grid.appendChild(t); tiles.push(t);
+						});
+						sec.appendChild(grid);
+						panel.appendChild(sec);
+					});
+					var none = el('p', 'mt-se-help', 'No icon by that name. Font Awesome 4.1 names only - see fontawesome.com/v4/icons.'); none.hidden = true;
+					panel.appendChild(none);
+					search.addEventListener('input', function() {
+						var q = search.value.trim().toLowerCase().replace(/^fa-/, '').replace(/\s+/g, '-');
+						var shown = 0;
+						tiles.forEach(function(t) { var hit = !q || t.getAttribute('data-name').indexOf(q) !== -1; t.hidden = !hit; if (hit) shown++; });
+						Array.prototype.forEach.call(panel.querySelectorAll('.mt-se-iconsec'), function(s) { s.hidden = !s.querySelector('.mt-se-icontile:not([hidden])'); });
+						none.hidden = !!shown;
+					});
+					panel.addEventListener('keydown', function(e) { if (e.key === 'Escape') { close(); open.focus(); } });
+					row.parentNode.insertBefore(panel, row.nextSibling);
+					panel.focusSearch = function() { search.focus(); };
+					panel.mark = function() {
+						var cur = input.value.trim().replace(/^fa\s+/, '');
+						tiles.forEach(function(t) { t.classList.toggle('is-current', t.getAttribute('data-value') === cur); });
+					};
+				}
+				open.addEventListener('click', function() {
+					if (!panel) build();
+					var opening = panel.hidden !== false || !panel.parentNode || open.getAttribute('aria-expanded') !== 'true';
+					if (!opening) { close(); return; }
+					panel.mark();
+					panel.hidden = false;
+					open.setAttribute('aria-expanded', 'true');
+					panel.focusSearch();
+				});
 			}
 			function isImage(pat) { return /(^|\.|\])(image|mobileImage)$/.test(pat) || pat === 'logo.url' || pat === 'favicon' || pat === 'footer.logo'; }
 			function imagePreview(f) {
@@ -325,6 +445,17 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 						var kin = el('input', 'mt-se-input mt-se-mapkey'); kin.type = 'text'; kin.value = k; kin.id = kid;
 						var err = el('span', 'mt-se-err');
 						var keyBox = el('div', 'mt-se-field mt-se-grow'); keyBox.appendChild(kl); keyBox.appendChild(kin); keyBox.appendChild(err);
+						// A category ID: the store's categories are offered as you type or click,
+						// with the picked one's name under the box.
+						if (/^Category/.test(keyLabel)) {
+							kin.setAttribute('list', catList.id);
+							kin.placeholder = 'Pick a category, or type its ID';
+							kin.autocomplete = 'off';
+							var hint = el('span', 'mt-se-keyhint');
+							keyBox.appendChild(hint);
+							categoryHint(hint, k);
+							kin.addEventListener('input', function() { categoryHint(hint, kin.value); });
+						}
 						ih.appendChild(keyBox);
 						ih.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() {
 							var obj = E.getAt(st.file, path); delete obj[k]; changed(); redraw();
