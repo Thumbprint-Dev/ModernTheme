@@ -9105,6 +9105,10 @@ html.mt-site-css-pending body {
 .mt-se-empty { margin: 0; }
 
 .mt-se-field { display: grid; gap: 5px; max-width: 640px; }
+/* A setting greyed out while the switch it depends on is off (SiteEditorSchema.dependsOn). */
+.mt-se-is-off > :not(.mt-se-offnote) { opacity: 0.45; }
+.mt-se-is-off button, .mt-se-is-off input, .mt-se-is-off select, .mt-se-is-off textarea { cursor: not-allowed; }
+.mt-se-offnote { margin: 0; font-size: 12px; font-weight: 600; color: var(--mt-color-text-soft); }
 .mt-se-label { margin: 0; font-size: 14px; font-weight: 600; color: var(--mt-color-text-strong); }
 .mt-se-help { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mt-color-muted); max-width: 72ch; }
 .mt-se-input { width: 100%; padding: 9px 11px; font-size: 14px; border: 1px solid var(--mt-color-border); border-radius: 8px; background: var(--mt-color-white); color: var(--mt-color-text); }

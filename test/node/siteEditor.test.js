@@ -126,6 +126,21 @@ test('adding then removing, or typing then clearing, comes back to the starting 
 	assert.equal(E.cardChanged(card, back, start), false);
 });
 
+test('icon settings are off while Show icons is off, and back when it is on or left out', () => {
+	const off = (file) => ['showParentIcons', 'showSubcategoryIcons', 'useCategoryImages', 'defaultIcon', 'icons'].map((k) => E.offBecause('categorySidebar.' + k, file));
+	assert.deepEqual(off({ categorySidebar: { showIcons: false } }), Array(5).fill('categorySidebar.showIcons'));
+	assert.deepEqual(off({ categorySidebar: { showIcons: true } }), Array(5).fill(null));
+	assert.deepEqual(off({}), Array(5).fill(null), 'left out, Show icons is on by default');
+	assert.equal(E.offBecause('categorySidebar.heading', { categorySidebar: { showIcons: false } }), null);
+	assert.equal(E.controlsOthers('categorySidebar.showIcons'), true);
+	assert.equal(E.controlsOthers('categorySidebar.enabled'), false);
+	// Every setting named, and every switch it depends on, is a real true/false setting on the page.
+	Object.keys(S.dependsOn).forEach((p) => {
+		assert.ok(E.specAt(p.split('.')).spec, p);
+		assert.equal(E.specAt(S.dependsOn[p].split('.')).spec.type, 'bool', S.dependsOn[p]);
+	});
+});
+
 test('"in use" ignores blanks, notes and defaults', () => {
 	const card = (id) => S.sections.flatMap((s) => s.cards).find((c) => c.id === id);
 	const template = JSON.parse(read('app/site.json'));

@@ -112,6 +112,18 @@ four51.app.factory('SiteEditor', ['SiteEditorSchema', function(S) {
 		}
 		return true;
 	}
+	// The switch (S.dependsOn) that's turning this setting off in this file, or null. A switch
+	// left out counts as its default.
+	function offBecause(pat, file) {
+		var ctrl = S.dependsOn && S.dependsOn[pat];
+		if (!ctrl) return null;
+		var v = getAt(file, splitPath(ctrl));
+		var on = typeof v === 'boolean' ? v : S.boolDefaults[ctrl] !== false;
+		return on ? null : ctrl;
+	}
+	function controlsOthers(pat) {
+		return !!S.dependsOn && Object.keys(S.dependsOn).some(function(k) { return S.dependsOn[k] === pat; });
+	}
 	function cardInUse(card, file) {
 		return card.form.some(function(p) { var path = splitPath(p); return inUse(getAt(file, path), p, specAt(path).spec); });
 	}
@@ -306,7 +318,7 @@ four51.app.factory('SiteEditor', ['SiteEditorSchema', function(S) {
 		isObj: isObj, clone: clone, norm: norm, splitPath: splitPath,
 		specAt: specAt, getAt: getAt, setAt: setAt,
 		labelFor: labelFor, helpFor: helpFor, choiceLabel: choiceLabel, humanize: humanize,
-		newValue: newValue, inUse: inUse, tidy: tidy, cardInUse: cardInUse, cardChanged: cardChanged,
+		newValue: newValue, inUse: inUse, tidy: tidy, offBecause: offBecause, controlsOthers: controlsOthers, cardInUse: cardInUse, cardChanged: cardChanged,
 		checkText: checkText, diff: diff, fileText: fileText,
 		loadDraft: function(store) { return readJson('localStorage', draftKey(store)); },
 		saveDraft: function(store, draft) { return writeJson('localStorage', draftKey(store), draft); },

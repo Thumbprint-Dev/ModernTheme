@@ -383,6 +383,16 @@ four51.app.constant('SiteEditorSchema', (function() {
 			signup: ['type', 'heading', 'text', 'provider', 'action', 'fieldName', 'placeholder', 'buttonText', 'successText', 'errorText', 'background', 'id']
 		},
 
+		// Settings that do nothing while a switch is off: the page greys them out (keeping their
+		// values) until the switch is on again. Setting -> the switch it depends on.
+		dependsOn: {
+			'categorySidebar.showParentIcons': 'categorySidebar.showIcons',
+			'categorySidebar.showSubcategoryIcons': 'categorySidebar.showIcons',
+			'categorySidebar.useCategoryImages': 'categorySidebar.showIcons',
+			'categorySidebar.defaultIcon': 'categorySidebar.showIcons',
+			'categorySidebar.icons': 'categorySidebar.showIcons'
+		},
+
 		// What the theme does when a true/false setting is left out (siteConfigService.js).
 		boolDefaults: {
 			'hero.showButton': true, 'hero.showText': true,

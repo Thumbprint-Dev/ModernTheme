@@ -144,7 +144,20 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 
 			// ---- fields ----
 			// One setting's control. `top` fields of a card show their block's settings directly.
+			// A setting's control, greyed out while the switch it depends on (S.dependsOn) is off.
+			// Its value stays in the file, ready for when the switch goes back on.
 			function fieldFor(path, at, top) {
+				var node = drawField(path, at, top);
+				var ctrl = E.offBecause(at.pat, st.file);
+				if (ctrl) {
+					node.classList.add('mt-se-is-off');
+					Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea, button'), function(x) { x.disabled = true; });
+					// The note goes under the setting's name.
+					node.insertBefore(el('p', 'mt-se-offnote', 'Off while "' + esc(E.labelFor(ctrl)) + '" is off.'), node.children[1] || null);
+				}
+				return node;
+			}
+			function drawField(path, at, top) {
 				var spec = at.spec || {}, pat = at.pat;
 				var label = E.labelFor(pat), help = E.helpFor(pat);
 				var id = 'mt-se-f' + (++uid);
@@ -183,6 +196,8 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', '$docume
 					[{ v: undefined, t: def == null ? 'Default' : 'Default (' + (def ? 'on' : 'off') + ')' }, { v: true, t: 'On' }, { v: false, t: 'Off' }].forEach(function(o) {
 						var b = btn('', esc(o.t), function() {
 							set(o.v);
+							// A switch other settings depend on: redraw, so they grey out or come back.
+							if (E.controlsOthers(pat)) { redrawCardOf(seg); return; }
 							Array.prototype.forEach.call(seg.children, function(x) { x.setAttribute('aria-checked', 'false'); });
 							b.setAttribute('aria-checked', 'true');
 						});
