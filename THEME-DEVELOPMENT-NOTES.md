@@ -1886,7 +1886,11 @@ site's Four51 Code Editor. **It never writes to the store.**
   click, narrowed by ID or name as you type, arrows + Enter to pick, the path ("Apparel ›
   Mens") under the box. Not a `<datalist>`: it filters by the box's text and shows nothing
   until it's cleared. "+ Add a category" opens an empty box and makes the entry only once one
-  is picked (or an ID typed + Enter); Cancel leaves nothing behind. It's the tree **this user** sees, so a category shown
+  is picked (or an ID typed + Enter); Cancel leaves nothing behind.
+- **No repeated categories.** IDs already in the list show "Added · show it" in the drop-down
+  (the box's own one "This entry"). Picking or typing one, in any case (the store matches
+  `DS_AP` = `ds_ap`), adds or renames nothing: the page scrolls to the entry already there,
+  rings it and says "<name> is already here" for a few seconds. It's the tree **this user** sees, so a category shown
   only to other groups isn't offered but can still be typed; an unknown ID gets a soft note.
 
 ## Stock kept per size or colour (IsVariantLevelInventory)

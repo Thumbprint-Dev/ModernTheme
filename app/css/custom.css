@@ -9148,6 +9148,16 @@ select.mt-se-input { height: 40px; }
 .mt-se-catopt code { font-size: 12px; color: var(--mt-color-muted); background: none; padding: 0; white-space: nowrap; }
 .mt-se-catopt:hover, .mt-se-catopt.is-active { background: var(--mt-color-bg); }
 .mt-se-catopt.is-current { font-weight: 600; color: var(--mt-color-accent); }
+.mt-se-catopt.is-taken { color: var(--mt-color-muted); }
+.mt-se-catopt.is-taken span { text-decoration: none; }
+.mt-se-cattag { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--mt-color-bg); color: var(--mt-color-text-soft); white-space: nowrap; }
+.mt-se-catopt.is-current .mt-se-cattag { background: transparent; border: 1px solid currentColor; color: var(--mt-color-accent); }
+.mt-se-catopt .mt-se-cattag + code { margin-left: 0; }
+/* A repeated category: the entry already in the list is scrolled to, ringed and labelled. */
+.mt-se-item { transition: box-shadow 0.3s ease, border-color 0.3s ease; scroll-margin-top: 140px; }
+.mt-se-item.is-flash { border-color: var(--mt-color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mt-color-accent) 25%, transparent); }
+.mt-se-dupnote { font-size: 13px; font-weight: 600; color: var(--mt-color-accent); animation: mt-se-pop 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .mt-se-item { transition: none; } .mt-se-dupnote { animation: none; } }
 .mt-se-catnone { padding: 8px 10px; font-size: 13px; color: var(--mt-color-muted); }
 @media (prefers-reduced-motion: reduce) { .mt-se-catmenu { animation: none; } }
 /* Icon picker for the category side menu's icons: preview, box and button on one row, and a

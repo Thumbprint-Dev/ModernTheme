@@ -49,8 +49,10 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 			}
 			// A Category ID box with the page's own drop-down of the store's categories: all of them
 			// when the box gets focus, narrowed by ID or name as you type; arrows and Enter pick.
-			// onPick(id) runs when one is chosen.
-			function categoryCombo(kin, onPick) {
+			// onPick(id) runs when one is chosen. ask.taken() gives the IDs this list already has and
+			// ask.self the box's own ID: a taken one is marked "Added", and picking it calls
+			// ask.goTo(id) (show that entry) instead of onPick.
+			function categoryCombo(kin, onPick, ask) {
 				kin.classList.add('mt-se-catkey');
 				kin.autocomplete = 'off';
 				kin.setAttribute('role', 'combobox');
@@ -62,9 +64,12 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 				function draw() {
 					var q = filtering ? kin.value.trim().toLowerCase() : '';
 					shown = cats.filter(function(c) { return !q || c.id.toLowerCase().indexOf(q) !== -1 || c.name.toLowerCase().indexOf(q) !== -1; });
-					var cur = kin.value.trim().toLowerCase();
+					var self = String(ask.self || '').toLowerCase();
+					var taken = ask.taken().map(function(t) { return t.toLowerCase(); });
 					menu.innerHTML = shown.length ? shown.map(function(c, i) {
-						return '<div class="mt-se-catopt' + (c.id.toLowerCase() === cur ? ' is-current' : '') + (i === active ? ' is-active' : '') + '" role="option" data-i="' + i + '" id="' + menu.id + '-' + i + '"><span>' + esc(c.name) + '</span><code>' + esc(c.id) + '</code></div>';
+						var id = c.id.toLowerCase(), mine = !!self && id === self, used = !mine && taken.indexOf(id) !== -1;
+						var tag = mine ? '<em class="mt-se-cattag">This entry</em>' : used ? '<em class="mt-se-cattag">Added · show it</em>' : '';
+						return '<div class="mt-se-catopt' + (mine ? ' is-current' : '') + (used ? ' is-taken' : '') + (i === active ? ' is-active' : '') + '" role="option"' + (used || mine ? ' aria-disabled="true"' : '') + ' data-i="' + i + '" id="' + menu.id + '-' + i + '"><span>' + esc(c.name) + '</span>' + tag + '<code>' + esc(c.id) + '</code></div>';
 					}).join('') : '<div class="mt-se-catnone">' + (cats.length ? 'No category matches. You can still use what you typed.' : 'Loading the store\'s categories…') + '</div>';
 					if (active >= 0) kin.setAttribute('aria-activedescendant', menu.id + '-' + active); else kin.removeAttribute('aria-activedescendant');
 					var a = menu.querySelector('.is-active') || (active < 0 && menu.querySelector('.is-current'));
@@ -78,7 +83,11 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 				function closeMenu() { menu.hidden = true; kin.setAttribute('aria-expanded', 'false'); active = -1; filtering = false; }
 				function choose(i) {
 					var c = shown[i]; if (!c) return;
-					kin.value = c.id; closeMenu();
+					var id = c.id.toLowerCase();
+					closeMenu();
+					if (ask.self && id === String(ask.self).toLowerCase()) { kin.value = ask.self; return; }
+					if (ask.taken().some(function(t) { return t.toLowerCase() === id; })) { kin.value = ask.self || ''; ask.goTo(c.id); return; }
+					kin.value = c.id;
 					onPick(c.id);
 				}
 				kin.addEventListener('focus', function() { filtering = false; active = -1; openMenu(); });
@@ -98,6 +107,30 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 					var o = e.target.closest('.mt-se-catopt'); e.preventDefault();
 					if (o) choose(+o.getAttribute('data-i'));
 				});
+			}
+			// The IDs a map already has, matched as the store matches them (any case).
+			function sameId(a, b) { return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
+			function existingKey(obj, id, except) {
+				return E.isObj(obj) ? Object.keys(obj).filter(function(k) { return k !== except && sameId(k, id); })[0] : undefined;
+			}
+			// Scroll to the entry for this ID in a list and flash it, so a repeat shows where it is.
+			function showEntry(list, id) {
+				var kin = Array.prototype.filter.call(list.querySelectorAll('.mt-se-item:not(.mt-se-item-new) > .mt-se-item-h .mt-se-mapkey'), function(x) { return sameId(x.value, id); })[0];
+				if (!kin) return;
+				var item = kin.closest('.mt-se-item');
+				// Only the latest one is pointed at.
+				Array.prototype.forEach.call(list.querySelectorAll('.mt-se-item.is-flash'), function(o) {
+					if (o === item) return;
+					o.classList.remove('is-flash'); clearTimeout(o._flash);
+					var n = o.querySelector('.mt-se-dupnote'); if (n) n.parentNode.removeChild(n);
+				});
+				var note = item.querySelector('.mt-se-dupnote');
+				if (!note) { note = el('div', 'mt-se-dupnote', ''); item.insertBefore(note, item.firstChild); }
+				note.textContent = (categoryNamed(kin.value) || { name: kin.value }).name + ' is already here. Change its settings below.';
+				item.classList.remove('is-flash'); void item.offsetWidth; item.classList.add('is-flash');
+				item.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+				clearTimeout(item._flash);
+				item._flash = setTimeout(function() { item.classList.remove('is-flash'); if (note.parentNode) note.parentNode.removeChild(note); }, 4000);
 			}
 			Category.tree(function(tree) {
 				cats = flatten(tree, '', []);
@@ -476,6 +509,7 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 			function listFor(path, spec, pat, label, help) {
 				var isMap = !!spec.map;
 				var box = el('div', 'mt-se-group mt-se-list');
+				box.setAttribute('data-se-list', path.join('.'));
 				var head = el('div', 'mt-se-group-h', esc(label));
 				box.appendChild(head);
 				if (help) box.appendChild(el('p', 'mt-se-help', esc(help)));
@@ -498,14 +532,19 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 						var keyBox = el('div', 'mt-se-field mt-se-grow'); keyBox.appendChild(kl); keyBox.appendChild(kin); keyBox.appendChild(err);
 						// A category ID: the store's categories are offered as you type or click,
 						// with the picked one's name under the box.
+						var hint = null;
 						if (/^Category/.test(keyLabel)) {
 							kin.placeholder = 'Pick a category, or type its ID';
-							var hint = el('span', 'mt-se-keyhint');
+							hint = el('span', 'mt-se-keyhint');
 							keyBox.appendChild(hint);
 							categoryHint(hint, k);
 							kin.addEventListener('input', function() { categoryHint(hint, kin.value, kin); });
 							kin.addEventListener('blur', function() { categoryHint(hint, kin.value, kin); });
-							categoryCombo(kin, function() { categoryHint(hint, kin.value); kin.dispatchEvent(new Event('change')); });
+							categoryCombo(kin, function() { categoryHint(hint, kin.value); kin.dispatchEvent(new Event('change')); }, {
+								self: k,
+								taken: function() { return Object.keys(E.getAt(st.file, path) || {}); },
+								goTo: function(id) { categoryHint(hint, k); showEntry(box, id); }
+							});
 						}
 						ih.appendChild(keyBox);
 						ih.appendChild(btn('mt-se-btn-ghost mt-se-btn-sm', 'Remove', function() {
@@ -515,7 +554,8 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 						kin.addEventListener('change', function() {
 							var nk = kin.value.trim(), obj = E.getAt(st.file, path);
 							if (!nk || nk === k) { kin.value = k; return; }
-							if (Object.prototype.hasOwnProperty.call(obj, nk)) { err.textContent = nk + ' is already listed.'; kin.value = k; return; }
+							var dup = existingKey(obj, nk, k);
+							if (dup !== undefined) { kin.value = k; if (hint) categoryHint(hint, k); showEntry(box, dup); return; }
 							var rebuilt = {}; Object.keys(obj).forEach(function(o) { rebuilt[o === k ? nk : o] = obj[o]; });
 							E.setAt(st.file, path, rebuilt); changed(); redraw();
 						});
@@ -605,7 +645,8 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 						var nk = kin.value.trim();
 						if (!nk) return;
 						var obj = E.getAt(st.file, path);
-						if (E.isObj(obj) && Object.prototype.hasOwnProperty.call(obj, nk)) { err.textContent = nk + ' is already listed.'; return; }
+						var dup = existingKey(obj, nk);
+						if (dup !== undefined) { repeat(dup); return; }
 						if (!E.isObj(obj)) { obj = {}; E.setAt(st.file, path, obj); }
 						obj[nk] = E.newValue(pat + '{}', spec.map);
 						changed(); redraw();
@@ -614,7 +655,16 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 					}
 					kin.addEventListener('input', function() { err.textContent = ''; categoryHint(hint, kin.value, kin); });
 					// Picked from the list: taken at once. A typed ID: on Enter or leaving the box.
-					categoryCombo(kin, commit);
+					// A category already in the list: drop this box and show that entry instead.
+					function repeat(id) {
+						redraw();
+						var fresh = Array.prototype.filter.call(root.querySelectorAll('[data-se-list]'), function(l) { return l.getAttribute('data-se-list') === path.join('.'); })[0];
+						showEntry(fresh || root, id);
+					}
+					categoryCombo(kin, commit, {
+						taken: function() { return Object.keys(E.getAt(st.file, path) || {}); },
+						goTo: repeat
+					});
 					kin.addEventListener('keydown', function(e) {
 						if (e.key === 'Enter') { e.preventDefault(); commit(); }
 						if (e.key === 'Escape') redraw();
