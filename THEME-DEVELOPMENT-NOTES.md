@@ -1727,7 +1727,10 @@ Off unless `categorySidebar.enabled` is `true`, so existing sites are untouched.
   fill/ring, since the swapped picture carries the open look itself. `fill: true` (on both)
   adds `.mt-catnav-icon--fill`: no border or background, the `<img>` at 100% of the circle - for
   client artwork that is already a finished circle (DataSpring's `datasprings-*0.svg` gray /
-  `*2.svg` purple). Without `fill` such art sat small inside the theme's own bordered circle.
+  `*2.svg` purple). Only on `type: 'img'` (each of icon/active on its own): on an
+  `fa-` or tinted icon it removed the circle while the open state still painted the glyph white,
+  so it vanished; now it's ignored there with a warning, and Site settings greys the switch out
+  until the icon is an https:// link. Without `fill` such art sat small inside the theme's own bordered circle.
 - **Icons per level** (added 2026-12-10): `showParentIcons` (top level) and
   `showSubcategoryIcons` (the level under it) switch each level's icons on their own, both
   default `true`; `showIcons: false` still turns both off. The service leaves `icon` null on a

@@ -319,7 +319,7 @@ four51.app.constant('SiteEditorSchema', (function() {
 			'home.sections[].cardBackgrounds[].corner': 'The color fades in from this corner to white. No fade fills the card flat.',
 			'categorySidebar.icons{}.src': 'A Font Awesome name (fa-star), an images/category-icons/ file or a full https:// image link.',
 			'categorySidebar.icons{}.activeSrc': 'Optional. Shown instead while this category is open, e.g. a colored version of a gray icon. Same kinds as the icon. Blank: the usual brand-color circle.',
-			'categorySidebar.icons{}.fill': 'On for artwork that is already a finished circle: it fills the round space with no frame (the icon when open too).',
+			'categorySidebar.icons{}.fill': 'Only for an image link (https://...) whose artwork is already a finished circle: it fills the round space with no frame (the icon when open too, if that is also an image link). Font Awesome and theme icons always keep the circle.',
 			'categorySidebar.icons{}.tint': 'Paints a one-color SVG in the site\'s colors. Default: on for images/category-icons/ files, off for https:// links - turning it on for a link only works if that server allows it, or the icon shows blank.',
 			'productMessages.messages': 'Leave products and categories empty to show a message on every product.',
 			'productMessages.messages[].message': 'Put {link} where the link goes; without it the link goes at the end.',

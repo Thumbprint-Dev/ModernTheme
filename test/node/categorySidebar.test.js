@@ -130,6 +130,21 @@ test('activeSrc: a second icon kept for the open state; fill marks round picture
 	assert.equal(warnings.length, 2);
 });
 
+test('fill only applies to pictures in their own colours: a fa- or tinted icon keeps its circle', () => {
+	const { config, warnings } = siteConfig({ categorySidebar: { enabled: true, icons: {
+		star: { src: 'fa-star', fill: true },
+		bag: { src: 'images/category-icons/bags.svg', fill: true },
+		mixed: { src: 'https://cdn.example.com/m0.png', activeSrc: 'fa-star', fill: true }
+	} } });
+	assert.deepEqual(config.icons.star, { type: 'fa', value: 'fa-star' });
+	assert.equal(config.icons.bag.type, 'mask');
+	assert.equal(config.icons.bag.fill, undefined);
+	// The picture fills; the fa- icon shown while open keeps its circle (else white on nothing).
+	assert.equal(config.icons.mixed.fill, true);
+	assert.equal(config.icons.mixed.active.fill, undefined);
+	assert.equal(warnings.length, 2);
+});
+
 test('activeSrc: every open category on the path shows its second icon, the rest their first', () => {
 	const icon = (name) => ({ src: `https://cdn.example.com/${name}0.svg`, activeSrc: `https://cdn.example.com/${name}2.svg` });
 	const { config } = siteConfig({ categorySidebar: { enabled: true, icons: { apparel: icon('apparel'), mens: icon('mens'), womens: icon('womens'), print: icon('print') } } });

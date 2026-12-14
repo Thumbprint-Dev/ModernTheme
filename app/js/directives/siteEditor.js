@@ -275,13 +275,36 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 					node.insertBefore(el('p', 'mt-se-offnote', 'Off while "' + esc(E.labelFor(S.dependsOn[at.pat])) + '" is off.'), node.children[1] || null);
 					setOff(node, !!E.offBecause(at.pat, st.file));
 				}
+				// "Picture fills the circle" only means something for an image link: a Font Awesome
+				// or theme icon has no picture to fill it (the theme ignores it there).
+				if (at.pat === 'categorySidebar.icons{}.fill') {
+					node.classList.add('mt-se-dep');
+					node.setAttribute('data-se-fillfor', JSON.stringify(path.slice(0, -1)));
+					node.insertBefore(el('p', 'mt-se-offnote', 'Only for an image link (https://...). This icon is a Font Awesome or theme icon, which always keeps its circle.'), node.children[1] || null);
+					setOff(node, !fillApplies(path.slice(0, -1)));
+				}
 				return node;
 			}
+			function fillApplies(iconPath) {
+				var v = E.getAt(st.file, iconPath);
+				var src = String((E.isObj(v) ? v.src : v) || '').trim();
+				return /^(https?:)?\/\//i.test(src) && !(E.isObj(v) && v.tint === true);
+			}
+			// Typing or picking an icon updates its "Picture fills the circle" in place.
+			root.addEventListener('input', function(e) {
+				var item = e.target.closest && e.target.closest('.mt-se-item');
+				if (!item) return;
+				Array.prototype.forEach.call(item.querySelectorAll('[data-se-fillfor]'), function(node) {
+					setOff(node, !fillApplies(JSON.parse(node.getAttribute('data-se-fillfor'))));
+				});
+			});
 			// Grey a dependent setting out, or bring it back, in place, so CSS can fade it.
 			function setOff(node, off) {
 				node.classList.toggle('mt-se-is-off', off);
 				node.querySelector('.mt-se-offnote').setAttribute('aria-hidden', String(!off));
-				Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea, button'), function(x) { x.disabled = off; });
+				// A control stays disabled while any setting around it is still off (e.g. an icon's
+				// "Picture fills the circle" when its parent "Show icons" comes back on).
+				Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea, button'), function(x) { x.disabled = !!x.closest('.mt-se-is-off'); });
 			}
 			// After a switch others depend on changes: update those settings on its card.
 			function refreshDependents(from) {
@@ -289,6 +312,9 @@ four51.app.directive('mtSiteEditor', ['SiteEditor', 'SiteEditorSchema', 'SiteEdi
 				if (!card) return;
 				Array.prototype.forEach.call(card.querySelectorAll('[data-se-dep]'), function(node) {
 					setOff(node, !!E.offBecause(node.getAttribute('data-se-dep'), st.file));
+				});
+				Array.prototype.forEach.call(card.querySelectorAll('[data-se-fillfor]'), function(node) {
+					setOff(node, !fillApplies(JSON.parse(node.getAttribute('data-se-fillfor'))));
 				});
 			}
 			function drawField(path, at, top) {

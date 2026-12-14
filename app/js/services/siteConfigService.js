@@ -1013,7 +1013,10 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', '$window', funct
 	//                                       while its category is open; kept as .active, with
 	//                                       swapped: true so the template drops the active ring
 	//   { "src": "...", "fill": true }   -> an image that is itself a finished round icon: it fills
-	//                                       the circle with no frame of its own (activeSrc too)
+	//                                       the circle with no frame of its own (activeSrc too).
+	//                                       Pictures in their own colours only (type 'img'): a fa-
+	//                                       or tinted icon has no picture of its own, and without
+	//                                       the circle the open state's white glyph would vanish.
 	// The address lands inside a CSS url(), so quotes, brackets, backslashes and spaces are refused.
 	var ICON_URL = /^[^\s'"()\\<>]+$/;
 	var FA_ICON = /^fa-[a-z0-9-]+$/;
@@ -1027,12 +1030,13 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', '$window', funct
 		}
 		var icon = sidebarIconFrom(src, tint, where);
 		if (!icon) return null;
-		if (fill) icon.fill = true;
+		if (fill && icon.type !== 'img') $log.warn('SiteConfig: ' + where + '.fill is for image links shown in their own colours, not ' + (icon.type === 'fa' ? 'Font Awesome' : 'tinted') + ' icons, ignoring it');
+		if (fill && icon.type === 'img') icon.fill = true;
 		if (activeSrc === undefined || activeSrc === '') return icon;
 		var active = sidebarIconFrom(activeSrc, tint, where + '.activeSrc');
 		if (active) {
 			active.swapped = true;
-			if (fill) active.fill = true;
+			if (fill && active.type === 'img') active.fill = true;
 			icon.active = active;
 		}
 		return icon;

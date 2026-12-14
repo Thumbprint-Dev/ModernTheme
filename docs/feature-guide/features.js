@@ -1143,7 +1143,7 @@ window.GUIDE = {
 		'categorySidebar.icons{}': 'The category\'s InteropID, then its icon: images/category-icons/<name>.svg, a fa- name or a full https:// image. Plain text is the same as just src.',
 		'categorySidebar.icons{}.src': 'The icon: images/category-icons/<name>.svg, a fa- name or a full https:// image.',
 		'categorySidebar.icons{}.activeSrc': 'Optional. Shown instead while the category is open, e.g. a colored version of a gray icon. Blank: the usual brand-color circle.',
-		'categorySidebar.icons{}.fill': 'true for artwork that is already a finished circle: it fills the round space with no frame.',
+		'categorySidebar.icons{}.fill': 'true for an image link whose artwork is already a finished circle: it fills the round space with no frame. Ignored for fa- and tinted icons, which keep the circle.',
 		'categorySidebar.icons{}.tint': 'Paints a one-color SVG in the site\'s colors. Default: on for theme files, off for https:// links (which need the server to allow it).',
 		'categorySidebar.defaultIcon': 'Optional. The icon for categories not listed. Blank: their Four51 image, else their first letter.',
 		'categorySidebar.hideSubcategoryTiles': 'Hide the subcategory tiles above the products, which repeat the menu.',
