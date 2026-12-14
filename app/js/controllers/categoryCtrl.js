@@ -20,6 +20,15 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 		return CategoryPath.get($scope.tree, $routeParams.categoryInteropID);
 	};
 
+	// The page title: the category's name as soon as the nav tree knows it (the same cached tree
+	// the breadcrumb uses), so moving between categories never shows "Categories" while
+	// Category.get loads. Blank until then for a category the nav doesn't list.
+	$scope.categoryTitle = function() {
+		if ($scope.currentCategory && $scope.currentCategory.Name) return $scope.currentCategory.Name;
+		var path = $scope.categoryPath();
+		return path.length ? path[path.length - 1].Name : '';
+	};
+
 	// site.json categorySidebar: the category menu beside the products (categorySidebarService.js).
 	// Worked out again when the tree or site.json lands, not on every digest; null leaves the page
 	// laid out without it. sidebarUi.open is the phone/tablet disclosure (on desktop it's always open).

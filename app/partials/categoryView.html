@@ -183,7 +183,9 @@
             <span ng-repeat="cat in categoryPath()"> / <a ng-if="!$last" ng-href="catalog/{{cat.InteropID}}" ng-bind-html="cat.Name"></a><span ng-if="$last" aria-current="page" ng-bind-html="cat.Name"></span></span>
             <span ng-if="!categoryPath().length && currentCategory.Name"> / <span aria-current="page" ng-bind-html="currentCategory.Name"></span></span>
         </nav>
-        <h1 id="451_lbl_curcat" ng-bind-html="currentCategory.Name || ('Categories' | r | xlat)"></h1>
+        <!-- "Categories" only on the all-categories page (no category in the address); a category's
+             page shows its name from the nav tree at once, or nothing while it loads. -->
+        <h1 id="451_lbl_curcat" ng-bind-html="categoryTitle() || (isHome ? ('Categories' | r | xlat) : '')"></h1>
         <!-- site.json categoryBanners (or the user's groupHomes categoryBanners) for this exact
              category: a finished-artwork image, or wording over a tint or a shaded photo. -->
         <div class="mt-cat-banner" ng-if="categoryBanner" ng-class="{'mt-cat-banner--artwork': isArtwork(categoryBanner)}">
