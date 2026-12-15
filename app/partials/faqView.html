@@ -1,4 +1,8 @@
-<!-- Static FAQ page (/faq, linked from the footer). Each question is a native <details>/<summary>
+<!-- FAQ page (/faq, linked from the footer). A site's own questions come from site.json
+     faq.groups (siteConfigService.js faq()) and replace the ones written here, which every site
+     without them shows. If you change these, change the "theme's own questions" snippet in
+     docs/feature-guide/features.js too (test/node/faq.test.js compares them).
+     Each question is a native <details>/<summary>
      pair: keyboard- and screen-reader-accessible out of the box, no controller or JS needed.
      Links use app-relative paths (order, message, contactus) so the page works on every site
      that shares this theme. -->
@@ -6,9 +10,21 @@
     <div class="mt-container mt-faq-inner">
         <div class="mt-faq-body">
             <p class="mt-eyebrow">{{'Help' | r | xlat}}</p>
-            <h1 class="mt-pdp-title">{{'Frequently Asked Questions' | r | xlat}}</h1>
-            <p class="mt-faq-intro">Can't find what you're looking for? Email <a href="mailto:support@thumbprint.com">support@thumbprint.com</a> and we'll get back to you.</p>
+            <h1 class="mt-pdp-title">{{site.faq.heading || ('Frequently Asked Questions' | r | xlat)}}</h1>
+            <p class="mt-faq-intro" ng-repeat="paragraph in site.faq.intro"><span ng-repeat="piece in paragraph"><a ng-if="piece.href && !piece.external" ng-href="{{piece.href}}">{{piece.text}}</a><a ng-if="piece.external" ng-href="{{piece.href}}" target="_blank" rel="noopener">{{piece.text}}</a><span ng-if="!piece.href">{{piece.text}}</span></span></p>
+            <p class="mt-faq-intro" ng-if="!site.faq.intro.length">Can't find what you're looking for? Email <a href="mailto:support@thumbprint.com">support@thumbprint.com</a> and we'll get back to you.</p>
 
+            <div class="mt-faq-group" ng-repeat="group in site.faq.groups" ng-if="PunchoutUser ? group.punchout : group.standard">
+                <h2 class="mt-faq-group-title" ng-if="group.heading">{{group.heading}}</h2>
+                <details class="mt-faq-item" ng-repeat="item in group.items" ng-if="item.showTo == 'everyone' || item.showTo == (PunchoutUser ? 'punchout' : 'standard')">
+                    <summary>{{item.question}}</summary>
+                    <div class="mt-faq-answer">
+                        <p ng-repeat="paragraph in item.answer"><span ng-repeat="piece in paragraph"><a ng-if="piece.href && !piece.external" ng-href="{{piece.href}}">{{piece.text}}</a><a ng-if="piece.external" ng-href="{{piece.href}}" target="_blank" rel="noopener">{{piece.text}}</a><span ng-if="!piece.href">{{piece.text}}</span></span></p>
+                    </div>
+                </details>
+            </div>
+
+            <div ng-if="!site.faq.groups.length">
             <div class="mt-faq-group">
                 <h2 class="mt-faq-group-title">Finding what you need</h2>
                 <details class="mt-faq-item">
@@ -165,6 +181,7 @@
                         <p>We strive to answer support questions within 4 business hours of receiving a request.</p>
                     </div>
                 </details>
+            </div>
             </div>
         </div>
     </div>

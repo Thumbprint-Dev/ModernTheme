@@ -196,6 +196,9 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// top-level categories in one dropdown under this label, instead of one item each) and
 		// links ([{ label, href }] after the categories). Built by nav() below.
 		nav: { homeLink: '', categoriesMenu: '', links: [] },
+		// The FAQ page (/faq): { heading, intro, groups: [{ heading, items: [{ question, answer }] }] }.
+		// Built by faq() below. No groups: the questions written into faqView.html.
+		faq: { heading: '', intro: [], groups: [] },
 		// A bar above the header on every page (BSWH's "Limited product launch", 2026-12-04):
 		// { heading (bold, first), text, linkText, linkUrl, background, color }. Built by
 		// announcement() below. No heading or text: no bar.
@@ -215,7 +218,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages', 'announcement', 'categorySidebar'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'productMessages', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav', 'pages', 'announcement', 'categorySidebar', 'faq'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -802,6 +805,70 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		return output;
 	}
 
+	// Text with links, as paragraphs of pieces ({ text } or { text, href, external }) for the
+	// template to print - never HTML. [label](address) makes a link, an email address on its own
+	// becomes a mailto: link, and a line break starts a new paragraph. An unsafe address leaves
+	// its label as plain text.
+	function richText(value, where) {
+		var paragraphs = [];
+		angular.forEach(text(value, where).split(/\s*\n\s*/), function(line) {
+			if (!line) return;
+			var pieces = [], at = 0, match;
+			var find = /\[([^\]]+)\]\(([^()\s]+)\)|[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+			while ((match = find.exec(line))) {
+				if (match.index > at) pieces.push({ text: line.slice(at, match.index) });
+				var href = match[2] ? link(match[2], where) : 'mailto:' + match[0];
+				pieces.push(href ? { text: match[1] || match[0], href: href, external: /^https?:\/\//i.test(href) } : { text: match[1] });
+				at = match.index + match[0].length;
+			}
+			if (at < line.length) pieces.push({ text: line.slice(at) });
+			paragraphs.push(pieces);
+		});
+		return paragraphs;
+	}
+
+	var FAQ_AUDIENCES = ['everyone', 'punchout', 'standard'];
+
+	// faq.groups replaces the built-in questions as a whole. A question needs an answer too, and
+	// a group needs a question. showTo limits one to punchout shoppers or to everyone else;
+	// group.punchout / group.standard say whether each has anything to see in it.
+	function faq(value) {
+		var out = { heading: '', intro: [], groups: [] };
+		if (!angular.isObject(value)) return out;
+		out.heading = text(value.heading, 'faq.heading');
+		out.intro = richText(value.intro, 'faq.intro');
+		if (value.groups === undefined) return out;
+		if (!angular.isArray(value.groups)) {
+			$log.warn('SiteConfig: faq.groups must be a list, ignoring');
+			return out;
+		}
+		angular.forEach(value.groups, function(entry, g) {
+			var where = 'faq.groups[' + g + ']';
+			if (!angular.isObject(entry)) return;
+			if (!angular.isArray(entry.items)) {
+				$log.warn('SiteConfig: ' + where + '.items must be a list, skipping this group');
+				return;
+			}
+			var group = { heading: text(entry.heading, where + '.heading'), items: [], punchout: false, standard: false };
+			angular.forEach(entry.items, function(item, i) {
+				var w = where + '.items[' + i + ']';
+				if (!angular.isObject(item)) return;
+				var question = text(item.question, w + '.question');
+				var answer = richText(item.answer, w + '.answer');
+				if (!question || !answer.length) {
+					if (question || answer.length) $log.warn('SiteConfig: ' + w + ' needs both a question and an answer, skipping it');
+					return;
+				}
+				var showTo = oneOf(item.showTo, FAQ_AUDIENCES, 'everyone', w + '.showTo');
+				group.items.push({ question: question, answer: answer, showTo: showTo });
+				if (showTo !== 'standard') group.punchout = true;
+				if (showTo !== 'punchout') group.standard = true;
+			});
+			if (group.items.length) out.groups.push(group);
+		});
+		return out;
+	}
+
 	var SECTION_TYPES = ['hero', 'featuredCarousel', 'promoBanner', 'categoryMosaic', 'signup', 'categoryRow'];
 	var TILE_SIZES = ['normal', 'wide', 'tall'];
 	var WASH_CORNERS = { 'top-left': 'to bottom right', 'top-right': 'to bottom left', 'bottom-left': 'to top right', 'bottom-right': 'to top left' };
@@ -1297,6 +1364,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.nav = nav(data && data.nav);
 		settings.announcement = announcement(data && data.announcement);
 		settings.categorySidebar = categorySidebar(data && data.categorySidebar);
+		settings.faq = faq(data && data.faq);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }

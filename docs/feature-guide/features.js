@@ -684,6 +684,80 @@ window.GUIDE = {
 },` }]
 		},
 		{
+			id: 'faq',
+			area: 'extras',
+			title: 'FAQ page',
+			keys: ['faq'],
+			form: ['faq'],
+			status: function(f) { var g = f.faq && Array.isArray(f.faq.groups) ? f.faq.groups : []; var n = g.reduce(function(t, x) { return t + (x && Array.isArray(x.items) ? x.items.length : 0); }, 0); return n ? n + (n === 1 ? ' question' : ' questions') : ''; },
+			added: '2026-12-15',
+			summary: 'The questions and answers on a site\'s FAQ page (`/faq`). A site that sets nothing shows the theme\'s own questions; a site with `groups` shows only its own.',
+			settings: [
+				{ key: 'groups', does: 'The sections of the page, in order, each with a `heading` and its `items`', def: 'the theme\'s questions' },
+				{ key: 'groups[].items', does: 'The questions in a section. Each needs a `question` and an `answer`; one without both is skipped', def: 'none' },
+				{ key: 'showTo', does: 'On a question: `"punchout"` shows it to punchout shoppers only, `"standard"` to everyone else', def: 'everyone' },
+				{ key: 'heading', does: 'The page title', def: 'Frequently Asked Questions' },
+				{ key: 'intro', does: 'The line under the title, written like an answer', def: 'the theme\'s, with support@thumbprint.com' }
+			],
+			listTitle: 'Writing an answer',
+			list: [
+				'Plain text. A link is `[Contact Us](contactus)`: a site page (`order`, `contactus`, `page/custom-requests`) or a full https:// address, which opens in a new tab.',
+				'An email address becomes a link by itself.',
+				'`\\n` starts a new paragraph.'
+			],
+			tips: [
+				'`groups` replaces **all** of the theme\'s questions, so start from the full set below and edit it.',
+				'`punchout.faq` only affects the theme\'s own questions. In your own, use `showTo`.'
+			],
+			shots: [],
+			snippets: [{ label: 'The theme\'s own questions, ready to edit', code: `"faq": {
+	"heading": "",
+	"intro": "",
+	"groups": [
+		{"heading": "Finding what you need", "items": [
+			{"question": "How do I search for a product?", "answer": "You can use the “Shop by Category” icons located on the home page to navigate to a product, or use the search box located on the navigation bar."},
+			{"question": "How do I know if something is in stock?", "answer": "Inventory levels are located on the detail page of a product. Items that are out of stock cannot be purchased."},
+			{"question": "Can I favorite a product?", "answer": "To favorite a product, click the Heart icon located in the upper right hand corner of the product thumbnail. To unfavorite a product, click the Heart icon again."},
+			{"question": "Can I request a product that isn't listed?", "answer": "To request a product not listed on our site, please contact your sales rep or contact support@thumbprint.com."}
+		]},
+		{"heading": "After the order", "items": [
+			{"question": "How do I place my order?", "answer": "Add what you need to your cart, then select Submit cart. Your cart goes back to your purchasing system, where you finish and submit the order.", "showTo": "punchout"},
+			{"question": "How do I pay for my order?", "answer": "Payment and approval happen in your purchasing system after you submit your cart. You won't enter payment details on this site.", "showTo": "punchout"},
+			{"question": "How do I know if my order was submitted?", "answer": "After each order is placed, an acknowledgement email is sent to the email address associated with your account.", "showTo": "standard"},
+			{"question": "How do I check my order status?", "answer": "Click your name in the upper right hand corner of the navigation bar, and select [Order History](order) from the dropdown. If you cannot find the information, reach out to support@thumbprint.com."},
+			{"question": "Can I change or cancel my order?", "answer": "In most circumstances, once an order is placed it cannot be cancelled or changed. To verify what the options are, reach out to support@thumbprint.com and they will do all they can for you."},
+			{"question": "What if something is missing, damaged, or wrong?", "answer": "Contact support@thumbprint.com."},
+			{"question": "What's your return and refund policy?", "answer": "Our return policy is located at [Return Policy](https://thumbprint.com/return-policy-and-limited-warranty/)."},
+			{"question": "What payment methods do you accept?", "answer": "Our payment terms are Credit Card only (Visa, Mastercard, American Express, or Discover).", "showTo": "standard"},
+			{"question": "Is my payment information secure?", "answer": "Yes, your payment information is completely safe. Credit card payments are processed in strict compliance with PCI-DSS standards, which is the universal security benchmark for transmitting and protecting sensitive financial data during online transactions.", "showTo": "standard"},
+			{"question": "How is sales tax calculated?", "answer": "Sales tax rates vary significantly by state, county, and city. We use a specialized, certified third-party tax integration to ensure accuracy.", "showTo": "standard"},
+			{"question": "Will I get a receipt or invoice for my order?", "answer": "Receipts for orders can be found using the [Order History](order) button located in the navigation bar. Acknowledgement emails are sent to your email and also within your account information by selecting [Messages](message) from the account dropdown in the navigation bar."}
+		]},
+		{"heading": "Shipping and delivery", "items": [
+			{"question": "How will I know that my order has shipped?", "answer": "Shipment notifications are sent within 24 hours or sooner of your product shipping."},
+			{"question": "What are lead times for stocked vs. on-demand items?", "answer": "All items that are stocked in any of our warehouses will ship no later than the next business day – we strive for same-day shipments. Items that are on-demand, will ship in 7-10 days."},
+			{"question": "How much does shipping cost?", "answer": "All packages are sent via UPS Ground and calculations for cost come directly from the carrier."},
+			{"question": "Can I track my order?", "answer": "Once your package is shipped, the tracking number(s) will be sent to your email for your convenience."}
+		]},
+		{"heading": "Help & support", "items": [
+			{"question": "How do I contact support?", "answer": "Visit our [Contact Us](contactus) page."},
+			{"question": "Who is my account rep?", "answer": "Email support@thumbprint.com to learn who your account rep is."},
+			{"question": "What are your support hours?", "answer": "Monday – Friday, 8am to 5pm ET. (Feel free to contact us outside of these hours and one of our team members will respond as soon as possible!)"},
+			{"question": "How quickly will I get a response?", "answer": "We strive to answer support questions within 4 business hours of receiving a request."}
+		]}
+	]
+},` }, { label: 'A short page of your own', code: `"faq": {
+	"heading": "",
+	"intro": "",
+	"groups": [
+		{"heading": "Ordering", "items": [
+			{"question": "Can I request a product that isn't listed?", "answer": "Yes. Fill in the [custom requests](page/custom-requests) form, or email support@thumbprint.com."},
+			{"question": "How do I pay for my order?", "answer": "Payment happens in your purchasing system after you submit your cart.", "showTo": "punchout"}
+		]}
+	]
+},` }]
+		},
+		{
 			id: 'insights',
 			area: 'extras',
 			title: 'Insights dashboard tabs',
@@ -928,6 +1002,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-15', kind: 'new', headline: 'FAQ page: each site can have its own questions', feature: 'faq', commit: '', text: 'A site can now write its own FAQ page in site.json (`faq`): sections, questions and answers with links, and which ones punchout shoppers see. Sites that set nothing keep the theme\'s questions.' },
 		{ date: '2026-12-15', kind: 'improved', headline: 'Size charts open in a popup', feature: '', commit: '82640964', text: 'A link in a product description to a picture (.png, .jpg, .gif, .webp or .svg), such as BSWH\'s Size Chart buttons, opens it in a popup over the product page instead of a new tab. On phones the chart keeps its full size and scrolls sideways, so the numbers stay readable. PDFs and other links open as before, and Cmd/Ctrl-click still opens a new tab. Built in, nothing to set.' },
 		{ date: '2026-12-15', kind: 'new', headline: 'Category sidebar: a second icon for the open category', feature: 'category-sidebar', commit: 'a79e0d97', text: 'A sidebar icon can name an `activeSrc`: a second picture shown instead while its category is open, e.g. a gray icon that turns purple. `"fill": true` lets artwork that is already a finished circle fill the round space with no frame. Made for DataSpring\'s gray and purple category icons.' },
 		{ date: '2026-12-11', kind: 'new', headline: 'Product rows: colored backdrops behind the photos', feature: 'home-sections', commit: '4a6f7f26', text: 'Product rows (featuredCarousel, categoryRow) take `cardBackgrounds`: a list of `{color, corner}` the cards use in turn. With a `corner` the color fades in from that corner to white, as in the BSWH mockup\'s featured row; without one it\'s a flat fill. Made for transparent PNG product photos. BSWH\'s featured row now has the mockup\'s orange, yellow and green corners.' },
@@ -1031,6 +1106,7 @@ window.GUIDE = {
 			login: { obj: { createAccountUrl: 'url' } },
 			theme: { obj: { accent: 'color', accentDark: 'color', fontFamily: 'string', fontUrl: 'url', stylesheet: 'url' } },
 			punchout: { obj: { submitLabel: 'string', helpText: 'string', faq: 'bool' } },
+			faq: { obj: { heading: 'string', intro: 'string', groups: { array: { obj: { heading: 'string', items: { array: { obj: { question: 'string', answer: 'string', showTo: { oneOf: ['everyone', 'punchout', 'standard', ''] } }, need: ['question', 'answer'] } } }, need: ['items'] } } } },
 			sizeGrid: { obj: { enabled: 'bool', specName: 'string', minimumSpec: 'string' } },
 			hero: hero,
 			home: { obj: {
@@ -1099,6 +1175,9 @@ window.GUIDE = {
 		'punchout.submitLabel': 'The cart button punchout users press to send the cart back. Blank: Submit cart.',
 		'punchout.helpText': 'The line under that button. Blank uses the theme\'s wording.',
 		'punchout.faq': 'Off hides the FAQ page\'s two punchout answers.',
+		'faq.groups': 'Sections of the page. Adding any replaces all of the theme\'s own questions.',
+		'faq.groups[].items[].answer': 'Write a link as [Contact Us](contactus). An email address becomes a link by itself.',
+		'faq.groups[].items[].showTo': 'Blank: everyone. punchout: punchout shoppers only. standard: everyone else.',
 		'sizeGrid.enabled': 'A quantity box per size instead of the Size dropdown, on products sold by size.',
 		'sizeGrid.specName': 'The size spec\'s name in Four51. Blank: Size.',
 		'sizeGrid.minimumSpec': 'The product static spec holding the minimum across sizes. Blank: Minimum Order.',
@@ -1185,6 +1264,8 @@ window.GUIDE = {
 		'groupHomes[].categoryBanners{}': { image: '', showText: false },
 		'priceNotes.notes[]': { message: '', placement: 'price' },
 		'productMessages.messages[]': { message: '', linkText: '', linkUrl: '', style: 'tint', categories: [] },
+		'faq.groups[]': { heading: '', items: [] },
+		'faq.groups[].items[]': { question: '', answer: '', showTo: '' },
 		'insights[]': { id: '', label: '', url: '', groups: [], height: 800 },
 		'pages[]': { id: '', title: '', intro: '', url: '', height: 800, allow: '', resizeScript: '' },
 		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },

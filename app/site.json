@@ -178,6 +178,18 @@
 		"specName": "Size",
 		"minimumSpec": "Minimum Order"
 	},
+	"faq": {
+		"_help": "The FAQ page (/faq). Nothing in groups: the theme's own questions. Add groups and they replace ALL of the theme's questions, so start from the full set in the feature guide (FAQ page) and edit that. groups: sections, each { \"heading\": \"Shipping\", \"items\": [ ... ] }, shown in this order. items: each needs a question and an answer. answer is plain text: write a link as [Contact Us](contactus) with a site page or a full https:// address (opens in a new tab); an email address becomes a link by itself; \\n starts a new paragraph. showTo (optional): \"punchout\" for punchout shoppers only, \"standard\" for everyone else, blank for both. heading: the page title (blank: Frequently Asked Questions). intro: the line under it (blank: the theme's, with support@thumbprint.com), written like an answer. punchout.faq only affects the theme's own questions.",
+		"_example_groups": [
+			{ "heading": "Ordering", "items": [
+				{ "question": "Can I request a product that isn't listed?", "answer": "Yes. Visit [Contact Us](contactus) or email support@thumbprint.com." },
+				{ "question": "How do I pay for my order?", "answer": "Payment happens in your purchasing system after you submit your cart.", "showTo": "punchout" }
+			] }
+		],
+		"heading": "",
+		"intro": "",
+		"groups": []
+	},
 	"punchout": {
 		"_help": "Wording for punchout users only (users in a group with the PunchoutUser permission, who come from their company's purchasing system). This doesn't switch punchout on or off - that's set up in Four51 (a punchout template on the buyer company and the PunchoutUser permission) - and the post-back address comes from the punchout session, not from here. submitLabel: the cart's button that sends the cart back (blank: \"Submit cart\"). helpText: the line under it (blank: \"This sends your cart back to your purchasing system, where you finish the order.\"). faq: true or false, without quotes - false hides the FAQ page's two punchout answers (\"How do I place my order?\" and \"How do I pay for my order?\").",
 		"submitLabel": "",

@@ -90,7 +90,7 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         when('/reports', { templateUrl: 'partials/reportsView.html', controller: 'ReportsCtrl' }).
         when('/report/:id', { templateUrl: 'partials/Reporting/reportView.html', controller: 'ReportCtrl' }).
         when('/contactus', { templateUrl: 'partials/Messages/contactus.html' }).
-        when('/faq', { templateUrl: 'partials/faqView.html' }).
+        when('/faq', { templateUrl: 'partials/faqView.html', resolve: { site: ['SiteConfig', function(SiteConfig) { return SiteConfig.loaded; }] } }).
         when('/page/:pageID', { templateUrl: 'partials/embedPageView.html', controller: 'EmbedPageCtrl', resolve: { page: embedPage } }).
         when('/insights/:dashboardID?', { templateUrl: 'partials/insightsView.html', controller: 'InsightsCtrl', resolve: { dashboard: insightsAccess } }).
         otherwise({redirectTo: '/catalog'});

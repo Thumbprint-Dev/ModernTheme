@@ -6195,6 +6195,13 @@ addressinput .mt-checkout-shipto-toggle {
     color: var(--mt-color-text);
     margin: 0;
 }
+/* Further paragraphs, from line breaks in a site's own answers or intro (site.json faq). */
+.mt-faq-answer p + p {
+    margin-top: 12px;
+}
+.mt-faq-intro + .mt-faq-intro {
+    margin-top: -24px;
+}
 
 .mt-faq-body a {
     color: var(--mt-color-accent);

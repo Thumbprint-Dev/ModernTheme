@@ -2089,6 +2089,24 @@ Built in, nothing to set, and no description edits.
   scrolling; with one picture there is nothing to swipe to.
 - Tests: test/node/descriptionImagePopup.test.js.
 
+### FAQ page per site (site.json `faq`)
+
+Asked for BSWH (2026-12-15), whose FAQs need their own wording. `/faq` was one static page shared
+by every site. `faq.groups` now replaces its questions; with no groups the page is as before.
+
+- `siteConfigService.js` `faq()`: `{ heading, intro, groups: [{ heading, items: [{ question,
+  answer, showTo }] }] }`. An item without both a question and an answer is dropped, then an
+  empty group; if nothing is left, the built-in questions show.
+- `richText()` turns an answer or the intro into paragraphs of text and link pieces, which
+  `faqView.html` prints as text (no HTML from site.json). `[label](address)` is a link, a bare
+  email becomes `mailto:`, `\n` starts a paragraph. An unsafe address leaves the label as text.
+- `showTo`: `punchout`, `standard` (everyone else) or blank. A section with nothing for this
+  shopper hides its heading too. `punchout.faq` only affects the built-in questions.
+- The `/faq` route waits for `SiteConfig.loaded`, so a direct visit doesn't flash the built-in
+  questions first.
+- The built-in questions stay in `faqView.html`. The guide's "theme's own questions" snippet is
+  the same set as JSON; change both together (test/node/faq.test.js compares them).
+
 ### The sign-up's answer: on the band, and it fades
 
 Baylor's feedback (2026-12-02): the "Thanks! You're signed up." message sat in a white box on the
