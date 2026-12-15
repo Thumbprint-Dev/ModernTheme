@@ -2065,6 +2065,30 @@ and the add button full width (order 3). The add button widens to 496px to span 
   panel's (`.mt-pdt .mtv .view-form-icon`), so both labels and boxes line up.
 - `align-items: flex-end`: with several options the quantity sits beside the last one.
 
+### Product page: description pictures open in a popup
+
+Asked on BSWH (2026-12-15): each apparel description's Size Chart button opened the chart (a PNG
+on thumbprint.com, `target="_blank"`) in a new tab, taking the shopper off the product page. Now
+any link in a product description whose address ends in a picture type (.png .jpg .jpeg .gif
+.webp .svg, ignoring `?query` and `#hash`) opens in the product photo lightbox over the page.
+Built in, nothing to set, and no description edits.
+
+- `directives/descriptionImagePopup.js`: a class directive on `.mt-pdt-description`, like
+  `mtErrorModalList`, because the description lives in the product template in the Four51 admin
+  (pdt-templates/ModernTheme-PDP.html); kit pages share the class. One click handler on the box,
+  as the links arrive later through `ng-bind-html`.
+- PDFs and web pages open as before. Cmd/Ctrl/Shift/Alt and middle clicks are left alone, so
+  "open in new tab" still works.
+- `Lightbox.openModal(images, index, options)` takes `windowClass` and `hint`. No caption: the
+  lightbox draws captions over the picture's top-left corner, where a chart has its own heading.
+- Phones (under 768px): shrunk to the screen, a 1332px chart was 337px wide and unreadable. In
+  `.mt-description-image-modal` the picture keeps its own size and scrolls sideways inside the
+  popup, with "Scroll sideways to see the whole chart." under it (`.mt-lightbox-hint`).
+- The lightbox's `ng-swipe-left/right` (previous/next) is now only added with several pictures.
+  ngTouch's swipe on Angular 1.2 cancels every sideways touch move, which stopped the chart
+  scrolling; with one picture there is nothing to swipe to.
+- Tests: test/node/descriptionImagePopup.test.js.
+
 ### The sign-up's answer: on the band, and it fades
 
 Baylor's feedback (2026-12-02): the "Thanks! You're signed up." message sat in a white box on the
@@ -2193,7 +2217,9 @@ Each apparel description links its size chart through a picture of a navy button
 hides the picture and styles the link itself as a Dark Purple button with "Size chart" as
 `::after` text (`a:has(> img[alt="Size Chart" i])`, or the file name). Hover goes lighter (white
 with Dark Purple text and border); darker purple was hard to read. Every
-product matches with no description edits, and each link still opens its own chart. Browsers
+product matches with no description edits, and each link still opens its own chart - since
+2026-12-15 in a popup over the page rather than a new tab (see "Product page: description
+pictures open in a popup"). Browsers
 without `:has()` keep the picture. A new product only needs the same picture link in its
 description.
 

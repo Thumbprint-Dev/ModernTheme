@@ -2454,6 +2454,38 @@ body {
     border-radius: 10px;
 }
 
+/* A picture linked from a product description (a size chart) opens here too
+   (descriptionImagePopup.js). It is a chart, not a photo: square corners. The hint line only
+   shows on phones, where the chart scrolls sideways. */
+.mt-description-image-modal .mt-lightbox-modal-image {
+    border-radius: 0;
+}
+.mt-lightbox-hint {
+    display: none;
+    margin: 12px 0 0;
+    color: var(--mt-color-muted);
+    font-size: 13px;
+    text-align: center;
+}
+/* Phones: the chart keeps its own size and scrolls sideways inside the popup, instead of
+   shrinking to the screen until its numbers can't be read. The lightbox sets the picture's
+   width and height inline, so these need !important. */
+@media (max-width: 767px) {
+    .mt-description-image-modal .mt-lightbox-image-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        text-align: left;
+    }
+    .mt-description-image-modal .mt-lightbox-modal-image {
+        width: auto !important;
+        height: auto !important;
+        max-width: none;
+    }
+    .mt-description-image-modal .mt-lightbox-hint {
+        display: block;
+    }
+}
+
 /* Restyle the spec-form fields (Location/Size dropdowns from customSelectionField.html,
    quantity input from quantityfield.js) to match ModernTheme. Scoped to .mt-pdt since these
    directives are reused elsewhere in the app (checkout, kits) that we have not redesigned yet. */

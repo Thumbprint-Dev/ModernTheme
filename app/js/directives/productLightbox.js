@@ -227,16 +227,20 @@ function Lightbox() {
         Lightbox.keyboardNavEnabled = false;
         Lightbox.image = {};
         Lightbox.modalInstance = null;
-        Lightbox.openModal = function (newImages, newIndex) {
+        // options (optional): windowClass adds classes to the modal; hint is a line shown under
+        // the picture on phones (descriptionImagePopup.js uses both for size charts).
+        Lightbox.openModal = function (newImages, newIndex, options) {
+            options = options || {};
             Lightbox.images = newImages;
+            Lightbox.hint = options.hint || '';
             Lightbox.setImage(newIndex);
             Lightbox.modalInstance = $modal.open({
-                'template': imagelightboxtemplate,
+                'template': imagelightboxtemplate(newImages.length > 1),
                 'controller': ['$scope', function ($scope) {
                     $scope.Lightbox = Lightbox;
                     Lightbox.keyboardNavEnabled = true;
                 }],
-                'windowClass': 'mt-lightbox-modal'
+                'windowClass': 'mt-lightbox-modal' + (options.windowClass ? ' ' + options.windowClass : '')
             });
             Lightbox.modalInstance.result['finally'](function () {
                 Lightbox.images = [];
@@ -244,6 +248,7 @@ function Lightbox() {
                 Lightbox.image = {};
                 Lightbox.imageUrl = null;
                 Lightbox.imageCaption = null;
+                Lightbox.hint = '';
 
                 Lightbox.keyboardNavEnabled = false;
             });
@@ -340,9 +345,13 @@ function mtimgstatus() {
     };
 }
 
-function imagelightboxtemplate () {
+// swipe: only for several images. ngTouch's swipe handler (Angular 1.2) cancels every sideways
+// touch move, which stopped a wide size chart scrolling sideways on a phone - and with one
+// picture there is nothing to swipe to.
+function imagelightboxtemplate (swipe) {
     return [
-        '<div class="modal-body mt-lightbox-modal-body" ng-swipe-left="Lightbox.nextImage()" ng-swipe-right="Lightbox.prevImage()">',
+        '<div class="modal-body mt-lightbox-modal-body"' +
+            (swipe ? ' ng-swipe-left="Lightbox.nextImage()" ng-swipe-right="Lightbox.prevImage()"' : '') + '>',
         '<div class="mt-lightbox-nav" ng-if="Lightbox.images.length > 1">',
         '<div class="btn-group">',
         '<a class="btn btn-xs btn-default" ng-click="Lightbox.prevImage()"><i class="fa fa-chevron-left"></i> Previous</a>',
@@ -355,6 +364,7 @@ function imagelightboxtemplate () {
         '<div class="mt-lightbox-image-caption" ng-if="Lightbox.imageCaption"><span>{{Lightbox.imageCaption}}</span></div>',
         '<img lightbox-src="{{Lightbox.imageUrl}}" alt="" class="mt-lightbox-modal-image">',
         '</div>',
+        '<p class="mt-lightbox-hint" ng-if="Lightbox.hint">{{Lightbox.hint | r | xlat}}</p>',
         '</div>'
     ].join('');
 }
