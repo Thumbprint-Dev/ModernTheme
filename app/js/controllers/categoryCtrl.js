@@ -40,8 +40,10 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	}
 	// With the menu on, the subcategory tiles above the products repeat it - hidden then, unless
 	// the category has no products of its own (a parent category), where the tiles are the page.
+	// Hidden too while the first product search runs: the count isn't known yet, and showing the
+	// tiles until it arrives made them flash on every category with products.
 	$scope.hideSubcategoryTiles = function() {
-		return !!($scope.sidebar && SiteConfig.settings.categorySidebar.hideSubcategoryTiles && $scope.productCount > 0);
+		return !!($scope.sidebar && SiteConfig.settings.categorySidebar.hideSubcategoryTiles && ($scope.productLoadingIndicator || $scope.productCount > 0));
 	};
 
 	// Dummy feature flag `test` -- the controller-side example (see "Feature flags" in
