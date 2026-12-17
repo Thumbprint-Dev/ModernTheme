@@ -41,8 +41,11 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	// With the menu on, the subcategory tiles above the products repeat it - hidden then, unless
 	// the category has no products of its own (a parent category), where the tiles are the page.
 	// Hidden too while the first product search runs: the count isn't known yet, and showing the
-	// tiles until it arrives made them flash on every category with products.
+	// tiles until it arrives made them flash on every category with products. Likewise before
+	// site.json and the nav tree are in (a refreshed or typed-in category page): there's no menu
+	// yet to say whether the tiles belong, so they wait rather than show and vanish.
 	$scope.hideSubcategoryTiles = function() {
+		if (!$scope.siteReady || !$scope.tree) return true;
 		return !!($scope.sidebar && SiteConfig.settings.categorySidebar.hideSubcategoryTiles && ($scope.productLoadingIndicator || $scope.productCount > 0));
 	};
 
